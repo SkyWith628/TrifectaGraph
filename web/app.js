@@ -27,8 +27,9 @@
 
   const state = {
     model: null,
-    off: new Set(),
-    openIds: null, // flow ids still open according to the API, or null for the local what-if
+    off: new Set(), // servers and tools turned off
+    ask: new Set(), // servers and tools that must ask a human first
+    remote: null, // the engine's answer for the current what-if (flow id -> { gated }), or null
     selected: null, // flow id
     picked: null, // node id
     agent: null, // agent filter
@@ -119,7 +120,7 @@
       return fail(err.message);
     }
     $("error").hidden = true;
-    Object.assign(state, { model, off: new Set(), openIds: null, selected: null, picked: null, agent: null, showAll: false, sourceLabel: label });
+    Object.assign(state, { model, off: new Set(), ask: new Set(), remote: null, selected: null, picked: null, agent: null, showAll: false, sourceLabel: label });
     buildGraph();
     renderAll();
     fit(false);
@@ -132,31 +133,40 @@
   }
 
   // ---- evaluation ---------------------------------------------------------------
-  const evaluation = () => L.evaluate(state.model, state.off, state.openIds);
-  const inFilter = (f) => !state.agent || f.agent.id === state.agent || f.entryAgent.id === state.agent;
+  const what = () => ({ off: state.off, ask: state.ask });
+  const evaluation = () => L.evaluate(state.model, what(), state.remote);
+  const inFilter = (f) => !state.agent || [f.agent.id, f.entryAgent.id, f.sinkAgent.id].includes(state.agent);
 
-  function setOff(next) {
-    state.off = next;
-    state.openIds = null;
+  function setWhat(off, ask) {
+    state.off = off;
+    state.ask = ask;
+    state.remote = null;
     const ticket = ++state.request;
     renderAll();
-    if (!state.live || !next.size) return;
-    // Ask the engine for the truth; the local rule above keeps the page instant meanwhile.
-    getJson("api/report?exclude=" + [...next].map(encodeURIComponent).join(","))
+    if (!state.live || (!off.size && !ask.size)) return;
+    // Ask the engine for the truth; the local rule keeps the page instant meanwhile.
+    const ids = (set) => [...set].map(encodeURIComponent).join(",");
+    getJson(`api/report?exclude=${ids(off)}&ask=${ids(ask)}`)
       .then((r) => {
         if (ticket !== state.request || !Array.isArray(r.flows)) return;
-        state.openIds = new Set(r.flows.map((f) => String(f.id)));
+        state.remote = new Map(r.flows.map((f) => [String(f.id), { gated: !!f.gated }]));
         renderAll();
       })
       .catch(() => {});
   }
 
-  function toggle(id) {
-    const next = new Set(state.off);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    setOff(next);
+  // mode is "on", "ask" or "off"
+  function setMode(id, mode) {
+    const off = new Set(state.off);
+    const ask = new Set(state.ask);
+    off.delete(id);
+    ask.delete(id);
+    if (mode === "off") off.add(id);
+    if (mode === "ask") ask.add(id);
+    setWhat(off, ask);
   }
+  const modeOf = (id) => (state.off.has(id) ? "off" : state.ask.has(id) ? "ask" : "on");
+  const toggle = (id) => setMode(id, state.off.has(id) ? "on" : "off");
 
   // ---- graph: build once per layout -----------------------------------------------
   function drawable(model, e) {
@@ -174,7 +184,10 @@
     const nodes = all.filter((n) => keep.has(n.id));
     const edges = m.edges.filter((e) => keep.has(e.from) && keep.has(e.to) && drawable(m, e));
     const box = $("stage").getBoundingClientRect();
-    const size = { width: Math.max(980, Math.round((box.width || 760) / 0.74)), height: Math.max(820, Math.round((box.height || 700) / 0.74)) };
+    // More nodes get a bigger canvas; labels keep their size on screen either way.
+    const room = 0.74 / Math.max(1, Math.min(1.45, Math.sqrt(nodes.length / 38)));
+    const size = { width: Math.max(980, Math.round((box.width || 760) / room)), height: Math.max(820, Math.round((box.height || 700) / room)) };
+    $("graph").classList.toggle("sparse", nodes.length <= 38);
     const lay = Lay.layout(m, nodes, edges, size);
 
     const zones = $("zones");
@@ -210,6 +223,7 @@
       g.append(...shapeFor(n, p.r));
       const r = p.r;
       g.append(s("line", { class: "slash", x1: -r - 3, y1: r + 3, x2: r + 3, y2: -r - 3 }));
+      if (n.kind === "server" || n.kind === "tool") g.append(s("circle", { class: "gate", r: r + (n.kind === "server" ? 9 : 6) }));
       if (n.kind === "server" && m.advisoriesByServer.has(n.id))
         g.append(s("circle", { class: "badge", cx: r, cy: -r, r: 7 }), s("text", { class: "badge-mark", x: r, y: -r + 3.2, text: "!" }));
       const label = s("text", { class: "label", text: n.name.length > 30 ? n.name.slice(0, 28) + "…" : n.name });
@@ -267,8 +281,7 @@
   function flowsThrough(id, flows) {
     const m = state.model;
     return flows.filter(
-      (f) => f.nodeSet.has(id) || Object.values(f.legs).some((leg) => leg.server === id || leg.toolIds.includes(id) || leg.resources.includes(id)) || L.brokenBy(f, new Set([id])),
-      m,
+      (f) => f.nodeSet.has(id) || Object.values(f.legs).concat(f.targets).some((leg) => leg.server === id || leg.toolIds.includes(id) || leg.resources.includes(id)),
     );
   }
 
@@ -317,6 +330,7 @@
     for (const [id, n] of nodeEls) {
       let cls = `node ${n.node.kind}`;
       if (offNodes.has(id)) cls += " off";
+      else if (state.ask.has(id)) cls += " asked";
       if (lit && lit.has(id)) cls += " lit";
       if (roleOf.has(id) && n.node.kind !== "resource") cls += " role-" + roleOf.get(id);
       if (state.picked === id) cls += " picked";
@@ -379,6 +393,7 @@
       n.label.setAttribute("y", n.r + (n.node.kind === "agent" ? 9 : 2) + px * 1.15);
     }
     for (const t of document.querySelectorAll(".zone-label")) t.setAttribute("font-size", 12 / k);
+    $("graph").classList.toggle("zoomed", k >= 0.95);
     placeCard();
   }
 
@@ -569,11 +584,7 @@
     fact("Open flows", String(through) + " of " + ev.open.length);
     add(card, h("h3", { text: n.name }), h("div", { class: "kind", text: kind }), body, h("dl", { class: "facts" }, facts));
     if (n.kind === "tool" || n.kind === "server") {
-      const isOff = state.off.has(n.id);
-      const what = n.kind === "tool" ? "this tool" : "this server";
-      card.append(
-        h("div", { class: "card-actions" }, h("button", { type: "button", class: isOff ? "ghost small" : "solid small", text: isOff ? `Turn ${what} back on` : `Turn off ${what}`, onclick: () => toggle(n.id) })),
-      );
+      card.append(h("div", { class: "card-actions" }, modeControl(n.id, n.name)));
     }
     card.hidden = false;
     placeCard();
@@ -589,20 +600,34 @@
 
     $("tally-open").textContent = ev.open.length;
     $("tally-label").textContent = ev.open.length === 1 ? "open flow" : "open flows";
-    document.querySelector(".tally").classList.toggle("clear", ev.total > 0 && ev.open.length === 0);
-    $("tally-fill").style.width = ev.total ? (100 * ev.open.length) / ev.total + "%" : "0%";
+    $("tally-open").classList.toggle("clear", ev.total > 0 && ev.open.length === 0);
+    $("tally-fill-ungated").style.width = ev.total ? (100 * ev.ungated) / ev.total + "%" : "0%";
+    $("tally-fill-gated").style.width = ev.total ? (100 * ev.gated.size) / ev.total + "%" : "0%";
     let sub;
     if (!ev.total) sub = "No agent here has all three legs";
     else if (!state.off.size) {
       const by = {};
-      for (const f of m.flows) by[f.severity] = (by[f.severity] || 0) + 1;
+      for (const f of ev.open) {
+        const sev = ev.gated.has(f.id) && !f.gated ? "medium" : f.severity;
+        by[sev] = (by[sev] || 0) + 1;
+      }
       sub = ["critical", "high", "medium", "low"].filter((k) => by[k]).map((k) => `${by[k]} ${k}`).join(", ");
     } else {
       const offNames = names([...state.off]);
-      const what = offNames.length > 2 ? plural(offNames.length, "change") : "turning off " + list(offNames);
-      sub = ev.open.length ? `${ev.cut.length} of ${ev.total} removed by ${what}` : `All ${ev.total} removed by ${what}`;
+      const how = offNames.length > 2 ? plural(offNames.length, "change") : "turning off " + list(offNames);
+      sub = ev.open.length ? `${ev.cut.length} of ${ev.total} removed by ${how}` : `All ${ev.total} removed by ${how}`;
     }
     $("tally-sub").textContent = sub;
+
+    $("tally-ungated").textContent = ev.ungated;
+    $("tally-ungated").classList.toggle("clear", ev.ungated === 0);
+    $("tally-ungated").classList.toggle("hot", ev.ungated > 0);
+    $("tally-ungated-label").textContent = ev.ungated === 1 ? "runs with no approval" : "run with no approval";
+    let sub2 = "";
+    if (ev.ungated === ev.ungatedTotal) sub2 = ev.ungated ? "Nothing asks a human" : "Every exit asks a human first";
+    else if (state.ask.size) sub2 = `Was ${ev.ungatedTotal}. ${list(names([...state.ask]))} now ${state.ask.size === 1 ? "asks" : "ask"} first`;
+    else sub2 = `Was ${ev.ungatedTotal}`;
+    $("tally-ungated-sub").textContent = sub2;
   }
 
   // ---- flow list -------------------------------------------------------------------------
@@ -617,7 +642,7 @@
     const cutBy = new Map(ev.cut.map((c) => [c.flow.id, c.by]));
 
     const agents = [];
-    for (const f of m.flows) for (const a of [f.entryAgent, f.agent]) if (a.id && !agents.some((x) => x.id === a.id)) agents.push(a);
+    for (const f of m.flows) for (const a of [f.entryAgent, f.agent, f.sinkAgent]) if (a.id && !agents.some((x) => x.id === a.id)) agents.push(a);
     const filter = $("agent-filter");
     clear(filter);
     if (agents.length > 1) {
@@ -626,25 +651,30 @@
     }
 
     const shown = m.flows.filter(inFilter);
-    $("flow-count").textContent = state.off.size ? `${shown.filter((f) => !cutBy.has(f.id)).length} open, ${shown.filter((f) => cutBy.has(f.id)).length} cut` : String(shown.length);
+    $("flow-count").textContent = ev.cut.length ? `${shown.filter((f) => !cutBy.has(f.id)).length} open, ${shown.filter((f) => cutBy.has(f.id)).length} cut` : String(shown.length);
     const listEl = $("flow-list");
     clear(listEl);
     if (!shown.length)
       listEl.append(h("li", { class: "hint", text: m.flows.length ? "No flow runs through this agent." : "No flows. No agent in this estate can read untrusted content, read private data and send data out." }));
     for (const f of shown) {
       const cut = cutBy.has(f.id);
-      const who = f.entryAgent.id !== f.agent.id ? `${f.entryAgent.name} to ${f.agent.name}` : f.agent.name || f.agent.id;
-      const row = (cls, leg) => [h("i", { class: cls }), h("span", { text: names(leg.resources).join(", ") || leg.serverName })];
+      const gate = ev.gated.get(f.id);
+      const chainAgents = [f.entryAgent, f.agent, f.sinkAgent].filter((a, i, all) => a.id && all.findIndex((x) => x.id === a.id) === i);
+      const who = chainAgents.map((a) => a.name || a.id).join(" to ");
+      const short = (ids) => (ids.length ? nameOf(ids[0]) + (ids.length > 1 ? ` +${ids.length - 1}` : "") : "");
+      const row = (cls, leg) => [h("i", { class: cls }), h("span", { text: short(leg.resources) || leg.serverName })];
+      const sev = gate !== undefined && !f.gated ? "medium" : f.severity;
       listEl.append(
         h("li", {},
-          h("button", { type: "button", class: "flow" + (cut ? " is-cut" : ""), "aria-current": String(state.selected === f.id), onclick: () => select(f.id) },
+          h("button", { type: "button", class: "flow" + (cut ? " is-cut" : "") + (gate ? " is-gated" : ""), "aria-current": String(state.selected === f.id), onclick: () => select(f.id) },
             h("div", { class: "flow-top" },
-              h("span", { class: "sev" }, pips(f.severity), f.severity),
+              h("span", { class: "sev" }, pips(sev), sev),
               f.isNew && h("span", { class: "tag", text: "new" }),
+              f.gateLost && h("span", { class: "tag warn-tag", text: "gate lost" }),
               h("span", { class: "who", text: who }),
             ),
             h("div", { class: "chain" }, row("in", f.legs.source), row("data", f.legs.target), row("out", f.legs.sink)),
-            h("div", { class: "cut-note", text: cut ? `Cut by turning off ${nameOf(cutBy.get(f.id) || "")}` : "" }),
+            h("div", { class: "cut-note", text: cut ? (cutBy.get(f.id) ? `Cut by turning off ${nameOf(cutBy.get(f.id))}` : "No longer completes after this change") : gate ? `Now asks a human first (${nameOf(gate)})` : "" }),
           ),
         ),
       );
@@ -658,6 +688,13 @@
     return leg.toolIds.length === 1 ? leg.toolIds[0] : leg.server;
   }
 
+  // One control for a tool or a server: leave it on, make it ask first, or turn it off.
+  function modeControl(id, label) {
+    const mode = modeOf(id);
+    const opt = (value, text) => h("button", { type: "button", "aria-pressed": String(mode === value), class: "m-" + value, text, onclick: (ev) => { ev.stopPropagation(); setMode(id, value); } });
+    return h("div", { class: "mode", role: "group", "aria-label": label }, opt("on", "On"), opt("ask", "Ask first"), opt("off", "Off"));
+  }
+
   function step(n, cls, title, body, extra, target) {
     const isOff = target && (state.off.has(target) || state.off.has(state.model.parent.get(target)));
     return h("li", { class: `step ${cls}${isOff ? " is-off" : ""}` },
@@ -666,18 +703,24 @@
         h("h3", { text: title }),
         h("p", {}, body),
         extra,
-        target && h("button", { type: "button", class: "ghost small", text: state.off.has(target) ? `Turn ${nameOf(target)} back on` : `Turn off ${nameOf(target)}`, onclick: () => toggle(target) }),
+        target && h("div", { class: "step-control" }, h("code", { text: nameOf(target) }), modeControl(target, nameOf(target))),
       ),
     );
   }
   const code = (t) => h("code", { text: t });
   function codes(items) {
+    const shown = items.slice(0, 3);
     const out = [];
-    items.forEach((t, i) => {
-      if (i) out.push(i === items.length - 1 ? " or " : ", ");
+    shown.forEach((t, i) => {
+      if (i) out.push(i === shown.length - 1 && items.length <= 3 ? " or " : ", ");
       out.push(code(t));
     });
+    if (items.length > 3) out.push(` and ${items.length - 3} more`);
     return out;
+  }
+  function some(ids) {
+    const all = names(ids);
+    return all.length > 3 ? all.slice(0, 3).join(", ") + ` and ${all.length - 3} more` : list(all);
   }
 
   function renderDetail() {
@@ -689,28 +732,39 @@
     if (!f) return renderOverview(el, ev);
 
     const cut = ev.cut.find((c) => c.flow === f);
+    const gate = ev.gated.get(f.id);
     const src = f.legs.source, tgt = f.legs.target, snk = f.legs.sink;
     const entry = f.entryAgent.name || f.entryAgent.id;
     const agent = f.agent.name || f.agent.id;
+    const sender = f.sinkAgent.name || f.sinkAgent.id || agent;
     let n = 0;
+    const relayStep = (r) =>
+      step(++n, r.carries === "data" ? "private" : "relay", r.carries === "data" ? "The data is handed to another agent" : "It crosses to another agent",
+        [`${nameOf(r.from)} can write to ${nameOf(r.via)}`, r.writers && r.writers.length ? [" with ", codes(r.writers)] : "", `. ${nameOf(r.to)} reads it`, r.readers && r.readers.length ? [" with ", codes(r.readers)] : "", "."],
+        r.approval === "auto" && h("p", { class: "approval auto", text: "No approval on the hand-over." }));
     const steps = [
       step(++n, "untrusted", "Untrusted content gets in",
-        [`${entry} reads ${list(names(src.resources))} with `, codes(src.tools), ` on the ${src.serverName} server.`], null, legTarget(src)),
+        [`${entry} reads ${some(src.resources)} with `, codes(src.tools), ` on the ${src.serverName} server.`], null, legTarget(src)),
     ];
-    for (const r of f.relay)
-      steps.push(step(++n, "relay", "It crosses to another agent",
-        [`${nameOf(r.from)} can write to ${nameOf(r.via)}`, r.writers && r.writers.length ? [" with ", codes(r.writers)] : "", `. ${nameOf(r.to)} reads it`, r.readers && r.readers.length ? [" with ", codes(r.readers)] : "", "."]));
+    for (const r of f.relay.filter((x) => x.carries !== "data")) steps.push(relayStep(r));
+    const others = f.targets.slice(1).map((t) => t.serverName);
     steps.push(
       step(++n, "private", "Private data is in reach",
-        [`${agent} can read ${list(names(tgt.resources))} with `, codes(tgt.tools), ` on the ${tgt.serverName} server.`], null, legTarget(tgt)),
+        [`${agent} can read ${some(tgt.resources)} with `, codes(f.targets[0].tools), ` on the ${f.targets[0].serverName} server`, others.length ? `, and through ${list(others)} as well.` : "."],
+        null, f.targets.length === 1 ? legTarget(f.targets[0]) : null));
+    for (const r of f.relay.filter((x) => x.carries === "data")) steps.push(relayStep(r));
+    const asked = gate !== undefined && !f.gated;
+    steps.push(
       step(++n, "exfil", "There is a way out",
-        [codes(snk.tools), ` on the ${snk.serverName} server can send to ${list(names(snk.resources))}.`],
-        snk.approval && h("p", { class: "approval " + (snk.approval === "auto" ? "auto" : ""), text: snk.approval === "auto" ? "These calls run without asking anyone." : "A human has to approve each of these calls." }),
+        [sender !== agent ? `${sender}: ` : "", codes(snk.tools), ` on the ${snk.serverName} server can send to ${some(snk.resources)}.`],
+        h("p", { class: "approval " + (asked ? "ok" : f.gated ? "" : "auto"), text: asked ? "With this change a human has to approve each of these calls." : f.gated ? "A human has to approve each of these calls." : "These calls run without asking anyone." }),
         legTarget(snk)),
     );
 
     const notes = [];
     if (f.toolPaths > 1) notes.push(h("div", { text: `Stands for ${f.toolPaths} tool-level paths. The graph shows one of them.` }));
+    if (f.confidence < 1) notes.push(h("div", { text: `One leg is inferred from a tool description (confidence ${Math.round(f.confidence * 100)}%).` }));
+    if (f.gateLost) notes.push(h("div", { class: "warn", text: "At the last scan this exit still asked for approval." }));
     for (const r of f.resembles) {
       const url = safeUrl(r.url);
       notes.push(h("div", {}, "Same shape as a real incident: ", url ? h("a", { href: url, target: "_blank", rel: "noopener noreferrer", text: r.title || r.id }) : r.title || r.id));
@@ -724,11 +778,12 @@
     add(el,
       h("button", { type: "button", class: "link back", text: "All flows", onclick: () => select(null) }),
       h("div", { class: "meta" }, h("span", { class: "sev" }, pips(f.severity), f.severity), h("span", { text: `risk ${f.risk}` }), h("code", { text: f.id })),
-      h("h2", { text: f.summary || `${list(names(src.resources))} can reach ${list(names(tgt.resources))} and leave through ${list(names(snk.resources))}.` }),
-      cut && h("div", { class: "banner", text: `Cut. With ${nameOf(cut.by || "")} off, this flow no longer completes.` }),
+      h("h2", { class: (f.summary || "").length > 170 ? "long" : "", text: f.summary || `${some(src.resources)} can reach ${some(tgt.resources)} and leave through ${some(snk.resources)}.` }),
+      cut && h("div", { class: "banner", text: cut.by ? `Cut. With ${nameOf(cut.by)} off, this flow no longer completes.` : "Cut. After this change the flow no longer completes." }),
+      !cut && asked && h("div", { class: "banner", text: `Gated. ${nameOf(gate)} now asks a human before the data can leave.` }),
       h("ol", { class: "steps" }, steps),
       h("div", { class: "notes" }, notes),
-      h("div", { class: "detail-actions" }, h("button", { type: "button", class: "ghost", text: "Show the Cypher that found this", onclick: () => openCypher(/flow|trifecta|lethal|path/i) })),
+      h("div", { class: "detail-actions" }, h("button", { type: "button", class: "ghost", text: "Show the Cypher that found this", onclick: () => openCypher(["flows", "detect", "tool_paths"]) })),
     );
   }
 
@@ -739,7 +794,9 @@
     const total = ev.total;
     const headline = !total
       ? "No agent here can read untrusted content, read private data and send data out."
-      : `${plural(total, "way")} for content you do not control to reach private data and leave with it.`;
+      : !ev.open.length
+        ? "With these changes no flow completes any more."
+        : `${plural(ev.open.length, "way")} for content you do not control to reach private data and leave with it.`;
     const fact = (n, label) => h("div", { class: "fact" }, h("b", { text: String(n) }), h("span", { text: label }));
     const wrap = h("div", { class: "overview" },
       h("p", { class: "big", text: headline }),
@@ -748,9 +805,11 @@
         fact(sum.agents || count("agent"), "agents"), fact(sum.servers || count("server"), "servers"),
         fact(sum.tools || count("tool"), "tools"), fact(sum.tool_paths || total, "tool paths")),
     );
+    const diff = diffLine(m);
+    if (diff) wrap.append(h("h3", { text: "Since the last scan" }), diff);
     wrap.append(h("h3", { text: "Open flows by agent" }));
     for (const a of m.nodes.filter((n) => n.kind === "agent")) {
-      const open = ev.open.filter((f) => f.agent.id === a.id || f.entryAgent.id === a.id).length;
+      const open = ev.open.filter((f) => [f.agent.id, f.entryAgent.id, f.sinkAgent.id].includes(a.id)).length;
       wrap.append(
         h("button", { type: "button", class: "agent-row", onclick: () => { state.agent = state.agent === a.id ? null : a.id; renderAll(); } },
           h("span", {}, h("b", { text: a.name }), a.props.config_file && h("small", { text: a.props.config_file })),
@@ -769,56 +828,93 @@
     el.append(wrap);
   }
 
+  function diffLine(m) {
+    const d = m.report.new_since_last_scan || {};
+    const scans = Array.isArray(m.report.scans) ? m.report.scans : [];
+    const parts = [];
+    const n = (key) => (Array.isArray(d[key]) ? d[key].length : 0);
+    if (n("servers")) parts.push(`${plural(n("servers"), "new server")} (${names(d.servers).join(", ")})`);
+    if (n("flows")) parts.push(plural(n("flows"), "new flow"));
+    if (n("gate_lost")) parts.push(`${plural(n("gate_lost"), "flow")} lost ${n("gate_lost") === 1 ? "its" : "their"} approval gate`);
+    if (n("closed_flows")) parts.push(`${plural(n("closed_flows"), "flow")} closed`);
+    if (!parts.length || scans.length < 2) return null;
+    const day = (at) => {
+      const t = new Date(at);
+      return isNaN(t) ? String(at || "") : t.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    };
+    const box = h("div", { class: "diff" }, h("p", { class: "warn", text: parts.join(", ") + "." }));
+    for (const sc of scans.slice(-2))
+      box.append(h("div", { class: "scan" }, h("b", { text: day(sc.at) }), h("span", { text: `${plural(sc.flows || 0, "flow")}, ${sc.not_gated || 0} with no approval` })));
+    box.append(h("button", { type: "button", class: "link", text: "Show the Cypher", onclick: () => openCypher(["diff", "scans"]) }));
+    return box;
+  }
+
   // ---- what-if ------------------------------------------------------------------------------
   function renderCuts() {
     const m = state.model;
     const ev = evaluation();
-    const rows = L.cutPoints(m, state.off, state.openIds);
-    for (const id of state.off)
+
+    // The plan the engine worked out.
+    const plan = L.fixPlan(m);
+    const planEl = $("plan");
+    clear(planEl);
+    const applied = (st) => modeOf(st.id) === st.action;
+    plan.forEach((st, i) => {
+      const server = st.kind === "tool" ? m.parent.get(st.id) : st.id;
+      const agent = server && m.parent.get(server);
+      const verb = st.action === "ask" ? "Ask first on" : "Turn off";
+      planEl.append(
+        h("li", { class: "plan-step" + (applied(st) ? " done" : "") },
+          h("span", { class: "tick", text: applied(st) ? "✓" : String(i + 1) }),
+          h("span", {},
+            h("b", {}, `${verb} `, h("code", { text: nameOf(st.id) }), agent ? ` in ${nameOf(agent)}` : ""),
+            h("small", { title: st.detail, text: `${st.action === "ask" ? "Gates" : "Breaks"} ${plural(st.breaks, "flow")}. ${st.detail}` })),
+        ),
+      );
+    });
+    const allApplied = plan.length > 0 && plan.every(applied);
+    $("plan-note").textContent = !plan.length
+      ? "No flow is left without an approval gate."
+      : allApplied && plan.every((st) => st.verified)
+        ? "Checked by running the detection again on the changed estate."
+        : "";
+    $("apply-fix").disabled = state.applying || !plan.length || allApplied;
+    $("apply-fix").textContent = allApplied ? "Smallest fix applied" : "Apply the smallest fix";
+    $("reset").disabled = (!state.off.size && !state.ask.size) || state.applying;
+
+    // Everything else you could change by hand.
+    const rows = L.cutPoints(m, what(), state.remote);
+    for (const id of new Set([...state.off, ...state.ask]))
       if (!rows.some((r) => r.id === id)) {
         const n = m.byId.get(id);
         const parts = id.split("/");
-        rows.push({ id, kind: n ? n.kind : "tool", name: nameOf(id), server: n && n.kind === "tool" ? parts[parts.length - 2] : "", agent: parts[0], breaks: 0, removes: 0, off: true });
+        rows.push({ id, kind: n ? n.kind : "tool", name: nameOf(id), server: n && n.kind === "tool" ? parts[parts.length - 2] : "", agent: parts[0], breaks: 0, removes: 0, state: modeOf(id) });
       }
-    $("whatif-hint").textContent = ev.total
-      ? "A flow needs all three legs. Take any one away and it is gone."
-      : "Nothing to cut: no flow is open.";
     const listEl = $("cut-list");
     clear(listEl);
     for (const r of rows) {
       const where = `${r.kind}${r.kind === "tool" && r.server ? " on " + r.server : ""}${r.agent ? ", " + nameOf(r.agent) : ""}`;
-      const share = ev.total ? (100 * (r.off ? r.breaks : r.removes)) / ev.total : 0;
+      const effect = r.state === "off" ? "Off" : r.state === "ask" ? "Asks a human first" : `Off would cut ${r.removes} of ${ev.open.length}`;
       listEl.append(
-        h("li", {},
-          h("button", { type: "button", class: "cut", role: "switch", "aria-checked": String(!r.off), "aria-label": `${r.name}, ${where}`, onclick: () => toggle(r.id) },
-            h("span", { class: "switch" }),
-            h("span", {}, h("span", { class: "name", text: r.name }), h("span", { class: "where", text: where })),
-            h("span", { class: "effect" },
-              r.off ? [h("b", { text: "off" })] : [h("b", { text: `removes ${r.removes}` }), ` of ${ev.open.length}`],
-              h("span", { class: "meter" }, h("i", { style: `width:${share}%` }))),
-          ),
+        h("li", { class: "cut is-" + r.state },
+          h("span", { class: "cut-text" }, h("span", { class: "name", text: r.name }), h("span", { class: "where", text: where }), h("span", { class: "effect", text: effect })),
+          modeControl(r.id, r.name),
         ),
       );
     }
-    $("reset").disabled = !state.off.size || state.applying;
-    $("apply-fix").disabled = state.applying || !ev.open.length;
   }
 
   function applyFix() {
-    const ids = L.fixPlan(state.model).filter((id) => !state.off.has(id));
-    if (!ids.length) return;
+    const steps = L.fixPlan(state.model).filter((st) => modeOf(st.id) !== st.action);
+    if (!steps.length) return;
     state.applying = true;
     state.selected = null;
     state.picked = null;
     refocus(true);
     const next = () => {
-      const id = ids.shift();
-      if (id && evaluation().open.length) {
-        const off = new Set(state.off);
-        off.add(id);
-        setOff(off);
-      }
-      if (ids.length && evaluation().open.length) setTimeout(next, reduceMotion ? 0 : 950);
+      const st = steps.shift();
+      if (st) setMode(st.id, st.action);
+      if (steps.length) setTimeout(next, reduceMotion ? 0 : 1100);
       else {
         state.applying = false;
         renderAll();
@@ -841,7 +937,9 @@
   }
 
   function openCypher(prefer) {
-    const q = (prefer && state.queries.find((x) => prefer.test(x.name || ""))) || state.queries[0];
+    let q = null;
+    for (const name of prefer || []) q = q || state.queries.find((x) => x.name === name);
+    q = q || state.queries[0];
     showQuery(q);
     const dlg = $("cypher-dialog");
     if (!dlg.open) dlg.showModal();
@@ -889,6 +987,7 @@
     renderFlows();
     renderDetail();
     renderCuts();
+    document.querySelector(".rail-right").classList.toggle("reading", !!state.selected);
     updateGraph();
     renderCard();
   }
@@ -910,8 +1009,8 @@
   function wire() {
     wireStage();
     $("apply-fix").addEventListener("click", applyFix);
-    $("reset").addEventListener("click", () => setOff(new Set()));
-    $("cypher-cuts").addEventListener("click", () => openCypher(/choke|cut|fix|block|break/i));
+    $("reset").addEventListener("click", () => setWhat(new Set(), new Set()));
+    $("cypher-cuts").addEventListener("click", () => openCypher(["chokepoints", "tool_chokepoints"]));
     $("open-cypher").addEventListener("click", () => openCypher(null));
     $("cypher-close").addEventListener("click", () => $("cypher-dialog").close());
     $("cypher-dialog").addEventListener("click", (ev) => {
