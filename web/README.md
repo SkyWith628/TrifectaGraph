@@ -1,6 +1,6 @@
 # web/
 
-The TrifectaGraph screen: one static page that reads the report JSON from
+The Trifecta Graph screen: one static page that reads the report JSON from
 [`SCHEMA.md`](../SCHEMA.md). No build step, no CDN, no keys.
 
 ```bash
