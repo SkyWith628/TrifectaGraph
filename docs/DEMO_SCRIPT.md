@@ -1,17 +1,28 @@
 # Demo video script (target 1:50, hard limit 2:00)
 
-> Draft. Numbers and on-screen names marked `TBD` come from the committed example graph.
+Recording: browser (web view at 1440 px wide) plus one terminal with a large font. English narration, about 250 words. No music, or licence-free only. Upload public on YouTube, viewable without login.
 
-Recording: browser (web view) plus one terminal. English narration. No music, or licence-free only. Upload public on YouTube, viewable without login.
+Before recording:
+
+```bash
+git clone https://github.com/SkyWith628/TrifectaGraph && cd TrifectaGraph
+python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+python -m trifecta web        # http://127.0.0.1:8770, opens the committed graph
+```
 
 | Time | Screen | Narration |
 |---|---|---|
-| 0:00 | Three innocent-looking MCP servers in a config file | "A web fetcher. A file reader. A Slack poster. Each one is fine. Together, one hidden line on a web page can make your agent read your secrets and send them out. That's the lethal trifecta, and no per-tool scanner sees it, because it isn't in any tool. It's in the path." |
-| 0:20 | Terminal: one scan command, result summary | "Trifecta Graph reads your real agent config, read-only, and builds a Relate graph: agent, server, tool, capability, data." |
-| 0:32 | The Cypher query on screen, then results | "Detection is one Cypher pattern: untrusted input, private data, and a way out, reachable by the same agent. TBD paths in this setup." |
-| 0:50 | Web view: path highlighted across three servers | "Here is one. A page fetched here, a key read there, posted out here. Three servers, one path." |
-| 1:05 | Choke-point panel, toggle a tool off, paths vanish | "Which fix matters? A second query ranks tools by paths through them. Turn off this one tool and TBD of TBD paths are gone." |
-| 1:20 | Diff view: new server added, new paths in red | "Install a new server, scan again, and the graph shows exactly which paths opened since yesterday." |
-| 1:32 | Agent session calling the MCP tool, getting a warning | "And the agent can read its own risk graph over Relate's MCP server, and ask before a call: does this complete a path?" |
-| 1:43 | Evaluation table | "On TBD cases from published incidents: TBD detected, versus TBD for a per-tool check." |
-| 1:52 | Repo page, `relate` topic visible | "Trifecta Graph. Open source, no API key, runs in sixty seconds. Link below." |
+| 0:00 | `examples/demo-home` config files: fetch, postgres, github side by side | "A web fetcher. A database reader. A GitHub server. Each one is fine. Together, one hidden line in a web page can make your agent read your secrets and post them. That's the lethal trifecta, and no per-tool check sees it, because it isn't in any tool. It's in the path." |
+| 0:18 | Terminal: `python -m trifecta scan --home examples/demo-home ...`, summary lines | "Trifecta Graph reads your real agent configs, read-only, into an embedded Relate graph. This laptop runs Claude Code, Cursor and Claude Desktop: twenty-eight flows, eight where nothing asks a human." |
+| 0:33 | Web view, click the first Critical flow; path lights up | "Each flow is a path: untrusted input, private data, a way out. Here a public issue reaches the orders database and leaves through a curl command that was allow-listed." |
+| 0:48 | Click a High flow "Cursor to Claude Code" | "This one no checklist finds. It starts in Cursor, crosses a shared folder, and finishes in Claude Code. Two agents, one path, found by a quantified path pattern." |
+| 1:02 | "Browse the Cypher" panel, the detect query | "The detection is Cypher you can read and run. Every answer in this tool is a named query." |
+| 1:12 | "Apply the smallest fix" in the what-if panel; unattended flows drop to zero | "The fix is a graph question too. Not 'uninstall everything': two allow rules put the human back in the loop on all eight, verified by running the detection again." |
+| 1:27 | Terminal: `python -m trifecta diff` | "Scans live in the graph, so it shows what changed: one new server and two widened rules took this machine from zero unattended flows to eight." |
+| 1:38 | Terminal: `python -m trifecta check claude-code Bash`, or the MCP tool call in an agent | "And the agent can query its own risk graph over MCP before it acts." |
+| 1:45 | Evaluation table in the README | "On forty-seven cases built from published incidents: thirty of thirty found, zero false alarms. One tool at a time finds six." |
+| 1:53 | Repo page, `relate` topic visible | "Trifecta Graph. Open source, no API key, runs in sixty seconds." |
+
+Flow ids worth showing: `F-1e7930` (critical, public issue to `Bash`), `F-24fa9d` (high, Cursor to Claude Code, with CVE-2025-6514 on the path).
+
+Fallback if the web view cannot be recorded: terminal only, in this order: `scan`, `explain F-24fa9d`, `fix`, `diff`, `cypher detect`.
