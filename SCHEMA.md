@@ -50,7 +50,7 @@ Open a PR against `main` from a branch named `<area>/<task>`; merge it yourself 
 | `Incident` | `id` | `title`, `date`, `reported_by`, `url`, `source`, `target`, `sink` (resource kinds) |
 | `Scan` | `id` | `at`, `label`, `agents`, `servers`, `tools`, `flows` |
 | `Flow` | `id` (stable hash) | `severity`, `risk`, `gated`, `hops`, `summary` . A finding saved by a scan |
-| `Session`, `Call` | `id` | runtime guard memory: which tools a live session has already called |
+| `Session`, `Call` | `id` | runtime guard memory: which tools a live session has already called. `Call.local` is true for a shell call whose command visibly stays on the machine |
 
 ### Relationships
 

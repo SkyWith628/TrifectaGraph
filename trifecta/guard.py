@@ -4,14 +4,40 @@ Tracks what a live session has called, as (:Session)-[:MADE]->(:Call)-[:OF]->(:T
 Once a session has read both untrusted text and private data, the next call to a
 tool that sends data out gets an "ask". Without a session the answer is about the
 configuration: an exit tool that runs unapproved on an open flow also gets "ask".
+
+A shell tool can do anything, so one call to it is judged by its command when the
+host passes it: `ls` or `pytest` stays on the machine, `curl` does not.
 """
 
 from __future__ import annotations
 
 import json
+import re
 import sys
 
 from . import graph, queries
+from .estate import SHELL_TOOLS
+
+# Shell commands that can reach the network, or run code this check cannot read (an
+# interpreter, a package manager, a nested shell). Anything else is taken to stay local.
+_REACHES_NETWORK = re.compile(
+    r"""(?:^|[\s;&|(`{])(?:sudo\s+|env\s+|command\s+|exec\s+|time\s+|nohup\s+|xargs\s+)*
+        (?:\S*/)?(?:curl|wget|nc|ncat|netcat|socat|ssh|scp|sftp|rsync|ftp|telnet|gh|http|https|xh|aws|gcloud|az|
+           docker|kubectl|npm|npx|pnpm|yarn|bun|pip|pip3|uv|brew|python[\d.]*|node|deno|ruby|perl|php|
+           bash|sh|zsh|eval|osascript|open|mail|sendmail|dig|nslookup|ping|
+           git\s+(?:push|pull|fetch|clone|remote|ls-remote|submodule|archive))(?=[\s;&|)]|$)
+      | [a-z][a-z0-9+.-]*://
+      | /dev/(?:tcp|udp)/""", re.IGNORECASE | re.VERBOSE)
+
+
+def shell_stays_local(tool: str, tool_input: dict | None) -> bool | None:
+    """For a shell call with a visible command: does it stay on the machine? None when that cannot be told."""
+    if tool.rsplit("/", 1)[-1] not in SHELL_TOOLS or not isinstance(tool_input, dict):
+        return None
+    command = tool_input.get("command")
+    if not isinstance(command, str) or not command.strip():
+        return None
+    return not _REACHES_NETWORK.search(command)
 
 
 def tool_id(agent: str, tool: str) -> str:
@@ -22,9 +48,15 @@ def tool_id(agent: str, tool: str) -> str:
     return tool if "/" in tool else f"{agent}/builtin/{tool}"
 
 
-def check(db, agent: str, tool: str, session: str | None = None, record: bool = True) -> dict:
-    """Would this call complete a trifecta? With a session id the answer uses what the session already did."""
+def check(db, agent: str, tool: str, session: str | None = None, record: bool = True,
+          tool_input: dict | None = None) -> dict:
+    """Would this call complete a trifecta? With a session id the answer uses what the session already did.
+
+    `tool_input` is the call's arguments (the hook passes them). It only matters for a shell tool: a command
+    that visibly stays on the machine neither sends anything out nor brings untrusted text in.
+    """
     tid = tool_id(agent, tool)
+    local = shell_stays_local(tool, tool_input)
     found = graph.rows(db, """
 MATCH (t:Tool {id: $id})
 OPTIONAL MATCH (a:Agent {id: $agent})-[c:CAN_CALL]->(t)
@@ -44,7 +76,7 @@ RETURN f.id AS id, f.severity AS severity, f.risk AS risk, collect(type(l)) AS l
            "private_data": t["private"], "external_sink": t["external"]},
            "flows": [f["id"] for f in flows], "decision": "allow", "reason": ""}
     if session:
-        if t["external"]:
+        if t["external"] and not local:
             hit = graph.rows(db, queries.GUARD, {"tool": tid, "session": session})
             if hit and hit[0]["untrusted"] and hit[0]["private"]:
                 h = hit[0]
@@ -58,8 +90,8 @@ RETURN f.id AS id, f.severity AS severity, f.risk AS risk, collect(type(l)) AS l
             db.execute("""
 MATCH (t:Tool {id: $tool})
 MERGE (s:Session {id: $s})
-CREATE (s)-[:MADE]->(c:Call {id: $s + '#' + toString($n), n: $n, decision: $decision})-[:OF]->(t)""",
-                       {"tool": tid, "s": session, "n": n + 1, "decision": out["decision"]})
+CREATE (s)-[:MADE]->(c:Call {id: $s + '#' + toString($n), n: $n, decision: $decision, local: $local})-[:OF]->(t)""",
+                       {"tool": tid, "s": session, "n": n + 1, "decision": out["decision"], "local": bool(local)})
     elif t["external"] and flows:
         # No session, so this is the standing answer: what the configuration lets happen.
         exits = [f for f in flows if "EXITS_VIA" in f["legs"]]
@@ -84,7 +116,8 @@ def hook(db, agent: str = "claude-code") -> int:
         event = json.load(sys.stdin)
     except ValueError:
         return 0
-    result = check(db, agent, str(event.get("tool_name") or ""), session=str(event.get("session_id") or "default"))
+    result = check(db, agent, str(event.get("tool_name") or ""), session=str(event.get("session_id") or "default"),
+                   tool_input=event.get("tool_input"))
     if result["decision"] == "ask":
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask",
                                                  "permissionDecisionReason": "Trifecta Graph: " + result["reason"]}}))
