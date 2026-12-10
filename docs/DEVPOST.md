@@ -2,9 +2,9 @@
 
 > Draft. Items marked `TBD` are filled from real runs before submission.
 
-**Project name:** TrifectaGraph
+**Project name:** Trifecta Graph
 
-**Tagline:** Your agent's tools are a graph. TrifectaGraph finds the paths where untrusted input, private data and an exit to the internet meet, and the one tool to switch off.
+**Tagline:** Your agent's tools are a graph. Trifecta Graph finds the paths where untrusted input, private data and an exit to the internet meet, and the one tool to switch off.
 
 ## Inspiration
 
@@ -14,7 +14,7 @@ No per-tool scanner can see this, because no single tool is the problem. The pro
 
 ## What it does
 
-TrifectaGraph reads the agent configuration you already have (Claude Desktop, Claude Code, Cursor, VS Code), read-only, and builds a Relate graph of what connects to what:
+Trifecta Graph reads the agent configuration you already have (Claude Desktop, Claude Code, Cursor, VS Code), read-only, and builds a Relate graph of what connects to what:
 
 `Agent → MCP server → Tool → Capability → Data / Sink`
 
@@ -34,7 +34,7 @@ A web view draws the paths, highlights the choke point and lets you toggle tools
 - **Relate, embedded, single-file store** (`TBD path`). The exact graph in the demo is committed, so judges can open it without running anything.
 - **Detection is Cypher, not Python.** The verdict comes out of graph pattern matching; Python only loads config files and prints results. Queries live in `TBD path` and the README maps every question to its query.
 - **Relate features used:** TBD (quantified path patterns, `CALL` subqueries, `COLLECT {}`, vector + full-text indexes with `SEARCH … SCORE AS`, RRF fusion in Cypher, `relate serve --mcp`).
-- **Evaluation:** TBD cases built from published incidents and advisories plus safe configurations. TrifectaGraph detects TBD of TBD risky configurations with TBD false positives; a per-tool baseline detects TBD, because cross-server paths are invisible to it.
+- **Evaluation:** TBD cases built from published incidents and advisories plus safe configurations. Trifecta Graph detects TBD of TBD risky configurations with TBD false positives; a per-tool baseline detects TBD, because cross-server paths are invisible to it.
 
 ## Why Relate
 
