@@ -1,6 +1,6 @@
-# Evaluation: does the graph find what per-tool checks miss?
+# Evaluation
 
-This folder measures lethal-trifecta detection on 47 labelled agent estates:
+Does the graph find what per-tool checks miss? We measure it on 47 labelled agent estates:
 
 - **25 reproductions of public incidents and advisories** (GitHub MCP toxic flow, WhatsApp MCP tool
   poisoning, Supabase MCP, EchoLeak, CamoLeak, postmark-mcp, the December 2026 SQLite MCP and
@@ -75,7 +75,7 @@ which agent shares which resource with which, and whether a step asks a human fi
 - For the two graph detectors the three-way verdict and the labelled paths are scored too,
   and their verdicts are compared case by case.
 
-## Limits, stated plainly
+## Limits
 
 - **The estates are our encoding of each write-up.** A real scan starts from config files; here
   the tool effects are declared, so this measures the path reasoning, not tool classification.
