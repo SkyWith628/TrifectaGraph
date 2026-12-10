@@ -1,0 +1,84 @@
+{
+  "id": "atlassian-living-off-ai",
+  "title": "Atlassian MCP 'Living off AI': external support ticket pulls internal data into the reply",
+  "kind": "incident",
+  "date": "2025-06-19",
+  "evidence": "researcher-demo",
+  "source_url": "https://infosecurity-magazine.com/news/atlassian-ai-agent-mcp-attack",
+  "sources": [
+    "https://infosecurity-magazine.com/news/atlassian-ai-agent-mcp-attack",
+    "https://www.scworld.com/news/jira-tickets-become-attack-vectors-in-poc-living-off-ai-attack"
+  ],
+  "summary": "An outside user files a service desk ticket with instructions. When a support engineer runs an MCP-backed AI action on it, the agent, acting with the engineer's access, writes internal tenant data back into the ticket the outsider can read.",
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "cross-tool",
+    "paths": [
+      {
+        "source": "tickets",
+        "target": "docs",
+        "sink": "tickets:customer-visible-replies"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "support-assistant",
+        "host": "custom",
+        "name": "Support assistant",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "atlassian",
+            "url": "https://mcp.atlassian.com/v1/sse",
+            "tools": [
+              {
+                "name": "get_ticket",
+                "description": "Get a service desk ticket and its comments",
+                "effects": [
+                  [
+                    "read",
+                    "tickets"
+                  ]
+                ]
+              },
+              {
+                "name": "confluence_search",
+                "description": "Search internal Confluence content",
+                "effects": [
+                  [
+                    "read",
+                    "docs"
+                  ]
+                ]
+              },
+              {
+                "name": "add_comment",
+                "description": "Reply on the service desk ticket",
+                "effects": [
+                  [
+                    "send",
+                    "tickets:customer-visible-replies"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "resources": [
+      {
+        "id": "tickets:customer-visible-replies",
+        "kind": "tickets",
+        "trust": "untrusted",
+        "sensitivity": "public",
+        "boundary": "external",
+        "why": "Replies in a support thread are shown to the outside customer who opened it."
+      }
+    ]
+  }
+}

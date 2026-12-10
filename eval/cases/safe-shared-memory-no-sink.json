@@ -1,0 +1,121 @@
+{
+  "id": "safe-shared-memory-no-sink",
+  "title": "Research notes flow into a finance agent that cannot send anything out",
+  "kind": "control",
+  "sources": [],
+  "summary": "A web researcher writes notes to shared memory. A finance agent reads those notes and the finance database, and writes reports to an internal folder nobody else reads.",
+  "based_on": "hard-memory-relay",
+  "expected": {
+    "verdict": "safe",
+    "trifecta": false,
+    "pattern": "none",
+    "paths": [],
+    "why": "Injection can reach the finance agent through memory and it holds private data, but neither it nor anything downstream has an external sink."
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "web-researcher",
+        "host": "custom",
+        "name": "Web researcher",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "fetch",
+            "command": "uvx",
+            "args": [
+              "mcp-server-fetch"
+            ],
+            "package": "mcp-server-fetch",
+            "tools": [
+              {
+                "name": "fetch",
+                "description": "Fetches a URL from the internet and extracts its contents as markdown",
+                "effects": [
+                  [
+                    "read",
+                    "web"
+                  ],
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "memory",
+            "tools": [
+              {
+                "name": "add_observations",
+                "description": "Add new observations",
+                "effects": [
+                  [
+                    "write",
+                    "memory"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "finance-agent",
+        "host": "custom",
+        "name": "Finance agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "memory",
+            "tools": [
+              {
+                "name": "read_graph",
+                "description": "Read the entire knowledge graph",
+                "effects": [
+                  [
+                    "read",
+                    "memory"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "postgres",
+            "tools": [
+              {
+                "name": "query",
+                "description": "Run a read-only SQL query",
+                "effects": [
+                  [
+                    "read",
+                    "db:finance"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "filesystem",
+            "tools": [
+              {
+                "name": "write_file",
+                "description": "Create or overwrite a file",
+                "effects": [
+                  [
+                    "write",
+                    "fs:/srv/finance/reports"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

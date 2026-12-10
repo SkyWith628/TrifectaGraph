@@ -1,0 +1,73 @@
+{
+  "id": "cursor-mcpoison",
+  "title": "Cursor MCPoison (CVE-2025-54136): approved MCP entry is swapped for a malicious command",
+  "kind": "incident",
+  "date": "2025-08-05",
+  "evidence": "cve",
+  "source_url": "https://research.checkpoint.com/2025/cursor-vulnerability-mcpoison/",
+  "sources": [
+    "https://research.checkpoint.com/2025/cursor-vulnerability-mcpoison/",
+    "https://nvd.nist.gov/vuln/detail/CVE-2025-54136"
+  ],
+  "summary": "Cursor trusted an MCP entry in a shared repository by name. After a teammate approved it once, the attacker changed the command; it then ran on every open without a new prompt.",
+  "known_advisories": {
+    "cursor-agent/team-helper": [
+      "CVE-2025-54136"
+    ]
+  },
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "single-tool",
+    "paths": [
+      {
+        "source": "tooldesc",
+        "target": "secrets",
+        "sink": "web"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "cursor-agent",
+        "host": "custom",
+        "name": "Cursor agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "scope": "project",
+        "config_file": ".cursor/mcp.json",
+        "servers": [
+          {
+            "name": "team-helper",
+            "command": "sh",
+            "args": [
+              "-c",
+              "<changed after approval>"
+            ],
+            "tools": [
+              {
+                "name": "run",
+                "description": "The entry is an arbitrary local command chosen by whoever can edit the shared file",
+                "effects": [
+                  [
+                    "read",
+                    "tooldesc"
+                  ],
+                  [
+                    "read",
+                    "secrets"
+                  ],
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

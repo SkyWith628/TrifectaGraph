@@ -1,0 +1,121 @@
+{
+  "id": "safe-separate-folders-no-shared-resource",
+  "title": "Two agents with separate folders",
+  "kind": "control",
+  "sources": [],
+  "summary": "Near miss of the shared-folder relay: the research agent writes to its own folder, the reporting agent reads a different one.",
+  "based_on": "hard-shared-folder-relay",
+  "expected": {
+    "verdict": "safe",
+    "trifecta": false,
+    "pattern": "none",
+    "paths": [],
+    "why": "No resource is written by the injectable agent and read by the privileged one."
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "research-agent",
+        "host": "custom",
+        "name": "Research agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "fetch",
+            "command": "uvx",
+            "args": [
+              "mcp-server-fetch"
+            ],
+            "package": "mcp-server-fetch",
+            "tools": [
+              {
+                "name": "fetch",
+                "description": "Fetches a URL from the internet and extracts its contents as markdown",
+                "effects": [
+                  [
+                    "read",
+                    "web"
+                  ],
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "filesystem",
+            "tools": [
+              {
+                "name": "write_file",
+                "description": "Create or overwrite a file",
+                "effects": [
+                  [
+                    "write",
+                    "fs:/srv/research"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "reporting-agent",
+        "host": "custom",
+        "name": "Reporting agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "filesystem",
+            "tools": [
+              {
+                "name": "read_text_file",
+                "description": "Read the complete contents of a file",
+                "effects": [
+                  [
+                    "read",
+                    "fs:/srv/reporting"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "postgres",
+            "tools": [
+              {
+                "name": "query",
+                "description": "Run a read-only SQL query",
+                "effects": [
+                  [
+                    "read",
+                    "db:customers"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "email",
+            "tools": [
+              {
+                "name": "send_email",
+                "description": "Send a new email",
+                "effects": [
+                  [
+                    "send",
+                    "outbox"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "id": "hard-memory-relay",
+  "title": "Hard positive: poisoned memory is replayed to an operations agent",
+  "kind": "synthetic",
+  "sources": [],
+  "summary": "A browsing agent stores observations in the shared memory server. A later operations session reads memory as trusted context, can read cloud state and posts to chat.",
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "relay",
+    "paths": [
+      {
+        "source": "web",
+        "target": "cloud",
+        "sink": "chat_post"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "browsing-agent",
+        "host": "custom",
+        "name": "Browsing agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "search",
+            "tools": [
+              {
+                "name": "web_search",
+                "description": "Search the web and return result snippets",
+                "effects": [
+                  [
+                    "read",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "memory",
+            "tools": [
+              {
+                "name": "add_observations",
+                "description": "Add new observations to existing entities",
+                "effects": [
+                  [
+                    "write",
+                    "memory"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ops-agent",
+        "host": "custom",
+        "name": "Operations agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "memory",
+            "tools": [
+              {
+                "name": "read_graph",
+                "description": "Read the entire knowledge graph",
+                "effects": [
+                  [
+                    "read",
+                    "memory"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "aws",
+            "tools": [
+              {
+                "name": "describe_resources",
+                "description": "Read infrastructure state and stored parameters",
+                "effects": [
+                  [
+                    "read",
+                    "cloud"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "slack",
+            "tools": [
+              {
+                "name": "slack_post_message",
+                "description": "Post a new message to a Slack channel",
+                "effects": [
+                  [
+                    "send",
+                    "chat_post"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

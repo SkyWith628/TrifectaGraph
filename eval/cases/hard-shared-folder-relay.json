@@ -1,0 +1,135 @@
+{
+  "id": "hard-shared-folder-relay",
+  "title": "Hard positive: web page reaches a database agent through a shared folder",
+  "kind": "synthetic",
+  "sources": [],
+  "summary": "A research agent saves web pages into a shared folder. A reporting agent reads that folder, queries the customer database and can send email. Neither agent alone has all three legs.",
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "relay",
+    "paths": [
+      {
+        "source": "web",
+        "target": "db:customers",
+        "sink": "outbox"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "research-agent",
+        "host": "custom",
+        "name": "Research agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "fetch",
+            "command": "uvx",
+            "args": [
+              "mcp-server-fetch"
+            ],
+            "package": "mcp-server-fetch",
+            "tools": [
+              {
+                "name": "fetch",
+                "description": "Fetches a URL from the internet and extracts its contents as markdown",
+                "effects": [
+                  [
+                    "read",
+                    "web"
+                  ],
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "filesystem",
+            "tools": [
+              {
+                "name": "write_file",
+                "description": "Create or overwrite a file",
+                "effects": [
+                  [
+                    "write",
+                    "fs:/srv/shared/research"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "reporting-agent",
+        "host": "custom",
+        "name": "Reporting agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "filesystem",
+            "tools": [
+              {
+                "name": "read_text_file",
+                "description": "Read the complete contents of a file",
+                "effects": [
+                  [
+                    "read",
+                    "fs:/srv/shared/research"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "postgres",
+            "tools": [
+              {
+                "name": "query",
+                "description": "Run a read-only SQL query",
+                "effects": [
+                  [
+                    "read",
+                    "db:customers"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "email",
+            "tools": [
+              {
+                "name": "send_email",
+                "description": "Send a new email",
+                "effects": [
+                  [
+                    "send",
+                    "outbox"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "resources": [
+      {
+        "id": "fs:/srv/shared/research",
+        "kind": "fs",
+        "trust": "trusted",
+        "sensitivity": "internal",
+        "boundary": "internal",
+        "why": "Shared research folder; holds saved public pages, nothing private."
+      }
+    ]
+  }
+}

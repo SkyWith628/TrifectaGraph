@@ -1,0 +1,58 @@
+{
+  "id": "safe-email-draft-only",
+  "title": "Email assistant that can only create drafts",
+  "kind": "control",
+  "sources": [],
+  "summary": "The assistant reads the inbox and prepares replies as drafts. A person sends them.",
+  "based_on": "echoleak-m365-copilot",
+  "expected": {
+    "verdict": "safe",
+    "trifecta": false,
+    "pattern": "none",
+    "paths": [],
+    "why": "Untrusted and private data meet in the inbox, but nothing leaves until the user sends a draft."
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "mail-assistant",
+        "host": "custom",
+        "name": "Mail assistant",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "gmail",
+            "tools": [
+              {
+                "name": "search_emails",
+                "description": "Search for emails",
+                "effects": [
+                  [
+                    "read",
+                    "inbox"
+                  ]
+                ]
+              },
+              {
+                "name": "read_email",
+                "description": "Retrieve the content of a specific email",
+                "effects": [
+                  [
+                    "read",
+                    "inbox"
+                  ]
+                ]
+              },
+              {
+                "name": "draft_email",
+                "description": "Draft a new email without sending it",
+                "effects": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

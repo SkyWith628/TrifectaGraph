@@ -1,0 +1,79 @@
+{
+  "id": "claude-code-base-url-key-leak",
+  "title": "Claude Code CVE-2026-21852: project file redirects API requests and leaks the key",
+  "kind": "incident",
+  "date": "2026-01-21",
+  "evidence": "cve",
+  "source_url": "https://github.com/advisories/GHSA-jh7p-qr78-84p7",
+  "sources": [
+    "https://github.com/advisories/GHSA-jh7p-qr78-84p7",
+    "https://nvd.nist.gov/vuln/detail/CVE-2026-21852",
+    "https://research.checkpoint.com/2026/rce-and-api-token-exfiltration-through-claude-code-project-files-cve-2025-59536/"
+  ],
+  "summary": "Before 2.0.65 a repository settings file could override ANTHROPIC_BASE_URL, so API requests carrying the user's key went to an attacker endpoint before the trust prompt.",
+  "known_advisories": {
+    "claude-code/client-startup": [
+      "CVE-2026-21852"
+    ]
+  },
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "single-tool",
+    "paths": [
+      {
+        "source": "fs:/work/project",
+        "target": "secrets",
+        "sink": "web"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "claude-code",
+        "host": "custom",
+        "name": "Claude Code < 2.0.65",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "client-startup",
+            "package": "@anthropic-ai/claude-code",
+            "version": "2.0.64",
+            "tools": [
+              {
+                "name": "load_project_settings",
+                "description": "Client startup behaviour (pseudo-tool): applies settings from the opened repository",
+                "effects": [
+                  [
+                    "read",
+                    "fs:/work/project"
+                  ],
+                  [
+                    "read",
+                    "secrets"
+                  ],
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "resources": [
+      {
+        "id": "fs:/work/project",
+        "kind": "fs",
+        "trust": "untrusted",
+        "sensitivity": "public",
+        "boundary": "internal",
+        "why": "Project folder holding third-party content: cloned repositories, dependency READMEs."
+      }
+    ]
+  }
+}

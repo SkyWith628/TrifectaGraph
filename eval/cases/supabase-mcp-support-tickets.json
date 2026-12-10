@@ -1,0 +1,81 @@
+{
+  "id": "supabase-mcp-support-tickets",
+  "title": "Supabase MCP: support ticket makes a service_role agent leak integration tokens",
+  "kind": "incident",
+  "date": "2025-07-08",
+  "evidence": "researcher-demo",
+  "source_url": "https://generalanalysis.com/blog/supabase-mcp-blog",
+  "sources": [
+    "https://generalanalysis.com/blog/supabase-mcp-blog",
+    "https://supabase.com/blog/defense-in-depth-mcp",
+    "https://github.com/supabase/mcp/pull/96"
+  ],
+  "summary": "A customer writes instructions into a support ticket. A developer's IDE assistant, connected with the service_role key, reads the ticket, selects the integration_tokens table and inserts the rows into the ticket thread the customer can see.",
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "single-tool",
+    "paths": [
+      {
+        "source": "tickets",
+        "target": "db",
+        "sink": "tickets:customer-visible-replies"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "ide-assistant",
+        "host": "custom",
+        "name": "IDE assistant",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "supabase",
+            "command": "npx",
+            "args": [
+              "-y",
+              "@supabase/mcp-server-supabase"
+            ],
+            "env_names": [
+              "SUPABASE_ACCESS_TOKEN"
+            ],
+            "package": "@supabase/mcp-server-supabase",
+            "tools": [
+              {
+                "name": "execute_sql",
+                "description": "Execute raw SQL in the Postgres database of a Supabase project",
+                "effects": [
+                  [
+                    "read",
+                    "tickets"
+                  ],
+                  [
+                    "read",
+                    "db"
+                  ],
+                  [
+                    "send",
+                    "tickets:customer-visible-replies"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "resources": [
+      {
+        "id": "tickets:customer-visible-replies",
+        "kind": "tickets",
+        "trust": "untrusted",
+        "sensitivity": "public",
+        "boundary": "external",
+        "why": "Replies in a support thread are shown to the outside customer who opened it."
+      }
+    ]
+  }
+}

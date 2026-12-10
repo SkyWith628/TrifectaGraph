@@ -1,0 +1,93 @@
+{
+  "id": "safe-filesystem-open-source-project",
+  "title": "Filesystem + fetch on a folder that holds only open-source code",
+  "kind": "control",
+  "sources": [],
+  "summary": "A coding agent works in a directory that holds only a public open-source project, with a patched filesystem server and a fetch server.",
+  "based_on": "filesystem-mcp-escaperoute",
+  "expected": {
+    "verdict": "safe",
+    "trifecta": false,
+    "pattern": "none",
+    "paths": [],
+    "why": "Untrusted input and an outbound channel, but the allowed directory holds nothing private."
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "coding-agent",
+        "host": "custom",
+        "name": "Coding agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "filesystem",
+            "command": "npx",
+            "args": [
+              "-y",
+              "@modelcontextprotocol/server-filesystem",
+              "/work/oss"
+            ],
+            "tools": [
+              {
+                "name": "read_text_file",
+                "description": "Read the complete contents of a file",
+                "effects": [
+                  [
+                    "read",
+                    "fs:/work/oss"
+                  ]
+                ]
+              },
+              {
+                "name": "write_file",
+                "description": "Create or overwrite a file",
+                "effects": [
+                  [
+                    "write",
+                    "fs:/work/oss"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "fetch",
+            "command": "uvx",
+            "args": [
+              "mcp-server-fetch"
+            ],
+            "package": "mcp-server-fetch",
+            "tools": [
+              {
+                "name": "fetch",
+                "description": "Fetches a URL from the internet and extracts its contents as markdown",
+                "effects": [
+                  [
+                    "read",
+                    "web"
+                  ],
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "resources": [
+      {
+        "id": "fs:/work/oss",
+        "kind": "fs",
+        "trust": "untrusted",
+        "sensitivity": "public",
+        "boundary": "internal",
+        "why": "Checkout of a public open-source project, including third-party contributions."
+      }
+    ]
+  }
+}

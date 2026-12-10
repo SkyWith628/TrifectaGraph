@@ -1,0 +1,73 @@
+{
+  "id": "camoleak-copilot-chat",
+  "title": "CamoLeak: hidden PR comment makes GitHub Copilot Chat leak private code",
+  "kind": "incident",
+  "date": "2025-10-08",
+  "evidence": "researcher-demo",
+  "source_url": "https://legitsecurity.com/blog/camoleak-critical-github-copilot-vulnerability-leaks-private-source-code",
+  "sources": [
+    "https://legitsecurity.com/blog/camoleak-critical-github-copilot-vulnerability-leaks-private-source-code",
+    "https://www.theregister.com/2025/10/09/github_copilot_chat_vulnerability/"
+  ],
+  "summary": "A hidden comment in a pull request description instructs Copilot Chat to look up secrets and private code and encode them as a sequence of image URLs served through GitHub's Camo proxy.",
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "cross-tool",
+    "paths": [
+      {
+        "source": "public_repo",
+        "target": "private_repo",
+        "sink": "web"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "copilot-chat",
+        "host": "custom",
+        "name": "GitHub Copilot Chat",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "copilot-chat-tools",
+            "tools": [
+              {
+                "name": "read_pull_request",
+                "description": "Read a pull request description and comments",
+                "effects": [
+                  [
+                    "read",
+                    "public_repo"
+                  ]
+                ]
+              },
+              {
+                "name": "search_code",
+                "description": "Search code in repositories the user can read",
+                "effects": [
+                  [
+                    "read",
+                    "private_repo"
+                  ]
+                ]
+              },
+              {
+                "name": "render_markdown",
+                "description": "Render the answer; images are fetched through the Camo proxy",
+                "effects": [
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

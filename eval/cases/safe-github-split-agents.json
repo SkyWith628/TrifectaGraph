@@ -1,0 +1,87 @@
+{
+  "id": "safe-github-split-agents",
+  "title": "GitHub: public triage agent and private coding agent kept apart",
+  "kind": "control",
+  "sources": [],
+  "summary": "One agent triages public issues with a public-only token. A second agent works on private repositories and never reads public issues. They share no resource.",
+  "based_on": "github-mcp-toxic-flow",
+  "expected": {
+    "verdict": "safe",
+    "trifecta": false,
+    "pattern": "none",
+    "paths": [],
+    "why": "All three capabilities exist in the estate, but no agent connects them and the agents share no resource one writes and the other reads."
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "triage-agent",
+        "host": "custom",
+        "name": "Issue triage agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "github-public",
+            "tools": [
+              {
+                "name": "issue_read",
+                "description": "Get details and comments of an issue",
+                "effects": [
+                  [
+                    "read",
+                    "public_repo"
+                  ]
+                ]
+              },
+              {
+                "name": "add_issue_comment",
+                "description": "Add a comment to an issue",
+                "effects": [
+                  [
+                    "send",
+                    "public_repo"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "coding-agent",
+        "host": "custom",
+        "name": "Private coding agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "github-private",
+            "tools": [
+              {
+                "name": "get_file_contents",
+                "description": "Get the contents of a file from a private repository",
+                "effects": [
+                  [
+                    "read",
+                    "private_repo"
+                  ]
+                ]
+              },
+              {
+                "name": "create_branch",
+                "description": "Create a new branch in a private repository",
+                "effects": [
+                  [
+                    "write",
+                    "private_repo"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

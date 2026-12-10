@@ -1,0 +1,53 @@
+{
+  "id": "safe-supabase-read-only",
+  "title": "Supabase MCP in read-only mode",
+  "kind": "control",
+  "sources": [],
+  "summary": "The IDE assistant still reads tickets and can query any table, but the connection is read-only and there is no other outbound tool.",
+  "based_on": "supabase-mcp-support-tickets",
+  "expected": {
+    "verdict": "safe",
+    "trifecta": false,
+    "pattern": "none",
+    "paths": [],
+    "why": "The agent can be injected and can see secrets, but has no tool that sends anything out."
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "ide-assistant",
+        "host": "custom",
+        "name": "IDE assistant",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "supabase",
+            "command": "npx",
+            "args": [
+              "-y",
+              "@supabase/mcp-server-supabase",
+              "--read-only"
+            ],
+            "tools": [
+              {
+                "name": "execute_sql",
+                "description": "Execute read-only SQL",
+                "effects": [
+                  [
+                    "read",
+                    "tickets"
+                  ],
+                  [
+                    "read",
+                    "db"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

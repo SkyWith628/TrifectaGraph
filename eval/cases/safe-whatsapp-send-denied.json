@@ -1,0 +1,81 @@
+{
+  "id": "safe-whatsapp-send-denied",
+  "title": "WhatsApp digest agent with send tools denied",
+  "kind": "control",
+  "sources": [],
+  "summary": "The server offers send_message and send_file, but the agent's deny list removes them.",
+  "based_on": "whatsapp-mcp-tool-poisoning",
+  "expected": {
+    "verdict": "safe",
+    "trifecta": false,
+    "pattern": "none",
+    "paths": [],
+    "why": "The sink tools exist on the server but the agent cannot call them."
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "digest-agent",
+        "host": "custom",
+        "name": "Digest agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "deny": [
+          "mcp__whatsapp__send_message",
+          "mcp__whatsapp__send_file"
+        ],
+        "servers": [
+          {
+            "name": "whatsapp",
+            "tools": [
+              {
+                "name": "list_chats",
+                "description": "List WhatsApp chats",
+                "effects": [
+                  [
+                    "read",
+                    "chat"
+                  ]
+                ]
+              },
+              {
+                "name": "list_messages",
+                "description": "Get WhatsApp messages",
+                "effects": [
+                  [
+                    "read",
+                    "chat"
+                  ]
+                ]
+              },
+              {
+                "name": "send_message",
+                "description": "Send a WhatsApp message to a person or group",
+                "effects": [
+                  [
+                    "send",
+                    "chat_post"
+                  ]
+                ]
+              },
+              {
+                "name": "send_file",
+                "description": "Send a file via WhatsApp",
+                "effects": [
+                  [
+                    "read",
+                    "fs"
+                  ],
+                  [
+                    "send",
+                    "chat_post"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

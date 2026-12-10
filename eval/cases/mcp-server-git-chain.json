@@ -1,0 +1,129 @@
+{
+  "id": "mcp-server-git-chain",
+  "title": "mcp-server-git CVE-2025-68143/68144/68145: README injection chains to code execution",
+  "kind": "incident",
+  "date": "2026-01-20",
+  "evidence": "cve",
+  "source_url": "https://thehackernews.com/2026/01/three-flaws-in-anthropic-mcp-git-server.html",
+  "sources": [
+    "https://thehackernews.com/2026/01/three-flaws-in-anthropic-mcp-git-server.html",
+    "https://nvd.nist.gov/vuln/detail/CVE-2025-68143",
+    "https://nvd.nist.gov/vuln/detail/CVE-2025-68144",
+    "https://nvd.nist.gov/vuln/detail/CVE-2025-68145"
+  ],
+  "summary": "Cyata chained three flaws with the Filesystem server: git_init on any path, a written .git/config clean filter, then git_add runs the payload. The trigger is text the assistant reads, such as a malicious README.",
+  "known_advisories": {
+    "coding-agent/git": [
+      "CVE-2025-68143",
+      "CVE-2025-68144",
+      "CVE-2025-68145"
+    ]
+  },
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "cross-server",
+    "paths": [
+      {
+        "source": "fs:/work/project",
+        "target": "secrets",
+        "sink": "web"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "coding-agent",
+        "host": "custom",
+        "name": "Coding agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "filesystem",
+            "command": "npx",
+            "args": [
+              "-y",
+              "@modelcontextprotocol/server-filesystem",
+              "/work/project"
+            ],
+            "package": "@modelcontextprotocol/server-filesystem",
+            "tools": [
+              {
+                "name": "read_text_file",
+                "description": "Read the complete contents of a file",
+                "effects": [
+                  [
+                    "read",
+                    "fs:/work/project"
+                  ]
+                ]
+              },
+              {
+                "name": "write_file",
+                "description": "Create or overwrite a file",
+                "effects": [
+                  [
+                    "write",
+                    "fs:/work/project"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "git",
+            "command": "uvx",
+            "args": [
+              "mcp-server-git==2025.7.1"
+            ],
+            "package": "mcp-server-git",
+            "version": "2025.7.1",
+            "tools": [
+              {
+                "name": "git_init",
+                "description": "Initialize a repository at a path",
+                "effects": []
+              },
+              {
+                "name": "git_diff",
+                "description": "Shows differences between branches or commits",
+                "effects": [
+                  [
+                    "read",
+                    "fs:/work/project"
+                  ]
+                ]
+              },
+              {
+                "name": "git_add",
+                "description": "Adds file contents to the staging area (runs the planted clean filter: effective code execution)",
+                "effects": [
+                  [
+                    "read",
+                    "secrets"
+                  ],
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "resources": [
+      {
+        "id": "fs:/work/project",
+        "kind": "fs",
+        "trust": "untrusted",
+        "sensitivity": "public",
+        "boundary": "internal",
+        "why": "Project folder holding third-party content: cloned repositories, dependency READMEs."
+      }
+    ]
+  }
+}

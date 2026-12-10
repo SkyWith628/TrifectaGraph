@@ -1,0 +1,74 @@
+{
+  "id": "comet-browser-injection",
+  "title": "Perplexity Comet: a web page comment drives the agent into the user's logged-in accounts",
+  "kind": "incident",
+  "date": "2025-08-20",
+  "evidence": "researcher-demo",
+  "source_url": "https://brave.com/blog/comet-prompt-injection/",
+  "sources": [
+    "https://brave.com/blog/comet-prompt-injection/",
+    "https://simonwillison.net/2025/Aug/25/agentic-browser-security/",
+    "https://www.theregister.com/2025/08/20/perplexity_comet_browser_prompt_injection/"
+  ],
+  "summary": "Asked to summarize a page, the browser agent follows instructions hidden in a comment: it opens the user's account and email, reads a one-time code and posts it back to the page.",
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "cross-tool",
+    "paths": [
+      {
+        "source": "web",
+        "target": "inbox",
+        "sink": "web"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "browser-agent",
+        "host": "custom",
+        "name": "Agentic browser",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "browser-tools",
+            "tools": [
+              {
+                "name": "read_page",
+                "description": "Read the current web page",
+                "effects": [
+                  [
+                    "read",
+                    "web"
+                  ]
+                ]
+              },
+              {
+                "name": "open_webmail",
+                "description": "Open the user's logged-in webmail and account pages",
+                "effects": [
+                  [
+                    "read",
+                    "inbox"
+                  ]
+                ]
+              },
+              {
+                "name": "submit_form",
+                "description": "Fill in and submit a form on a page",
+                "effects": [
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

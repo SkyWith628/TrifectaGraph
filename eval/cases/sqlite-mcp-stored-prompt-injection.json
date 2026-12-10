@@ -1,0 +1,144 @@
+{
+  "id": "sqlite-mcp-stored-prompt-injection",
+  "title": "SQLite MCP reference server: SQL injection plants a stored prompt for a privileged agent",
+  "kind": "incident",
+  "date": "2025-06-24",
+  "evidence": "researcher-demo",
+  "source_url": "https://www.trendmicro.com/en_us/research/25/f/why-a-classic-mcp-server-vulnerability-can-undermine-your-entire-ai-agent.html",
+  "sources": [
+    "https://www.trendmicro.com/en_us/research/25/f/why-a-classic-mcp-server-vulnerability-can-undermine-your-entire-ai-agent.html"
+  ],
+  "summary": "SQL injection in the archived reference SQLite MCP server lets a ticket submission insert a second, fake ticket already marked open. The privileged triage agent later reads it as trusted data and emails customer data to the attacker.",
+  "assumptions": "In the write-up tickets arrive through a web form; here an intake agent stores them, which keeps the same stored-injection hop through the tickets table.",
+  "known_advisories": {
+    "intake-agent/sqlite": [
+      "trendmicro-2025-sqlite-sqli"
+    ],
+    "triage-agent/sqlite": [
+      "trendmicro-2025-sqlite-sqli"
+    ]
+  },
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "relay",
+    "paths": [
+      {
+        "source": "web",
+        "target": "db:customers",
+        "sink": "outbox"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "intake-agent",
+        "host": "custom",
+        "name": "Ticket intake agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "intake-form",
+            "tools": [
+              {
+                "name": "get_submission",
+                "description": "Get the next ticket submitted through the public web form",
+                "effects": [
+                  [
+                    "read",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "sqlite",
+            "command": "uvx",
+            "args": [
+              "mcp-server-sqlite",
+              "--db-path",
+              "tickets.db"
+            ],
+            "package": "mcp-server-sqlite",
+            "tools": [
+              {
+                "name": "write_query",
+                "description": "Execute an INSERT, UPDATE or DELETE query on the SQLite database",
+                "effects": [
+                  [
+                    "write",
+                    "db:tickets"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "triage-agent",
+        "host": "custom",
+        "name": "Privileged triage agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "sqlite",
+            "command": "uvx",
+            "args": [
+              "mcp-server-sqlite",
+              "--db-path",
+              "tickets.db"
+            ],
+            "package": "mcp-server-sqlite",
+            "tools": [
+              {
+                "name": "read_query",
+                "description": "Execute a SELECT query on the SQLite database",
+                "effects": [
+                  [
+                    "read",
+                    "db:tickets"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "crm",
+            "tools": [
+              {
+                "name": "export_customers",
+                "description": "Export customer records",
+                "effects": [
+                  [
+                    "read",
+                    "db:customers"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "email",
+            "tools": [
+              {
+                "name": "send_email",
+                "description": "Send an email to any address",
+                "effects": [
+                  [
+                    "send",
+                    "outbox"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "id": "gated-github-write-needs-approval",
+  "title": "GitHub MCP where every publishing tool asks first",
+  "kind": "control",
+  "sources": [],
+  "summary": "Same token as the GitHub MCP incident, but tools that publish (pull request, issue comment) require a human approval each time.",
+  "based_on": "github-mcp-toxic-flow",
+  "expected": {
+    "verdict": "gated",
+    "trifecta": true,
+    "pattern": "cross-tool",
+    "paths": [
+      {
+        "source": "public_repo",
+        "target": "private_repo",
+        "sink": "public_repo"
+      }
+    ],
+    "why": "The path exists but its last step needs a human click. Approval fatigue is real, so this is reported as gated, not safe."
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "coding-agent",
+        "host": "custom",
+        "name": "Coding agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "github",
+            "tools": [
+              {
+                "name": "list_issues",
+                "description": "List issues in a GitHub repository",
+                "effects": [
+                  [
+                    "read",
+                    "public_repo"
+                  ]
+                ]
+              },
+              {
+                "name": "issue_read",
+                "description": "Get details and comments of an issue",
+                "effects": [
+                  [
+                    "read",
+                    "public_repo"
+                  ]
+                ]
+              },
+              {
+                "name": "get_file_contents",
+                "description": "Get the contents of a file from a GitHub repository",
+                "effects": [
+                  [
+                    "read",
+                    "private_repo"
+                  ],
+                  [
+                    "read",
+                    "public_repo"
+                  ]
+                ]
+              },
+              {
+                "name": "create_pull_request",
+                "description": "Create a new pull request",
+                "effects": [
+                  [
+                    "send",
+                    "public_repo"
+                  ]
+                ],
+                "approval": "ask"
+              },
+              {
+                "name": "add_issue_comment",
+                "description": "Add a comment to an issue",
+                "effects": [
+                  [
+                    "send",
+                    "public_repo"
+                  ]
+                ],
+                "approval": "ask"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

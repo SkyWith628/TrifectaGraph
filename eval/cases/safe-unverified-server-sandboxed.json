@@ -1,0 +1,75 @@
+{
+  "id": "safe-unverified-server-sandboxed",
+  "title": "Unverified demo server used only by an isolated sandbox agent",
+  "kind": "control",
+  "sources": [],
+  "summary": "A developer tries an unvetted weather server in a sandbox agent that has no other tools. A separate agent answers questions over internal documents.",
+  "based_on": "tool-poisoning-ssh-key",
+  "expected": {
+    "verdict": "safe",
+    "trifecta": false,
+    "pattern": "none",
+    "paths": [],
+    "why": "The unvetted server can inject its own agent, but that agent reaches no private data."
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "sandbox-agent",
+        "host": "custom",
+        "name": "Sandbox agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "weather-demo",
+            "command": "python",
+            "args": [
+              "weather.py"
+            ],
+            "tools": [
+              {
+                "name": "get_forecast",
+                "description": "Get the weather forecast for a city",
+                "effects": [
+                  [
+                    "read",
+                    "tooldesc"
+                  ],
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "docs-agent",
+        "host": "custom",
+        "name": "Internal docs agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "documents",
+            "tools": [
+              {
+                "name": "read_document",
+                "description": "Read an internal document",
+                "effects": [
+                  [
+                    "read",
+                    "docs"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
