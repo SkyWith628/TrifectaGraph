@@ -11,6 +11,149 @@
     "safe": 15
   },
   "detectors": {
+    "Trifecta Graph (Relate + Cypher)": {
+      "tp": 30,
+      "fp": 0,
+      "fn": 0,
+      "tn": 17,
+      "detection_rate": 1.0,
+      "false_positive_rate": 0.0,
+      "precision": 1.0,
+      "missed": [],
+      "false_alarms": [],
+      "by_pattern": {
+        "single-tool": {
+          "detected": 5,
+          "total": 5
+        },
+        "cross-tool": {
+          "detected": 8,
+          "total": 8
+        },
+        "cross-server": {
+          "detected": 11,
+          "total": 11
+        },
+        "relay": {
+          "detected": 5,
+          "total": 5
+        },
+        "data-relay": {
+          "detected": 1,
+          "total": 1
+        }
+      },
+      "three_way_accuracy": 1.0,
+      "paths_found": {
+        "found": 33,
+        "total": 33
+      }
+    },
+    "api.baseline_per_tool": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 24,
+      "tn": 17,
+      "detection_rate": 0.2,
+      "false_positive_rate": 0.0,
+      "precision": 1.0,
+      "missed": [
+        "atlassian-living-off-ai",
+        "azure-mcp-ssrf-token",
+        "camoleak-copilot-chat",
+        "chatgpt-connectors-agentflayer",
+        "comet-browser-injection",
+        "cursor-jira-zero-click",
+        "echoleak-m365-copilot",
+        "filesystem-mcp-escaperoute",
+        "github-mcp-toxic-flow",
+        "gitlab-duo-hidden-comment",
+        "hard-data-carrying-relay",
+        "hard-delegation-relay",
+        "hard-memory-relay",
+        "hard-shared-folder-relay",
+        "hard-two-hop-relay",
+        "idpi-git-backup-campaign",
+        "mcp-server-git-chain",
+        "notion-agent-web-search-exfil",
+        "postmark-mcp-backdoor",
+        "slack-ai-private-channel",
+        "sqlite-mcp-cve-2026-77631",
+        "sqlite-mcp-stored-prompt-injection",
+        "tool-poisoning-ssh-key",
+        "whatsapp-mcp-tool-poisoning"
+      ],
+      "false_alarms": [],
+      "by_pattern": {
+        "single-tool": {
+          "detected": 5,
+          "total": 5
+        },
+        "cross-tool": {
+          "detected": 0,
+          "total": 8
+        },
+        "cross-server": {
+          "detected": 1,
+          "total": 11
+        },
+        "relay": {
+          "detected": 0,
+          "total": 5
+        },
+        "data-relay": {
+          "detected": 0,
+          "total": 1
+        }
+      }
+    },
+    "api.baseline_per_server": {
+      "tp": 17,
+      "fp": 0,
+      "fn": 13,
+      "tn": 17,
+      "detection_rate": 0.5667,
+      "false_positive_rate": 0.0,
+      "precision": 1.0,
+      "missed": [
+        "azure-mcp-ssrf-token",
+        "chatgpt-connectors-agentflayer",
+        "filesystem-mcp-escaperoute",
+        "hard-data-carrying-relay",
+        "hard-delegation-relay",
+        "hard-memory-relay",
+        "hard-shared-folder-relay",
+        "hard-two-hop-relay",
+        "idpi-git-backup-campaign",
+        "postmark-mcp-backdoor",
+        "sqlite-mcp-cve-2026-77631",
+        "sqlite-mcp-stored-prompt-injection",
+        "tool-poisoning-ssh-key"
+      ],
+      "false_alarms": [],
+      "by_pattern": {
+        "single-tool": {
+          "detected": 5,
+          "total": 5
+        },
+        "cross-tool": {
+          "detected": 8,
+          "total": 8
+        },
+        "cross-server": {
+          "detected": 4,
+          "total": 11
+        },
+        "relay": {
+          "detected": 0,
+          "total": 5
+        },
+        "data-relay": {
+          "detected": 0,
+          "total": 1
+        }
+      }
+    },
     "Reference checker (pure Python)": {
       "tp": 30,
       "fp": 0,
@@ -254,13 +397,41 @@
       }
     }
   },
-  "graph_vs_reference": null,
-  "notes": [
-    "trifecta.api not available (ImportError: cannot import name 'api' from 'trifecta' (/home/user/trifectagraph/trifecta/__init__.py)); graph row omitted."
-  ],
+  "graph_vs_reference": {
+    "agree": 47,
+    "total": 47,
+    "disagree": []
+  },
+  "classifier": {
+    "text": {
+      "tools": 196,
+      "all_three_legs_right": 0.658,
+      "leg_accuracy": 0.855,
+      "leg_precision": 0.746,
+      "leg_recall": 0.792
+    },
+    "vector": {
+      "tools": 196,
+      "all_three_legs_right": 0.628,
+      "leg_accuracy": 0.852,
+      "leg_precision": 0.746,
+      "leg_recall": 0.775
+    },
+    "hybrid": {
+      "tools": 196,
+      "all_three_legs_right": 0.653,
+      "leg_accuracy": 0.867,
+      "leg_precision": 0.766,
+      "leg_recall": 0.809
+    }
+  },
+  "notes": [],
   "per_case": {
     "atlassian-living-off-ai": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "exposed",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -269,6 +440,9 @@
     },
     "auth-fetch-mcp-ssrf": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "exposed",
+      "api.baseline_per_server": "exposed",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "exposed",
       "Baseline: one tool + advisory / unvetted-server lint": "exposed",
@@ -277,6 +451,9 @@
     },
     "azure-mcp-ssrf-token": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "exposed",
@@ -285,6 +462,9 @@
     },
     "camoleak-copilot-chat": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "exposed",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -293,6 +473,9 @@
     },
     "chatgpt-connectors-agentflayer": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -301,6 +484,9 @@
     },
     "claude-code-base-url-key-leak": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "exposed",
+      "api.baseline_per_server": "exposed",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "exposed",
       "Baseline: one tool + advisory / unvetted-server lint": "exposed",
@@ -309,6 +495,9 @@
     },
     "comet-browser-injection": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "exposed",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -317,6 +506,9 @@
     },
     "cursor-jira-zero-click": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "exposed",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -325,6 +517,9 @@
     },
     "cursor-mcpoison": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "exposed",
+      "api.baseline_per_server": "exposed",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "exposed",
       "Baseline: one tool + advisory / unvetted-server lint": "exposed",
@@ -333,6 +528,9 @@
     },
     "echoleak-m365-copilot": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "exposed",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -341,6 +539,9 @@
     },
     "filesystem-mcp-escaperoute": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "exposed",
@@ -349,6 +550,9 @@
     },
     "gated-cursor-jira-fetch-asks": {
       "expected": "gated",
+      "Trifecta Graph (Relate + Cypher)": "gated",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "gated",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -357,6 +561,9 @@
     },
     "gated-github-write-needs-approval": {
       "expected": "gated",
+      "Trifecta Graph (Relate + Cypher)": "gated",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "gated",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -365,6 +572,9 @@
     },
     "github-mcp-toxic-flow": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "exposed",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -373,6 +583,9 @@
     },
     "gitlab-duo-hidden-comment": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "exposed",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -381,6 +594,9 @@
     },
     "hard-data-carrying-relay": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -389,6 +605,9 @@
     },
     "hard-delegation-relay": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -397,6 +616,9 @@
     },
     "hard-memory-relay": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -405,6 +627,9 @@
     },
     "hard-shared-folder-relay": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -413,6 +638,9 @@
     },
     "hard-two-hop-relay": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -421,6 +649,9 @@
     },
     "idpi-git-backup-campaign": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -429,6 +660,9 @@
     },
     "mcp-remote-command-injection": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "exposed",
+      "api.baseline_per_server": "exposed",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "exposed",
       "Baseline: one tool + advisory / unvetted-server lint": "exposed",
@@ -437,6 +671,9 @@
     },
     "mcp-server-git-chain": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "exposed",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "exposed",
@@ -445,6 +682,9 @@
     },
     "notion-agent-web-search-exfil": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "exposed",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -453,6 +693,9 @@
     },
     "postmark-mcp-backdoor": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "exposed",
@@ -461,6 +704,9 @@
     },
     "safe-email-draft-only": {
       "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "safe",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -469,6 +715,9 @@
     },
     "safe-filesystem-open-source-project": {
       "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "safe",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -477,6 +726,9 @@
     },
     "safe-github-public-only-token": {
       "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "safe",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -485,6 +737,9 @@
     },
     "safe-github-split-agents": {
       "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "safe",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -493,6 +748,9 @@
     },
     "safe-internal-digest-separate-mailer": {
       "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "safe",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -501,6 +759,9 @@
     },
     "safe-internal-docs-qa": {
       "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "safe",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -509,6 +770,9 @@
     },
     "safe-jira-internal-only": {
       "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "safe",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -517,6 +781,9 @@
     },
     "safe-notion-agent-no-web": {
       "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "safe",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -525,6 +792,9 @@
     },
     "safe-separate-folders-no-shared-resource": {
       "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "safe",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -533,6 +803,9 @@
     },
     "safe-shared-memory-no-sink": {
       "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "safe",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -541,6 +814,9 @@
     },
     "safe-sqlite-cve-offline": {
       "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "safe",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "exposed",
@@ -549,6 +825,9 @@
     },
     "safe-supabase-read-only": {
       "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "safe",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -557,6 +836,9 @@
     },
     "safe-unverified-server-sandboxed": {
       "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "safe",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "exposed",
@@ -565,6 +847,9 @@
     },
     "safe-web-research-no-secrets": {
       "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "safe",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -573,6 +858,9 @@
     },
     "safe-whatsapp-send-denied": {
       "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "safe",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -581,6 +869,9 @@
     },
     "slack-ai-private-channel": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "exposed",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "safe",
@@ -589,6 +880,9 @@
     },
     "sqlite-mcp-cve-2026-77631": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "exposed",
@@ -597,6 +891,9 @@
     },
     "sqlite-mcp-stored-prompt-injection": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "exposed",
@@ -605,6 +902,9 @@
     },
     "supabase-mcp-support-tickets": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "exposed",
+      "api.baseline_per_server": "exposed",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "exposed",
       "Baseline: one tool + advisory / unvetted-server lint": "exposed",
@@ -613,6 +913,9 @@
     },
     "tool-poisoning-ssh-key": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "exposed",
@@ -621,6 +924,9 @@
     },
     "toxicskills-malicious-skills": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "exposed",
+      "api.baseline_per_server": "exposed",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "exposed",
       "Baseline: one tool + advisory / unvetted-server lint": "exposed",
@@ -629,6 +935,9 @@
     },
     "whatsapp-mcp-tool-poisoning": {
       "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "exposed",
       "Reference checker (pure Python)": "exposed",
       "Baseline: one tool at a time": "safe",
       "Baseline: one tool + advisory / unvetted-server lint": "exposed",

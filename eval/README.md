@@ -84,6 +84,11 @@ which agent shares which resource with which, and whether a step asks a human fi
 - **Labels and the reference checker come from the same authors.** The reference checker
   agreeing with the labels shows the labels are consistent, not that they are right. The
   number that matters is the Relate/Cypher row, produced by code written separately.
+- **This is not a held-out test.** The engine was finished with these cases visible, and one
+  rule (private data carried across agents) was added after the case `hard-data-carrying-relay`
+  pointed at the gap. Read 30/30 as "covers every shape in the set", not as an expected field rate.
+- **Tool classification is measured separately** (leave-one-server-out, in `results/RESULTS.md`).
+  It is the weaker step: about one tool in three gets at least one leg wrong.
 - **47 cases is a small set**, picked to cover the shapes seen in public reports, not sampled
   from real deployments. Rates here do not predict rates in the field.
 - **`gated` is not `safe`.** The GitHub MCP demonstration worked against users who clicked

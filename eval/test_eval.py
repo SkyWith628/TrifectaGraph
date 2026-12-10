@@ -121,5 +121,8 @@ def test_evaluation_runs_and_graph_beats_per_tool_baseline():
     assert d["Baseline: flat capability inventory"]["false_positive_rate"] > 0.3
     assert json.dumps(r) and run_eval.to_markdown(r)
     graph = d.get("Trifecta Graph (Relate + Cypher)")
-    if graph:  # the product under test: it has to beat every naive baseline on detection
-        assert graph["detection_rate"] > d["Baseline: one server at a time"]["detection_rate"]
+    if graph:  # the product under test (skipped only when relate-db is not installed)
+        assert graph["detection_rate"] == 1.0 and graph["false_positive_rate"] == 0.0, (graph["missed"], graph["false_alarms"])
+        assert graph["three_way_accuracy"] == 1.0
+        assert graph["paths_found"]["found"] == graph["paths_found"]["total"]
+        assert r["graph_vs_reference"]["disagree"] == []
