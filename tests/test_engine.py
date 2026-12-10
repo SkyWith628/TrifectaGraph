@@ -213,7 +213,7 @@ def test_named_queries_run_on_the_demo_graph():
     db.close()
 
 
-@pytest.mark.parametrize("command", [["flows"], ["fix"], ["diff"], ["cypher"], ["cypher", "relays"], ["check", "claude-code", "Bash"]])
+@pytest.mark.parametrize("command", [["flows"], ["fix"], ["diff"], ["cypher"], ["cypher", "relays"], ["check", "claude-code", "Read"]])
 def test_cli_reads_the_demo_graph(command, capsys):
     from trifecta import cli
 
@@ -250,3 +250,30 @@ def test_mcp_server_answers_over_stdio():
     assert flows["flows"] and all(f["severity"] == "critical" for f in flows["flows"])
     assert json.loads(answers[3]["result"]["content"][0]["text"])["rows"]
     assert answers[4]["result"]["isError"]  # the store is opened read-only: a write is refused
+
+
+def test_fix_plan_is_the_smallest_and_says_what_it_drops():
+    r = api.analyze(api.discover(api.DEMO_HOME, api.DEMO_PROJECT))
+    plan, effect = r["fix_plan"], r["fix_effect"]
+    assert len(plan) == 2 and all(p["minimal"] and p["action"] == "require_approval" for p in plan)
+    assert effect["unattended_after"] == 0
+    assert effect["flows_before"] - effect["flows_after"] == len(effect["dropped"]) > 0 and "hand-over" in effect["note"]
+
+
+def test_smallest_cover_beats_greedy():
+    # greedy takes "big" first and then needs two more; the two halves are enough
+    options = [{"id": "big", "action": "require_approval", "flows": ["a", "b", "c", "d"]},
+               {"id": "left", "action": "require_approval", "flows": ["a", "b", "e"]},
+               {"id": "right", "action": "disable", "flows": ["c", "d", "f"]}]
+    chosen, minimal = api._smallest_cover(options, set("abcdef"))
+    assert minimal and sorted(o["id"] for o in chosen) == ["left", "right"]
+
+
+def test_check_without_session_asks_for_an_unapproved_exit():
+    db = graph.connect()
+    api.analyze(api.discover(api.DEMO_HOME, api.DEMO_PROJECT), db=db)
+    bash = guard.check(db, "claude-code", "Bash")
+    assert bash["decision"] == "ask" and "exit of" in bash["reason"]
+    assert guard.check(db, "claude-code", "Read")["decision"] == "allow"
+    assert guard.check(db, "claude-code", "mcp__nope__x")["decision"] == "unknown"
+    db.close()

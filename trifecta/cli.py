@@ -68,6 +68,7 @@ def _print_report(r: dict, top: int = 8) -> None:
         for p in r["fix_plan"]:
             ok = " (verified by re-running the detection)" if p.get("verified") and p["remaining"] == 0 else ""
             print(f"  {p['step']}. [{p['agent']}] {p['detail']}: closes {p['breaks']}, {p['remaining']} left{ok}")
+        _print_fix_notes(r)
     if r["advisories"]:
         print("\nKnown advisories on configured servers:")
         for a in r["advisories"]:
@@ -138,22 +139,32 @@ def cmd_explain(args) -> int:
     p = {n["role"]: n["id"] for n in f["path"]["nodes"] if n["role"] != "agent"}
     cy = (f"MATCH (u:Resource {{id: '{p['untrusted']}'}})-[:READ_BY]->(src:Tool {{id: '{p['source_tool']}'}})"
           f"<-[:CAN_CALL]-(entry:Agent {{id: '{f['entry_agent']['id']}'}})\n"
-          f"MATCH hops = (entry) (()-[:CAN_RELAY_TO]->()){{0,3}} (b:Agent {{id: '{f['sink_agent']['id']}'}})\n"
-          f"MATCH (p:Resource {{id: '{p['private']}'}})-[:READ_BY]->(priv:Tool {{id: '{p['private_tool']}'}})"
-          f"<-[:CAN_CALL]-(a:Agent {{id: '{f['agent']['id']}'}})\n"
+          f"MATCH hops = (entry) (()-[:CAN_RELAY_TO]->()){{0,2}} (a:Agent {{id: '{f['agent']['id']}'}})\n"
+          f"MATCH (p:Resource {{id: '{p['private']}'}})-[:READ_BY]->(priv:Tool {{id: '{p['private_tool']}'}})<-[:CAN_CALL]-(a)\n"
+          f"MATCH carry = (a) (()-[:CAN_RELAY_TO]->()){{0,1}} (b:Agent {{id: '{f['sink_agent']['id']}'}})\n"
           f"MATCH (b)-[call:CAN_CALL]->(sink:Tool {{id: '{p['sink_tool']}'}})-[:SENDS_TO]->(out:Resource {{boundary: 'external'}})\n"
-          "RETURN u.name AS untrusted, [n IN nodes(hops) | n.name] AS agents, p.name AS private, sink.name AS exit,\n"
+          "RETURN u.name AS untrusted, [n IN nodes(hops) + tail(nodes(carry)) | n.name] AS agents, p.name AS private, sink.name AS exit,\n"
           "       out.name AS leaves_to, call.approval AS approval LIMIT 1")
     print("\nCypher that reproduces it on this graph:\n" + cy + "\n")
     print(_table(graph.rows(db, cy)))
     return 0
 
 
+def _print_fix_notes(r: dict) -> None:
+    plan, effect = r["fix_plan"], r.get("fix_effect")
+    if plan and plan[0].get("minimal") and len(plan) > 1:
+        print(f"  No plan with fewer than {len(plan)} changes closes them all (every smaller combination was tried).")
+    elif plan and not plan[0].get("minimal"):
+        print("  Too many options to try every combination, so this plan is greedy and may not be the shortest.")
+    if effect and effect["note"]:
+        print(f"  After the plan: {effect['flows_after']} flows, all behind an approval. {effect['note']}")
+
+
 def cmd_fix(args) -> int:
     db, _ = _open(args)
     r = api.report(db, save=False)
     if args.json:
-        print(json.dumps({"fix_plan": r["fix_plan"], "chokepoints": r["chokepoints"]}, indent=2))
+        print(json.dumps({"fix_plan": r["fix_plan"], "fix_effect": r.get("fix_effect"), "chokepoints": r["chokepoints"]}, indent=2))
         return 0
     open_flows = sum(not f["gated"] for f in r["flows"])
     print(f"{open_flows} of {len(r['flows'])} flows run without any human approval.\n")
@@ -163,6 +174,7 @@ def cmd_fix(args) -> int:
         print(f"  {p['step']}. [{p['agent']}] {p['detail']}\n     closes {p['breaks']} flow(s), {p['remaining']} left")
     if r["fix_plan"] and all(p.get("verified") for p in r["fix_plan"]):
         print("\nVerified: the detection was run again on a copy of the estate with these changes; no open flow is left.")
+    _print_fix_notes(r)
     print("\nChokepoints (what one removal would break, gated flows included):")
     print(_table([{"kind": c["kind"], "id": c["id"], "action": c["action"], "breaks": f"{c['breaks']} of {c['of']}"}
                   for c in r["chokepoints"]]))

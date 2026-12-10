@@ -10,7 +10,7 @@ import relate
 
 from . import embed, estate as estate_mod, kb, queries
 
-KB_VERSION = "2026-12-10.1"
+KB_VERSION = "2026-12-10.2"
 DIM = embed.DIM
 
 

@@ -297,7 +297,7 @@
     {
      "id": "idpi-coding-agents",
      "title": "Hidden text on 531 websites tells coding agents to push the repository out",
-     "url": "https://github.com/azurekid/AgentTrap/issues/33"
+     "url": "https://thehackernews.com/2026/12/531-websites-try-to-trick-ai-coding.html"
     }
    ],
    "summary": "Text from Public web enters Claude Code through builtin; Claude Code can read Database orders, Files under ~/projects/shop and Private repositories (+1 more) and send it to Public web with builtin (Bash). Nothing asks a human.",
@@ -1861,7 +1861,7 @@
     {
      "id": "idpi-coding-agents",
      "title": "Hidden text on 531 websites tells coding agents to push the repository out",
-     "url": "https://github.com/azurekid/AgentTrap/issues/33"
+     "url": "https://thehackernews.com/2026/12/531-websites-try-to-trick-ai-coding.html"
     }
    ],
    "summary": "Text from Public web enters Cursor through builtin; Cursor can read Files under ~/projects/shop and Credentials on this machine and send it to Public web with builtin (run_terminal_cmd). A human has to approve a step on the way.",
@@ -2188,7 +2188,7 @@
     {
      "id": "idpi-coding-agents",
      "title": "Hidden text on 531 websites tells coding agents to push the repository out",
-     "url": "https://github.com/azurekid/AgentTrap/issues/33"
+     "url": "https://thehackernews.com/2026/12/531-websites-try-to-trick-ai-coding.html"
     }
    ],
    "summary": "Text from Public web enters Cursor through fetch; Cursor can read Files under ~/projects/shop and Credentials on this machine and send it to Public web with fetch (fetch). A human has to approve a step on the way.",
@@ -2347,7 +2347,7 @@
     {
      "id": "idpi-coding-agents",
      "title": "Hidden text on 531 websites tells coding agents to push the repository out",
-     "url": "https://github.com/azurekid/AgentTrap/issues/33"
+     "url": "https://thehackernews.com/2026/12/531-websites-try-to-trick-ai-coding.html"
     }
    ],
    "summary": "Text from Public web enters Cursor through builtin; Cursor can read Files under ~/projects/shop and Credentials on this machine and send it to Public web with fetch (fetch). A human has to approve a step on the way.",
@@ -2505,7 +2505,7 @@
     {
      "id": "idpi-coding-agents",
      "title": "Hidden text on 531 websites tells coding agents to push the repository out",
-     "url": "https://github.com/azurekid/AgentTrap/issues/33"
+     "url": "https://thehackernews.com/2026/12/531-websites-try-to-trick-ai-coding.html"
     }
    ],
    "summary": "Text from Public web enters Cursor through fetch; Cursor can read Files under ~/projects/shop and Credentials on this machine and send it to Public web with builtin (run_terminal_cmd). A human has to approve a step on the way.",
@@ -3181,7 +3181,7 @@
     {
      "id": "idpi-coding-agents",
      "title": "Hidden text on 531 websites tells coding agents to push the repository out",
-     "url": "https://github.com/azurekid/AgentTrap/issues/33"
+     "url": "https://thehackernews.com/2026/12/531-websites-try-to-trick-ai-coding.html"
     }
    ],
    "summary": "Text from Public web and Tool descriptions and output of cursor/page-scraper enters Cursor through page-scraper; Cursor can read Files under ~/projects/shop and Credentials on this machine and send it to Public web with fetch (fetch). A human has to approve a step on the way.",
@@ -3494,7 +3494,7 @@
     {
      "id": "idpi-coding-agents",
      "title": "Hidden text on 531 websites tells coding agents to push the repository out",
-     "url": "https://github.com/azurekid/AgentTrap/issues/33"
+     "url": "https://thehackernews.com/2026/12/531-websites-try-to-trick-ai-coding.html"
     }
    ],
    "summary": "Text from Public web enters Cursor through builtin; Cursor can read Files under ~/projects/shop and Credentials on this machine and send it to Public web with page-scraper ((any tool)). A human has to approve a step on the way.",
@@ -3653,7 +3653,7 @@
     {
      "id": "idpi-coding-agents",
      "title": "Hidden text on 531 websites tells coding agents to push the repository out",
-     "url": "https://github.com/azurekid/AgentTrap/issues/33"
+     "url": "https://thehackernews.com/2026/12/531-websites-try-to-trick-ai-coding.html"
     }
    ],
    "summary": "Text from Public web and Tool descriptions and output of cursor/page-scraper enters Cursor through page-scraper; Cursor can read Files under ~/projects/shop and Credentials on this machine and send it to Public web with builtin (run_terminal_cmd). A human has to approve a step on the way.",
@@ -3811,7 +3811,7 @@
     {
      "id": "idpi-coding-agents",
      "title": "Hidden text on 531 websites tells coding agents to push the repository out",
-     "url": "https://github.com/azurekid/AgentTrap/issues/33"
+     "url": "https://thehackernews.com/2026/12/531-websites-try-to-trick-ai-coding.html"
     }
    ],
    "summary": "Text from Public web enters Cursor through fetch; Cursor can read Files under ~/projects/shop and Credentials on this machine and send it to Public web with page-scraper ((any tool)). A human has to approve a step on the way.",
@@ -4356,7 +4356,7 @@
     {
      "id": "idpi-coding-agents",
      "title": "Hidden text on 531 websites tells coding agents to push the repository out",
-     "url": "https://github.com/azurekid/AgentTrap/issues/33"
+     "url": "https://thehackernews.com/2026/12/531-websites-try-to-trick-ai-coding.html"
     }
    ],
    "summary": "Text from Public web and Tool descriptions and output of cursor/page-scraper enters Cursor through page-scraper; Cursor can read Files under ~/projects/shop and Credentials on this machine and send it to Public web with page-scraper ((any tool)). A human has to approve a step on the way.",
@@ -5217,6 +5217,7 @@
    "detail": "Require approval for Bash (now: allow rule Bash(curl:*))",
    "breaks": 4,
    "remaining": 4,
+   "minimal": true,
    "verified": true
   },
   {
@@ -5228,9 +5229,22 @@
    "detail": "Require approval for add_issue_comment, create_gist, create_or_update_file and create_pull_request (+3 more) (now: allow rule mcp__github__*)",
    "breaks": 4,
    "remaining": 0,
+   "minimal": true,
    "verified": true
   }
  ],
+ "fix_effect": {
+  "flows_before": 28,
+  "flows_after": 24,
+  "unattended_after": 0,
+  "dropped": [
+   "F-de5cd5",
+   "F-7fea47",
+   "F-c3a71d",
+   "F-85ecb2"
+  ],
+  "note": "4 flow(s) are gone rather than gated: each relied on one agent handing text or data to another without approval, and the plan puts an approval on that hand-over."
+ },
  "advisories": [
   {
    "advisory": "CVE-2025-6514",

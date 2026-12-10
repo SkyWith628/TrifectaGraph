@@ -2,7 +2,8 @@
 
 Tracks what a live session has called, as (:Session)-[:MADE]->(:Call)-[:OF]->(:Tool).
 Once a session has read both untrusted text and private data, the next call to a
-tool that sends data out gets an "ask".
+tool that sends data out gets an "ask". Without a session the answer is about the
+configuration: an exit tool that runs unapproved on an open flow also gets "ask".
 """
 
 from __future__ import annotations
@@ -32,7 +33,9 @@ RETURN t.name AS name, c.approval AS approval,
        [(p:Resource)-[:READ_BY]->(t) WHERE p.sensitivity IN ['private', 'secret'] | p.name] AS private,
        [(t)-[:SENDS_TO]->(o:Resource {boundary: 'external'}) | o.name] AS external""", {"id": tid, "agent": agent})
     if not found:
-        return {"tool": tid, "known": False, "decision": "allow", "reason": "Tool is not in the graph; scan again."}
+        # Not an "allow": nothing is known about this tool, so the answer is left to the host's own prompt.
+        return {"tool": tid, "known": False, "decision": "unknown",
+                "reason": "This tool is not in the graph, so there is nothing to judge it by. Scan again."}
     t = found[0]
     flows = graph.rows(db, """
 MATCH (f:Flow {current: true})-[l:ENTERS_VIA|READS_VIA|EXITS_VIA]->(:Tool {id: $id})
@@ -58,9 +61,20 @@ MERGE (s:Session {id: $s})
 CREATE (s)-[:MADE]->(c:Call {id: $s + '#' + toString($n), n: $n, decision: $decision})-[:OF]->(t)""",
                        {"tool": tid, "s": session, "n": n + 1, "decision": out["decision"]})
     elif t["external"] and flows:
-        worst = flows[0]
-        exits = len([f for f in flows if "EXITS_VIA" in f["legs"]])
-        out["reason"] = f"{t['name']} is an exit of {exits} flow(s); worst: {worst['id']} ({worst['severity']})."
+        # No session, so this is the standing answer: what the configuration lets happen.
+        exits = [f for f in flows if "EXITS_VIA" in f["legs"]]
+        unattended = graph.rows(db, """
+MATCH (f:Flow {current: true})-[:EXITS_VIA]->(:Tool {id: $id}) WHERE NOT f.gated
+RETURN count(f) AS n""", {"id": tid})[0]["n"]
+        worst = exits[0] if exits else flows[0]
+        if unattended and t["approval"] == "auto":
+            out["decision"] = "ask"
+            out["reason"] = (f"{t['name']} runs without approval and is the exit of {unattended} flow(s) that nothing "
+                             f"else stops; worst: {worst['id']} ({worst['severity']}). Pass a session id to judge one "
+                             "call by what that session has already read.")
+        elif exits:
+            out["reason"] = (f"{t['name']} is the exit of {len(exits)} flow(s), worst: {worst['id']} ({worst['severity']}), "
+                             "but the host asks before each call.")
     return out
 
 

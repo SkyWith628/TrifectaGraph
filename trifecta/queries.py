@@ -140,25 +140,17 @@ WHERE i.source IN f.source_kinds AND i.target IN f.target_kinds AND i.sink IN f.
 MERGE (f)-[:RESEMBLES]->(i)
 """
 
-FIX_STEP = """
+# Every change that would close an unattended flow, with the flows it closes.
+# Requiring approval works on the server that holds the exit; removing a server
+# works on any of the three legs (built-in tools cannot be removed).
+FIX_OPTIONS = """
 MATCH (f:Flow {current: true}) WHERE NOT f.gated
-  AND NOT f.source_server IN $removed AND NOT f.target_server IN $removed AND NOT f.sink_server IN $removed
-  AND NOT f.sink_server IN $asked
 UNWIND [{id: f.source_server, action: 'disable'}, {id: f.target_server, action: 'disable'},
         {id: f.sink_server, action: 'disable'}, {id: f.sink_server, action: 'require_approval'}] AS c
 MATCH (s:Server {id: c.id})
-WHERE c.id <> '' AND (c.action = 'require_approval' OR ($allow_disable AND NOT s.builtin))
-WITH s, c.action AS action, count(DISTINCT f) AS breaks
-RETURN s.id AS id, s.name AS name, s.agent AS agent, s.builtin AS builtin, action, breaks
-ORDER BY breaks DESC, action DESC, id
-LIMIT 1
-"""
-
-FIX_REMAINING = """
-MATCH (f:Flow {current: true}) WHERE NOT f.gated
-  AND NOT f.source_server IN $removed AND NOT f.target_server IN $removed AND NOT f.sink_server IN $removed
-  AND NOT f.sink_server IN $asked
-RETURN count(f) AS remaining
+WHERE c.id <> '' AND (c.action = 'require_approval' OR NOT s.builtin)
+RETURN s.id AS id, s.name AS name, s.agent AS agent, c.action AS action, collect(DISTINCT f.id) AS flows
+ORDER BY size(flows) DESC, action DESC, id
 """
 
 CLASSIFY = """
