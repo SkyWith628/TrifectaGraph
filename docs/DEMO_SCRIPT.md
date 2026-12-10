@@ -1,6 +1,6 @@
 # Demo video script (target 1:50, hard limit 2:00)
 
-Recording: browser (web view at 1440 px wide) plus one terminal with a large font. English narration, about 250 words. No music, or licence-free only. Upload public on YouTube, viewable without login.
+Recording: browser (web view at 1440 px wide) plus one terminal with a large font. English narration, about 250 words (an ElevenLabs clone of the author's own voice; disclosed in the README and on Devpost). No music, or licence-free only. Upload public on YouTube, viewable without login.
 
 Before recording:
 
@@ -20,7 +20,7 @@ python -m trifecta web        # http://127.0.0.1:8770, opens the committed graph
 | 1:12 | "Apply the smallest fix" in the what-if panel; unattended flows drop to zero | "The fix is a graph question too. Not 'uninstall everything': two allow rules put the human back in the loop on all eight, verified by running the detection again." |
 | 1:27 | Terminal: `python -m trifecta diff --db data/trifecta.rl` | "Scans live in the graph, so it shows what changed: one new server and two widened rules took this machine from zero unattended flows to eight." |
 | 1:38 | Real Claude Code session with the hook installed; the hook stops the allow-listed curl and asks | "In a real Claude Code session, I asked for that allow-listed curl myself. The hook stopped it and asked, because of what the session had read." |
-| 1:45 | Evaluation table in the README | "On forty-seven cases built from published incidents: thirty of thirty found, zero false alarms. One tool at a time finds six." |
+| 1:45 | Evaluation table in the README | "On forty-seven cases, twenty-five of them published incidents plus synthetic and safe controls: thirty of thirty found, zero false alarms. One tool at a time finds six." |
 | 1:53 | Closing card with the repository URL | "Trifecta Graph. Open source, no API key, runs in sixty seconds." |
 
 Flow ids worth showing: `F-1e7930` (critical, public issue to `Bash`), `F-24fa9d` (high, Cursor to Claude Code, with CVE-2025-6514 on the path).
