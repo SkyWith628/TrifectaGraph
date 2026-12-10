@@ -4,7 +4,7 @@ Create a **new** Devpost project for this (do not overwrite the PathCart draft).
 
 **Project name:** Trifecta Graph
 
-**Tagline (elevator pitch):** Every MCP server you installed is safe on its own. Trifecta Graph finds the paths between them where an attacker's text reaches your private data and leaves, and the smallest fix.
+**Tagline (elevator pitch):** Finds the paths through your AI agents' tools where an attacker's text can reach your private data and get sent out, and the smallest config change that closes them.
 
 **Repository:** https://github.com/SkyWith628/TrifectaGraph
 
@@ -12,15 +12,15 @@ Create a **new** Devpost project for this (do not overwrite the PathCart draft).
 
 ## Inspiration
 
-Every MCP server looks safe on its own. A web fetcher reads pages. A file server reads files. A GitHub server posts comments. The danger is the combination: an agent that can read attacker-controlled text, reach private data, and send something out has what Simon Willison named the *lethal trifecta*, and one hidden instruction in a web page or an issue is enough to walk your secrets out. The published GitHub MCP, Supabase/Cursor, WhatsApp MCP and EchoLeak incidents all have this shape.
+With several agents on one laptop (Claude Code, Cursor, Claude Desktop), each with its own MCP servers, it is hard to tell whether something an agent reads on the web could make it leak your files. Each server looks fine by itself. The danger is the combination: an agent that can read attacker-controlled text, reach private data, and send something out has what Simon Willison named the *lethal trifecta*, and one hidden instruction in a web page or an issue is enough to walk your secrets out. The published GitHub MCP, Supabase/Cursor, WhatsApp MCP and EchoLeak incidents all have this shape.
 
-No per-tool review can see it, because no single tool is the problem. The problem is a **path**: across servers, and often across agents, when one agent writes a file another one reads. Paths are what a graph database is for.
+Reviewing tools one at a time does not catch this, because usually no single tool has all three. The risk is a path across servers, and sometimes across agents when one writes a file another one reads. That made it a natural fit for a graph database.
 
 ## What it does
 
 Trifecta Graph reads the agent configuration already on your machine (Claude Desktop, Claude Code, Cursor, VS Code, Windsurf, Gemini CLI, Codex CLI), read-only, and builds a Relate graph of what can reach what: agents, MCP servers, tools, approvals, and the resources each tool reads, writes or sends to.
 
-Then it answers questions that only exist as relationships:
+Then it answers questions like these:
 
 - **Is there a lethal-trifecta flow?** One Cypher path pattern finds every chain from an untrusted resource, through a tool, an agent (and up to two agent-to-agent hops), to a private resource and an external exit.
 - **What is the smallest fix?** For the example machine: 28 flows, 1,247 tool-level paths, 8 flows where nothing asks a human. Two settings changes close all 8, and the tool re-runs the detection to prove it.
@@ -34,28 +34,28 @@ A web view draws the paths with their evidence and lets you switch servers and t
 ## How we built it
 
 - **Relate 1.6, embedded Python library, single-file store.** The demo graph, including its scan history, is committed as `data/trifecta.rl`, so judges can open it before running anything.
-- **Detection is Cypher, not Python.** Python reads config files and prints. All queries are in `trifecta/queries.py`; `python -m trifecta cypher` lists them with the question each one answers, and the README maps questions to queries.
+- **Detection is done in Cypher.** The Python code parses config files and formats output. All queries are in `trifecta/queries.py`; `python -m trifecta cypher` lists them with the question each one answers, and the README maps questions to queries.
 - **Relate features used:** quantified path patterns for relays between agents; `EXISTS {}` and `COUNT {}` subqueries for relay conditions and choke points; `CALL` subqueries and `UNION` for search fusion and scan diffs; `MERGE` rules that derive relationships (folder containment, inherited access, agent-to-agent relays, vulnerable versions); `VECTOR INDEX` and `FULLTEXT INDEX` with `SEARCH … SCORE AS`, fused by reciprocal rank; read-only access for the MCP server.
 - **Evaluation:** 47 labelled configurations (25 reconstructed from published incidents and advisories, 5 synthetic multi-agent cases, 17 safe or gated controls). The graph query finds 30 of 30 exposed setups with 0 of 17 false alarms. Checking one tool at a time finds 6 of 30; one server at a time finds 17 of 30; a flat capability inventory finds all 30 but raises 8 false alarms. The cases were written alongside the detector, so this shows coverage of every path shape in the set, not a held-out benchmark.
 - 129 tests. One dependency (`relate-db`).
 
 ## Why Relate
 
-The risk is not a property of any node. It is a property of a path through agents, servers, tools and data, and the fix is a property of the set of all such paths. Relate being embedded means the scanner is one `pip install` with no server and nothing leaving the machine. The single file means a machine's risk graph is one artifact you can commit and diff. And the same file is handed back to the agent over MCP, so the connected context is used by the very thing it describes.
+The risk is not on any one node. It is a path through agents, servers, tools and data, and finding the best fix means looking at all of those paths together. Because Relate is embedded, the scanner is one `pip install` with no server, and nothing leaves the machine. With the single-file store, a machine's risk graph is one file you can commit and diff. The same file is served back to the agent over MCP, so the agent can look up its own exposure.
 
 ## Challenges we ran into
 
-Deciding when a hand-over between agents really matters. A shared folder connects almost every pair of agents, so naive relay detection drowns in paths. The rule that worked is expressible only on the graph: a relay counts when it needs no approval *and* brings the next agent something it could not already read.
+Deciding when a hand-over between agents really matters. A shared folder connects almost every pair of agents, so naive relay detection drowns in paths. The rule I ended up with is easy to write as a graph pattern: a relay counts when it needs no approval *and* brings the next agent something it could not already read.
 
 Deciding what an unknown tool can do without an LLM call, and being honest about it: inferred legs carry a confidence and their nearest neighbours as evidence (87% leg accuracy with whole servers held out).
 
 ## Accomplishments that we're proud of
 
-The fix plan. It does not say "uninstall things"; for the example machine it says "these two allow rules are what removed the human from the loop", and verifies that by running the detection again.
+The fix plan. Instead of telling you to uninstall servers, for the example machine it says "these two allow rules are what removed the human from the loop", and verifies that by running the detection again.
 
 ## What we learned
 
-Most "is my agent setup safe?" questions sound like yes/no and turn out to be path questions. Once the configuration is a graph, the explanation is the path itself, and every finding comes with a query anyone can paste and run.
+"Is my agent setup safe?" sounds like a yes/no question, but answering it meant following paths. Once the configuration was in a graph, each finding could be explained by showing its path, along with a query that reproduces it.
 
 ## What's next
 
