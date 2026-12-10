@@ -328,6 +328,7 @@ What is different here: everything on the machine goes into one graph (several h
 - **Third-party tools:** `relate-db` (runtime), `pytest` (tests). The web view is plain HTML and JavaScript with no build step.
 - **Paid services and keys:** none. Nothing in this project calls an LLM or needs a key.
 - **AI tools in development:** Claude (Anthropic) was used to write code and documentation.
+- **AI in the demo video:** the narration is an AI voice clone of the author's own voice, made with ElevenLabs (Eleven v4).
 - **Reused code:** none. All code was written during the hackathon period for the [Relate by Neo4j Hackathon](https://relate.devpost.com/). Incident and advisory entries come from public reports and link to their sources.
 
 ## License

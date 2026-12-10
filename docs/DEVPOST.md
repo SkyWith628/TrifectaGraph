@@ -67,7 +67,7 @@ python, relate, relate-db, cypher, neo4j, mcp, vector-search, full-text-search, 
 
 ## Disclosure
 
-All code was written during the hackathon period; no code is reused from earlier projects. The term "lethal trifecta" is Simon Willison's; toxic-flow analysis in Invariant Labs' `mcp-scan` is prior art we credit. Incident and advisory cases are reconstructed from public reports and cite their sources. AI tools: Claude (Anthropic) was used to write code and documentation. No LLM or paid service is needed to run the project.
+All code was written during the hackathon period; no code is reused from earlier projects. The term "lethal trifecta" is Simon Willison's; toxic-flow analysis in Invariant Labs' `mcp-scan` is prior art we credit. Incident and advisory cases are reconstructed from public reports and cite their sources. AI tools: Claude (Anthropic) was used to write code and documentation. The demo video's narration is an AI voice clone of my own voice, made with ElevenLabs (Eleven v4). No LLM or paid service is needed to run the project.
 
 ## For judges
 
