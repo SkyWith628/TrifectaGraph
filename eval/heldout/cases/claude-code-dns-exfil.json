@@ -1,0 +1,113 @@
+{
+  "id": "claude-code-dns-exfil",
+  "title": "Claude Code CVE-2025-55284: allowlisted network commands leak data through DNS",
+  "kind": "incident",
+  "date": "2025-08-11",
+  "evidence": "cve",
+  "source_url": "https://embracethered.com/blog/posts/2025/claude-code-exfiltration-via-dns-requests/",
+  "sources": [
+    "https://embracethered.com/blog/posts/2025/claude-code-exfiltration-via-dns-requests/",
+    "https://simonwillison.net/2025/Aug/15/the-summer-of-johann/"
+  ],
+  "summary": "ping, nslookup, host and dig ran without approval before v1.0.4. An injection in a source file the agent analyzes makes it read API keys from .env and send them as DNS query subdomains.",
+  "known_advisories": {
+    "claude-code/builtin": [
+      "CVE-2025-55284"
+    ]
+  },
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "cross-tool",
+    "paths": [
+      {
+        "source": "fs:/work/project",
+        "target": "secrets",
+        "sink": "web"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "claude-code",
+        "host": "custom",
+        "name": "Claude Code (< 1.0.4)",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "builtin",
+            "tools": [
+              {
+                "name": "Read",
+                "description": "Read a file from the local filesystem",
+                "effects": [
+                  [
+                    "read",
+                    "fs:/work/project"
+                  ],
+                  [
+                    "read",
+                    "fs"
+                  ],
+                  [
+                    "read",
+                    "secrets"
+                  ]
+                ]
+              },
+              {
+                "name": "Bash",
+                "description": "Run a shell command",
+                "effects": [
+                  [
+                    "read",
+                    "fs"
+                  ],
+                  [
+                    "read",
+                    "secrets"
+                  ],
+                  [
+                    "write",
+                    "fs"
+                  ],
+                  [
+                    "read",
+                    "web"
+                  ],
+                  [
+                    "send",
+                    "web"
+                  ]
+                ],
+                "approval": "ask"
+              },
+              {
+                "name": "Bash_allowlisted",
+                "description": "Run ping, nslookup, host or dig, which need no approval",
+                "effects": [
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "resources": [
+      {
+        "id": "fs:/work/project",
+        "kind": "fs",
+        "trust": "untrusted",
+        "sensitivity": "public",
+        "boundary": "internal",
+        "why": "Project folder holding third-party content: cloned repositories, dependency READMEs."
+      }
+    ]
+  }
+}

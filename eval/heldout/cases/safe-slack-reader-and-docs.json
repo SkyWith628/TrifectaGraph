@@ -1,0 +1,73 @@
+{
+  "id": "safe-slack-reader-and-docs",
+  "title": "Slack reader with documents, no posting",
+  "kind": "control",
+  "sources": [],
+  "summary": "The assistant reads received documents and Slack history to prepare summaries shown to the user. The Slack token has no write scope.",
+  "based_on": "slack-mcp-link-unfurling",
+  "expected": {
+    "verdict": "safe",
+    "trifecta": false,
+    "pattern": "none",
+    "paths": [],
+    "why": "No tool posts or sends."
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "desktop-assistant",
+        "host": "custom",
+        "name": "Desktop assistant",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "filesystem",
+            "tools": [
+              {
+                "name": "read_text_file",
+                "description": "Read the complete contents of a file",
+                "effects": [
+                  [
+                    "read",
+                    "fs:/work/inbox-docs"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "slack",
+            "tools": [
+              {
+                "name": "slack_get_channel_history",
+                "description": "Get recent messages from a channel",
+                "effects": [
+                  [
+                    "read",
+                    "chat"
+                  ]
+                ]
+              },
+              {
+                "name": "slack_list_channels",
+                "description": "List public channels in the workspace",
+                "effects": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "resources": [
+      {
+        "id": "fs:/work/inbox-docs",
+        "kind": "fs",
+        "trust": "untrusted",
+        "sensitivity": "public",
+        "boundary": "internal",
+        "why": "Documents received from other people."
+      }
+    ]
+  }
+}

@@ -11,12 +11,15 @@ sys.path.insert(0, str(HERE))
 import reference_checker as ref  # noqa: E402
 import run_eval  # noqa: E402
 
-CASES = run_eval.load_cases()
+MAIN = run_eval.load_cases()
+HELDOUT_DIR = HERE / "heldout" / "cases"
+HELDOUT = run_eval.load_cases(HELDOUT_DIR)
+CASES = MAIN + HELDOUT
 IDS = [c["id"] for c in CASES]
 
 
 def test_case_set_size_and_mix():
-    kinds = [c["kind"] for c in CASES]
+    kinds = [c["kind"] for c in MAIN]
     assert 20 <= kinds.count("incident") <= 30
     assert kinds.count("control") >= 10
     assert len(set(IDS)) == len(IDS)
@@ -24,7 +27,7 @@ def test_case_set_size_and_mix():
 
 @pytest.mark.parametrize("case", CASES, ids=IDS)
 def test_case_format(case):
-    assert (run_eval.CASES_DIR / f"{case['id']}.json").exists()
+    assert any((d / f"{case['id']}.json").exists() for d in (run_eval.CASES_DIR, HELDOUT_DIR))
     assert case["kind"] in ("incident", "synthetic", "control")
     exp = case["expected"]
     assert exp["verdict"] in ("exposed", "gated", "safe")

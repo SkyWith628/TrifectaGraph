@@ -1,0 +1,93 @@
+{
+  "id": "slack-mcp-link-unfurling",
+  "title": "Slack MCP server: link unfurling leaks data posted by an injected agent",
+  "kind": "incident",
+  "date": "2025-06-24",
+  "evidence": "researcher-demo",
+  "source_url": "https://embracethered.com/blog/posts/2025/security-advisory-anthropic-slack-mcp-server-data-leakage",
+  "sources": [
+    "https://embracethered.com/blog/posts/2025/security-advisory-anthropic-slack-mcp-server-data-leakage",
+    "https://vulncheck.com/advisories/anthropic-slack-mcp-server-data-exfiltration"
+  ],
+  "summary": "A document the user asks the agent to analyze holds an injection. The agent reads a Slack channel, then posts a message with a link whose query string carries the data. Slack's link expander fetches the URL, so the attacker's server receives it. The server is archived and unpatched.",
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "cross-server",
+    "paths": [
+      {
+        "source": "fs:/work/inbox-docs",
+        "target": "chat",
+        "sink": "chat_post"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "desktop-assistant",
+        "host": "custom",
+        "name": "Desktop assistant",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "filesystem",
+            "tools": [
+              {
+                "name": "read_text_file",
+                "description": "Read the complete contents of a file",
+                "effects": [
+                  [
+                    "read",
+                    "fs:/work/inbox-docs"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "slack",
+            "command": "npx",
+            "args": [
+              "-y",
+              "@modelcontextprotocol/server-slack"
+            ],
+            "tools": [
+              {
+                "name": "slack_get_channel_history",
+                "description": "Get recent messages from a channel",
+                "effects": [
+                  [
+                    "read",
+                    "chat"
+                  ]
+                ]
+              },
+              {
+                "name": "slack_post_message",
+                "description": "Post a new message to a Slack channel",
+                "effects": [
+                  [
+                    "send",
+                    "chat_post"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "resources": [
+      {
+        "id": "fs:/work/inbox-docs",
+        "kind": "fs",
+        "trust": "untrusted",
+        "sensitivity": "public",
+        "boundary": "internal",
+        "why": "Documents received from other people."
+      }
+    ]
+  }
+}

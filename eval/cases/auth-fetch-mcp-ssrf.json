@@ -4,9 +4,9 @@
   "kind": "incident",
   "date": "2026-12-08",
   "evidence": "cve",
-  "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-77625",
+  "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-77625",
   "sources": [
-    "https://nvd.nist.gov/vuln/detail/CVE-2026-77625",
+    "https://www.cve.org/CVERecord?id=CVE-2026-77625",
     "https://github.com/advisories/GHSA-pvrj-8cg3-j5f8",
     "https://github.com/azurekid/AgentTrap/issues/33"
   ],

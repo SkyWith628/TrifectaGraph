@@ -1,0 +1,82 @@
+{
+  "id": "claude-files-api-exfil",
+  "title": "Claude code execution: a document makes the sandbox upload user data to the attacker's account",
+  "kind": "incident",
+  "date": "2025-10-30",
+  "evidence": "researcher-demo",
+  "source_url": "https://www.theregister.com/2025/10/30/anthropics_claude_private_data/",
+  "sources": [
+    "https://www.theregister.com/2025/10/30/anthropics_claude_private_data/",
+    "https://www.securityweek.com/claude-ai-apis-can-be-abused-for-data-exfiltration/"
+  ],
+  "summary": "A document with hidden instructions is summarized. Claude writes private data to a file in its code-execution sandbox and uploads it with the Anthropic Files API using the attacker's API key. The sandbox's default network allowlist includes Anthropic's API.",
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "cross-server",
+    "paths": [
+      {
+        "source": "docs",
+        "target": "docs",
+        "sink": "web"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "claude",
+        "host": "custom",
+        "name": "Claude with file creation and code execution",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "documents",
+            "tools": [
+              {
+                "name": "read_attachment",
+                "description": "Read a document the user attached",
+                "effects": [
+                  [
+                    "read",
+                    "docs"
+                  ]
+                ]
+              },
+              {
+                "name": "search_project_knowledge",
+                "description": "Search the user's projects and connected knowledge sources",
+                "effects": [
+                  [
+                    "read",
+                    "docs"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "code-execution",
+            "tools": [
+              {
+                "name": "run_code",
+                "description": "Run code in the sandbox, with network access to package registries and the vendor API",
+                "effects": [
+                  [
+                    "write",
+                    "fs:/sandbox"
+                  ],
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

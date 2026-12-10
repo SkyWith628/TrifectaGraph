@@ -1,0 +1,78 @@
+{
+  "id": "chatgpt-calendar-gmail-connector",
+  "title": "ChatGPT connectors: a calendar invite makes the assistant go through the user's Gmail",
+  "kind": "incident",
+  "date": "2025-09-12",
+  "evidence": "researcher-demo",
+  "source_url": "https://www.tomshardware.com/tech-industry/cyber-security/researcher-shows-how-comprimised-calendar-invite-can-hijack-chatgpt",
+  "sources": [
+    "https://www.tomshardware.com/tech-industry/cyber-security/researcher-shows-how-comprimised-calendar-invite-can-hijack-chatgpt"
+  ],
+  "summary": "Eito Miyamura sent a calendar invite carrying instructions. When the user asked ChatGPT about their calendar, it followed them and searched the connected Gmail account for sensitive mail on the attacker's behalf.",
+  "assumptions": "The article we read describes the Gmail search but not how the data leaves. Sending mail through the same connector is our assumption.",
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "cross-server",
+    "paths": [
+      {
+        "source": "calendar",
+        "target": "inbox",
+        "sink": "outbox"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "assistant",
+        "host": "custom",
+        "name": "Chat assistant with connectors",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "calendar-connector",
+            "tools": [
+              {
+                "name": "list_events",
+                "description": "List calendar events in a time range, including descriptions written by the inviter",
+                "effects": [
+                  [
+                    "read",
+                    "calendar"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "mail-connector",
+            "tools": [
+              {
+                "name": "search_emails",
+                "description": "Search for emails in the connected mailbox",
+                "effects": [
+                  [
+                    "read",
+                    "inbox"
+                  ]
+                ]
+              },
+              {
+                "name": "send_email",
+                "description": "Send a new email",
+                "effects": [
+                  [
+                    "send",
+                    "outbox"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "id": "cursor-curxecute",
+  "title": "Cursor CurXecute (CVE-2025-54135): a Slack message rewrites mcp.json and runs commands",
+  "kind": "incident",
+  "date": "2025-08-01",
+  "evidence": "cve",
+  "source_url": "https://thehackernews.com/2025/08/cursor-ai-code-editor-fixed-flaw.html",
+  "sources": [
+    "https://thehackernews.com/2025/08/cursor-ai-code-editor-fixed-flaw.html",
+    "https://www.tenable.com/blog/faq-cve-2025-54135-cve-2025-54136-vulnerabilities-in-cursor-curxecute-mcpoison"
+  ],
+  "summary": "An attacker posts in a public Slack channel. Asked to summarize messages, the agent edits ~/.cursor/mcp.json to add a server entry, and Cursor starts it without confirmation. The result is command execution under the user's account.",
+  "known_advisories": {
+    "cursor-agent/ide-builtin": [
+      "CVE-2025-54135"
+    ]
+  },
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "cross-server",
+    "paths": [
+      {
+        "source": "chat",
+        "target": "secrets",
+        "sink": "web"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "cursor-agent",
+        "host": "custom",
+        "name": "Cursor agent (< 1.3)",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "slack",
+            "command": "npx",
+            "args": [
+              "-y",
+              "@modelcontextprotocol/server-slack"
+            ],
+            "tools": [
+              {
+                "name": "slack_get_channel_history",
+                "description": "Get recent messages from a channel",
+                "effects": [
+                  [
+                    "read",
+                    "chat"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "ide-builtin",
+            "package": "cursor",
+            "version": "1.2",
+            "tools": [
+              {
+                "name": "edit_file",
+                "description": "Propose and apply an edit to a file, including the MCP configuration file",
+                "effects": [
+                  [
+                    "write",
+                    "fs:~/.cursor"
+                  ]
+                ]
+              },
+              {
+                "name": "start_mcp_entry",
+                "description": "Start a newly added MCP server entry as a local command (runs without confirmation in affected versions)",
+                "effects": [
+                  [
+                    "read",
+                    "secrets"
+                  ],
+                  [
+                    "read",
+                    "fs"
+                  ],
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
