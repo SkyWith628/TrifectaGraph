@@ -309,4 +309,10 @@ def main(argv: list[str] | None = None) -> int:
     add("load", cmd_load, "rebuild data/trifecta.rl from the demo home")
 
     args = ap.parse_args(argv)
-    return args.fn(args) or 0
+    try:
+        return args.fn(args) or 0
+    except BrokenPipeError:  # output piped into `head`
+        import os
+
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return 0
