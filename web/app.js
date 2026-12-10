@@ -1,6 +1,4 @@
-// TrifectaGraph UI. Reads the report JSON (SCHEMA.md), draws the estate as a graph,
-// lights up one flow at a time with the evidence for each leg, and shows what is left
-// when tools or servers are turned off.
+// Rendering and interaction. The data rules live in logic.js, node positions in layout.js.
 (function () {
   "use strict";
 
@@ -10,7 +8,7 @@
   const $ = (id) => document.getElementById(id);
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Shown when the page is not served by `python -m trifecta web`. Same text as SCHEMA.md.
+  // Offline fallback for the Cypher viewer; same query as in SCHEMA.md.
   const FALLBACK_QUERIES = [
     {
       name: "trifecta_flows",
@@ -43,7 +41,7 @@
     applying: false,
   };
 
-  // ---- tiny DOM helpers (report text is untrusted: never innerHTML) -------------
+  // Report text is untrusted, so everything goes through textContent, never innerHTML.
   function h(tag, attrs, ...kids) {
     const el = document.createElement(tag);
     fill(el, attrs, kids);
@@ -79,7 +77,6 @@
   };
   const names = (ids) => ids.map(nameOf);
 
-  // ---- loading ----------------------------------------------------------------
   async function getJson(url) {
     const res = await fetch(url, { cache: "no-store" });
     if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
@@ -132,7 +129,6 @@
     el.hidden = false;
   }
 
-  // ---- evaluation ---------------------------------------------------------------
   const what = () => ({ off: state.off, ask: state.ask });
   const evaluation = () => L.evaluate(state.model, what(), state.remote);
   const inFilter = (f) => !state.agent || [f.agent.id, f.entryAgent.id, f.sinkAgent.id].includes(state.agent);
@@ -155,7 +151,6 @@
       .catch(() => {});
   }
 
-  // mode is "on", "ask" or "off"
   function setMode(id, mode) {
     const off = new Set(state.off);
     const ask = new Set(state.ask);
@@ -168,7 +163,6 @@
   const modeOf = (id) => (state.off.has(id) ? "off" : state.ask.has(id) ? "ask" : "on");
   const toggle = (id) => setMode(id, state.off.has(id) ? "on" : "off");
 
-  // ---- graph: build once per layout -----------------------------------------------
   function drawable(model, e) {
     if (["USES", "EXPOSES", "READ_BY", "WRITES_TO", "SENDS_TO"].includes(e.type)) return true;
     if (e.type !== "CAN_CALL") return false;
@@ -277,7 +271,6 @@
     return out;
   }
 
-  // ---- graph: state ---------------------------------------------------------------
   function flowsThrough(id, flows) {
     const m = state.model;
     return flows.filter(
@@ -381,7 +374,6 @@
     }
   }
 
-  // ---- view: pan, zoom, fit ---------------------------------------------------------
   function applyView() {
     const { x, y, k } = state.view;
     $("viewport").setAttribute("transform", `translate(${x},${y}) scale(${k})`);
@@ -504,7 +496,6 @@
     else fit(animate);
   }
 
-  // ---- selection ----------------------------------------------------------------------
   function select(id) {
     state.selected = id === state.selected ? null : id;
     $("detail").scrollTop = 0;
@@ -518,7 +509,6 @@
     renderAll();
   }
 
-  // ---- node card ---------------------------------------------------------------------
   function placeCard() {
     const card = $("card");
     if (card.hidden || !state.picked || !state.graph) return;
@@ -590,7 +580,6 @@
     placeCard();
   }
 
-  // ---- header ---------------------------------------------------------------------------
   function renderHeader() {
     const m = state.model;
     const ev = evaluation();
@@ -630,7 +619,6 @@
     $("tally-ungated-sub").textContent = sub2;
   }
 
-  // ---- flow list -------------------------------------------------------------------------
   function pips(severity) {
     const n = { critical: 3, high: 2, medium: 1, low: 0 }[severity];
     return h("span", { class: "pips", "aria-hidden": "true" }, [0, 1, 2].map((i) => h("i", { class: i < (n === undefined ? 1 : n) ? "on" : "" })));
@@ -683,12 +671,10 @@
     if (current && current.scrollIntoView) current.scrollIntoView({ block: "nearest" });
   }
 
-  // ---- detail ------------------------------------------------------------------------------
   function legTarget(leg) {
     return leg.toolIds.length === 1 ? leg.toolIds[0] : leg.server;
   }
 
-  // One control for a tool or a server: leave it on, make it ask first, or turn it off.
   function modeControl(id, label) {
     const mode = modeOf(id);
     const opt = (value, text) => h("button", { type: "button", "aria-pressed": String(mode === value), class: "m-" + value, text, onclick: (ev) => { ev.stopPropagation(); setMode(id, value); } });
@@ -849,12 +835,10 @@
     return box;
   }
 
-  // ---- what-if ------------------------------------------------------------------------------
   function renderCuts() {
     const m = state.model;
     const ev = evaluation();
 
-    // The plan the engine worked out.
     const plan = L.fixPlan(m);
     const planEl = $("plan");
     clear(planEl);
@@ -882,7 +866,6 @@
     $("apply-fix").textContent = allApplied ? "Smallest fix applied" : "Apply the smallest fix";
     $("reset").disabled = (!state.off.size && !state.ask.size) || state.applying;
 
-    // Everything else you could change by hand.
     const rows = L.cutPoints(m, what(), state.remote);
     for (const id of new Set([...state.off, ...state.ask]))
       if (!rows.some((r) => r.id === id)) {
@@ -923,7 +906,6 @@
     next();
   }
 
-  // ---- Cypher dialog ---------------------------------------------------------------------------
   const KEYWORDS = /(\/\/[^\n]*)|('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|(:[A-Z][A-Za-z_]*)|\b(MATCH|OPTIONAL|WHERE|RETURN|WITH|AS|AND|OR|NOT|IN|ORDER|BY|LIMIT|UNWIND|CALL|YIELD|DISTINCT|COLLECT|COUNT|EXISTS|DESC|ASC|CASE|WHEN|THEN|ELSE|END|SEARCH|SCORE|UNION|SKIP|IS|NULL|SET|MERGE|CREATE|SHORTEST|ANY|ALL)\b/g;
   function highlight(pre, text) {
     clear(pre);
@@ -980,7 +962,6 @@
       });
   }
 
-  // ---- wiring ----------------------------------------------------------------------------------
   function renderAll() {
     if (!state.model) return;
     renderHeader();
