@@ -1,12 +1,10 @@
 """A small MCP server (stdio, JSON-RPC 2.0, one message per line) over the risk graph.
 
-It lets the agent that was scanned ask about its own exposure: "what can leak from
-here?", "would this call complete a flow?", or any read-only Cypher. The store is
-opened read-only, so nothing an agent sends can change the graph.
+Lets a scanned agent ask about its own exposure. The store is opened read-only,
+so nothing a client sends can change the graph.
 
-Relate ships its own MCP server too (`relate serve --database <store> --mcp stdio
---read-only`, tools `get_schema` and `read_cypher`); this one needs only the Python
-package and adds the three domain tools.
+Relate has its own MCP server (`relate serve --database <store> --mcp stdio
+--read-only`); this one only needs the Python package and adds the domain tools.
 """
 
 from __future__ import annotations

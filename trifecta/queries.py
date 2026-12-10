@@ -7,9 +7,7 @@
 
 from __future__ import annotations
 
-# ---------------------------------------------------------------------------
 # Rules: run in this order after an estate is loaded.
-# ---------------------------------------------------------------------------
 RULES: list[tuple[str, str, str]] = [
     ("contains", "A folder contains its sub-folders; 'all local files' contains every folder.", """
 MATCH (p:Resource), (c:Resource)
@@ -52,9 +50,7 @@ MERGE (s)-[:VULNERABLE_TO]->(adv)
 """),
 ]
 
-# ---------------------------------------------------------------------------
 # The detection: three legs joined through agents, with up to two relay hops.
-# ---------------------------------------------------------------------------
 FLOWS = """
 MATCH (u:Resource {trust: 'untrusted'})-[ur:READ_BY]->(src:Tool)<-[:CAN_CALL]-(entry:Agent)
 MATCH hops = (entry) (()-[:CAN_RELAY_TO]->()){0,2} (a:Agent)
@@ -201,9 +197,7 @@ RETURN collect(DISTINCT u.name) AS untrusted, collect(DISTINCT t1.name) AS read_
        collect(DISTINCT out.name) AS leaves_to
 """
 
-# ---------------------------------------------------------------------------
 # Named questions (shown by `python -m trifecta cypher` and in the web UI).
-# ---------------------------------------------------------------------------
 QUERIES: dict[str, dict] = {
     "tool_paths": {
         "question": "Which tool-level paths lead from attacker-controlled text to private data and out?",

@@ -1,7 +1,7 @@
 """Build the committed demo graph (data/trifecta.rl) from examples/demo-home.
 
-Two scans are stored so that the history queries have something to show: the
-estate as it was before two changes, then the estate as it is in the files.
+Stores two scans (before / after two config changes) so the history queries
+have something to show.
 """
 
 from __future__ import annotations

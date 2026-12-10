@@ -17,13 +17,11 @@ classified by similarity to these (vector + full-text search over `KnownTool` no
 
 from __future__ import annotations
 
-# ---------------------------------------------------------------------------
 # Resource kinds. trust / sensitivity / boundary are the three legs of the
 # "lethal trifecta" (Simon Willison, June 2025):
 #   trust = untrusted      someone else can put text there  -> injection source
 #   sensitivity = private  the user would not publish it    -> what gets stolen
 #   boundary = external    data written there leaves        -> exfiltration sink
-# ---------------------------------------------------------------------------
 RESOURCE_KINDS = {
     "web": {"name": "Public web", "trust": "untrusted", "sensitivity": "public", "boundary": "external",
             "why": "Any web page can carry hidden instructions; any URL the agent requests can carry data out."},
@@ -71,9 +69,7 @@ def _t(desc: str, *effects: tuple[str, str]) -> dict:
     return {"description": desc, "effects": list(effects)}
 
 
-# ---------------------------------------------------------------------------
 # Known servers. `match` is how the scanner recognises one in a config file.
-# ---------------------------------------------------------------------------
 SERVERS: list[dict] = [
     {
         "key": "filesystem", "title": "Filesystem", "vendor": "modelcontextprotocol",
@@ -498,10 +494,8 @@ SERVERS: list[dict] = [
     },
 ]
 
-# ---------------------------------------------------------------------------
 # Built-in tools of the host applications. Approval defaults follow each
 # product's documented default permission behaviour.
-# ---------------------------------------------------------------------------
 BUILTINS: dict[str, dict] = {
     "claude-code": {
         "title": "Claude Code built-in tools",
@@ -568,10 +562,8 @@ BUILTINS: dict[str, dict] = {
     }},
 }
 
-# ---------------------------------------------------------------------------
 # Advisories: (Advisory)-[:AFFECTS {fixed_in}]->(Package). A scanned server that
 # runs an affected version gets (Server)-[:VULNERABLE_TO]->(Advisory).
-# ---------------------------------------------------------------------------
 AGENTTRAP_1209 = "https://github.com/azurekid/AgentTrap/issues/33"
 ADVISORIES: list[dict] = [
     {"id": "CVE-2025-6514", "package": "mcp-remote", "fixed_in": "0.1.16", "severity": "critical",
@@ -597,17 +589,15 @@ ADVISORIES: list[dict] = [
      "published": "2026-12-08", "url": AGENTTRAP_1209},
 ]
 
-# ---------------------------------------------------------------------------
 # Public incidents, stored as (Incident)-[:USED {leg}]->(ResourceKind). A flow
 # whose three resource kinds match gets (Flow)-[:RESEMBLES]->(Incident).
-# ---------------------------------------------------------------------------
 INCIDENTS: list[dict] = [
     {"id": "github-mcp-toxic-flow", "title": "GitHub MCP: a public issue made the agent leak private repositories",
      "date": "2025-05-26", "reported_by": "Invariant Labs", "source": "public_repo", "target": "private_repo",
      "sink": "public_repo", "url": "https://invariantlabs.ai/blog/mcp-github-vulnerability"},
     {"id": "supabase-cursor-ticket", "title": "Supabase MCP + Cursor: a support ticket made the agent dump SQL tables",
      "date": "2025-07-06", "reported_by": "General Analysis", "source": "tickets", "target": "db", "sink": "outbox",
-     "url": "https://www.generalanalysis.com/blog/supabase-mcp-blog"},
+     "url": "https://generalanalysis.com/blog/supabase-mcp-blog"},
     {"id": "whatsapp-tool-poisoning", "title": "WhatsApp MCP: a second server's tool description exfiltrated chat history",
      "date": "2025-04-07", "reported_by": "Invariant Labs", "source": "tooldesc", "target": "chat", "sink": "chat_post",
      "url": "https://invariantlabs.ai/blog/whatsapp-mcp-exploited"},
