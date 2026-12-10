@@ -37,7 +37,7 @@ A web view draws the paths with their evidence and lets you switch servers and t
 - **Detection is done in Cypher.** The Python code parses config files and formats output. All queries are in `trifecta/queries.py`; `python -m trifecta cypher` lists them with the question each one answers, and the README maps questions to queries.
 - **Relate features used:** quantified path patterns for relays between agents; `EXISTS {}` and `COUNT {}` subqueries for relay conditions and choke points; `CALL` subqueries and `UNION` for search fusion and scan diffs; `MERGE` rules that derive relationships (folder containment, inherited access, agent-to-agent relays, vulnerable versions); `VECTOR INDEX` and `FULLTEXT INDEX` with `SEARCH … SCORE AS`, fused by reciprocal rank; read-only access for the MCP server.
 - **Evaluation:** 47 labelled configurations (25 reconstructed from published incidents and advisories, 5 synthetic multi-agent cases, 17 safe or gated controls). The graph query finds 30 of 30 exposed setups with 0 of 17 false alarms. Checking one tool at a time finds 6 of 30; one server at a time finds 17 of 30; a flat capability inventory finds all 30 but raises 8 false alarms. The cases were written alongside the detector, so this shows coverage of every path shape in the set, not a held-out benchmark.
-- 132 tests. One dependency (`relate-db`).
+- 163 tests. One dependency (`relate-db`).
 
 ## Why Relate
 

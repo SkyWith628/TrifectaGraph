@@ -6,6 +6,10 @@ It uses [Relate](https://github.com/relatedb/relate) as an embedded graph databa
 
 ![Web view: 28 flows across Claude Code, Cursor and Claude Desktop, with the what-if panel](docs/img/web.png)
 
+![The hook stopping an injected curl](docs/img/hook-blocks.gif)
+
+*The Claude Code hook asking before an injected `curl` runs. This is a replay of hook events (`python examples/blocked-attack/replay.py`), not a recording of a model session.*
+
 ## Use case
 
 If you run several agents on one laptop (say Claude Code, Cursor and Claude Desktop), each with its own MCP servers, one simple question gets hard to answer: can something an agent reads on the web make it leak my files? This tool answers that.
@@ -144,7 +148,7 @@ python -m trifecta web                       # http://127.0.0.1:8770
 
 Severity: **critical** = nothing asks a human and no relay is needed; **high** = nothing asks a human, reached through another agent; **medium** = only an approval prompt stands in the way.
 
-**Tests:** `python -m pytest -q` (132 tests).
+**Tests:** `python -m pytest -q` (163 tests).
 
 ## Where the data lives
 
@@ -174,7 +178,7 @@ Each row is a question, the named query that answers it, and the command that ru
 | Show me one finding hop by hop, with the Cypher that reproduces it | (generated per flow) | `python -m trifecta explain <flow id>` |
 | Which tools hold each leg of the trifecta, per agent? | `legs` | |
 | Which agents can pass text to another agent, and through what? | `relays` | |
-| Which single server sits on the most flows? Which tool is the only way through a leg? What is the smallest set of changes that closes every unattended flow? | `chokepoints`, `tool_chokepoints`, and `FIX_OPTIONS` in `trifecta/queries.py` | `python -m trifecta fix` |
+| Which single server sits on the most flows? Which tool is the only way through a leg? What is the smallest set of changes that closes every unattended flow? | `chokepoints`, `tool_chokepoints`, `fix_options` | `python -m trifecta fix` |
 | Which configured servers run a version with a known advisory? | `advisories` | part of `scan` |
 | Which published incidents have the same shape as a flow found here? | `incidents` | part of `scan` |
 | What did the latest scan open or close, and where was an approval gate lost? | `diff`, `scans` | `python -m trifecta diff` |
@@ -259,6 +263,8 @@ Tools: `trifecta_flows`, `trifecta_explain`, `trifecta_check`, `named_query`, `r
 Without a session, `check` answers "ask" (exit code 2) for a tool that is the exit of a flow nothing else gates, and "unknown" for a tool that is not in the graph.
 
 `python -m trifecta hook` is the same check as a Claude Code `PreToolUse` hook: once a session has read untrusted input and private data, the next call to an exit tool comes back as "ask".
+
+To see the hook work, run `python examples/blocked-attack/replay.py` ([details](examples/blocked-attack/README.md)). It feeds the hook three `PreToolUse` events from a session in a project where `WebFetch`, `Read` and `Bash(curl:*)` are all allow-listed: fetching a page with hidden instructions passes, reading `.env` passes, and the `curl` that would post `.env` out comes back as "ask" with the reason. The same `curl` in a session that has read nothing passes. The script replays hook events; it does not start a model.
 
 Because the store is a plain Relate file, Relate's own MCP server also works on it (per the Relate docs: `relate serve --database .trifecta/graph.rl --mcp stdio --read-only`).
 
