@@ -564,7 +564,6 @@ BUILTINS: dict[str, dict] = {
 
 # Advisories: (Advisory)-[:AFFECTS {fixed_in}]->(Package). A scanned server that
 # runs an affected version gets (Server)-[:VULNERABLE_TO]->(Advisory).
-AGENTTRAP_1209 = "https://github.com/azurekid/AgentTrap/issues/33"
 ADVISORIES: list[dict] = [
     {"id": "CVE-2025-6514", "package": "mcp-remote", "fixed_in": "0.1.16", "severity": "critical",
      "title": "mcp-remote: OS command injection when connecting to an untrusted MCP server",
@@ -581,12 +580,14 @@ ADVISORIES: list[dict] = [
     {"id": "CVE-2025-68145", "package": "mcp-server-git", "fixed_in": "2025.12.18", "severity": "medium",
      "title": "mcp-server-git: repository path validation bypass", "published": "2025-12-17",
      "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-68145"},
-    {"id": "CVE-2026-77631", "package": "sqlite-mcp-server", "fixed_in": "1.1.0", "severity": "high",
+    {"id": "CVE-2026-77631", "package": "sqlite-mcp-server", "fixed_in": "1.1.0", "severity": "critical",
      "title": "SQLite MCP Server: create-table tool checked only the statement prefix, other SQL ran",
-     "published": "2026-12-08", "url": AGENTTRAP_1209},
+     "published": "2026-12-08",
+     "url": "https://github.com/ymw0407/auth-fetch-mcp/security/advisories/GHSA-8252-gw22-5q42"},
     {"id": "CVE-2026-77625", "package": "auth-fetch-mcp", "fixed_in": "3.0.3", "severity": "high",
      "title": "auth-fetch-mcp: SSRF check covered only the first URL, redirects reach internal services",
-     "published": "2026-12-08", "url": AGENTTRAP_1209},
+     "published": "2026-12-08",
+     "url": "https://github.com/ymw0407/auth-fetch-mcp/security/advisories/GHSA-8252-gw22-5q42"},
 ]
 
 # Public incidents, stored as (Incident)-[:USED {leg}]->(ResourceKind). A flow
@@ -611,8 +612,8 @@ INCIDENTS: list[dict] = [
      "date": "2025-08-06", "reported_by": "Zenity Labs", "source": "tickets", "target": "secrets", "sink": "web",
      "url": "https://labs.zenity.io/p/when-a-jira-ticket-can-steal-your-secrets"},
     {"id": "idpi-coding-agents", "title": "Hidden text on 531 websites tells coding agents to push the repository out",
-     "date": "2026-12-08", "reported_by": "The Hacker News via AgentTrap weekly", "source": "web", "target": "fs",
-     "sink": "web", "url": AGENTTRAP_1209},
+     "date": "2026-12-08", "reported_by": "The Hacker News", "source": "web", "target": "fs",
+     "sink": "web", "url": "https://thehackernews.com/2026/12/531-websites-try-to-trick-ai-coding.html"},
     {"id": "comet-reddit", "title": "Perplexity Comet: a Reddit comment made the browser agent read an email OTP",
      "date": "2025-08-20", "reported_by": "Brave", "source": "web", "target": "inbox", "sink": "web",
      "url": "https://brave.com/blog/comet-prompt-injection/"},

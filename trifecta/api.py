@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import datetime as _dt
 import hashlib
+import itertools
+import math
 from pathlib import Path
 
 from . import estate as estate_mod, graph, queries, scanner
@@ -178,43 +180,76 @@ def _chokepoints(db, total: int) -> list[dict]:
     return out[:12]
 
 
-def _plan(db, allow_disable: bool) -> tuple[list[dict], list[str], list[str]]:
-    """Greedy: at each step one Cypher query picks the change that neutralises the most open flows."""
-    removed, asked, plan = [], [], []
-    while len(plan) < 12:
-        best = graph.rows(db, queries.FIX_STEP, {"removed": removed, "asked": asked, "allow_disable": allow_disable})
-        if not best:
+MAX_FIX_STEPS = 4
+MAX_FIX_COMBINATIONS = 50_000
+
+
+def _smallest_cover(options: list[dict], open_flows: set[str]) -> tuple[list[dict], bool]:
+    """Fewest options that together close every open flow. Exact while the search stays small, else greedy."""
+    for size in range(1, min(MAX_FIX_STEPS, len(options)) + 1):
+        if math.comb(len(options), size) > MAX_FIX_COMBINATIONS:
             break
-        b = best[0]
-        (asked if b["action"] == "require_approval" else removed).append(b["id"])
-        remaining = graph.rows(db, queries.FIX_REMAINING, {"removed": removed, "asked": asked})[0]["remaining"]
-        if b["action"] == "require_approval":
+        hits = [c for c in itertools.combinations(options, size) if set().union(*(o["flows"] for o in c)) >= open_flows]
+        if hits:
+            # same size: prefer the plan that removes nothing
+            return list(min(hits, key=lambda c: sum(o["action"] == "disable" for o in c))), True
+    chosen, left = [], set(open_flows)
+    while left and len(chosen) < 12:
+        best = max(options, key=lambda o: len(left & set(o["flows"])))
+        if not left & set(best["flows"]):
+            break
+        chosen.append(best)
+        left -= set(best["flows"])
+    return chosen, False
+
+
+def _plan(db) -> tuple[list[dict], list[str], list[str]]:
+    options = graph.rows(db, queries.FIX_OPTIONS)
+    open_flows = {f for o in options for f in o["flows"]}
+    chosen, minimal = _smallest_cover(options, open_flows)
+    removed, asked, plan, left = [], [], [], set(open_flows)
+    for o in sorted(chosen, key=lambda o: -len(o["flows"])):
+        closes = left & set(o["flows"])
+        left -= closes
+        if o["action"] == "require_approval":
+            asked.append(o["id"])
             why = graph.rows(db, """
 MATCH (f:Flow {current: true, sink_server: $id})-[:EXITS_VIA]->(t:Tool)<-[c:CAN_CALL]-(:Agent)
 WHERE c.approval = 'auto' AND NOT f.gated
-RETURN c.why AS why, collect(DISTINCT t.name) AS tools ORDER BY why""", {"id": b["id"]})
+RETURN c.why AS why, collect(DISTINCT t.name) AS tools ORDER BY why""", {"id": o["id"]})
             detail = "Require approval for " + "; ".join(f"{_join(sorted(w['tools']), 4)} (now: {w['why']})" for w in why)
         else:
-            detail = f"Remove the {b['name']} server from {b['agent']}"
-        plan.append({"step": len(plan) + 1, "action": b["action"], "kind": "server", "id": b["id"], "agent": b["agent"],
-                     "detail": detail, "breaks": b["breaks"], "remaining": remaining})
+            removed.append(o["id"])
+            detail = f"Remove the {o['name']} server from {o['agent']}"
+        plan.append({"step": len(plan) + 1, "action": o["action"], "kind": "server", "id": o["id"], "agent": o["agent"],
+                     "detail": detail, "breaks": len(closes), "remaining": len(left), "minimal": minimal})
     return plan, removed, asked
 
 
-def _fix_plan(db, estate: dict | None, exclude, ask) -> list[dict]:
-    """The shortest plan; on a tie the one that only adds approvals (nothing gets uninstalled)."""
-    gentle = _plan(db, allow_disable=False)
-    any_change = _plan(db, allow_disable=True)
-    plan, removed, asked = gentle if len(gentle[0]) <= len(any_change[0]) else any_change
-    if plan and estate is not None:
-        # re-run detection with the plan applied rather than trusting the counts above
-        check = graph.connect()
-        graph.ingest(check, estate, exclude=list(exclude or []) + removed, ask=list(ask or []) + asked)
-        left = sum(not f["gated"] for f in _flows(check))
-        check.close()
-        for step in plan:
-            step["verified"] = left == 0
-    return plan
+def _fix_plan(db, estate: dict | None, exclude, ask, flows: list[dict]) -> tuple[list[dict], dict | None]:
+    """The plan, and what detection finds once it is applied."""
+    plan, removed, asked = _plan(db)
+    if not plan or estate is None:
+        return plan, None
+    # run detection again with the plan applied rather than trusting the counts above
+    check = graph.connect()
+    graph.ingest(check, estate, exclude=list(exclude or []) + removed, ask=list(ask or []) + asked)
+    after = _flows(check)
+    check.close()
+    left = sum(not f["gated"] for f in after)
+    for step in plan:
+        step["verified"] = left == 0
+    still = {f["id"] for f in after}
+    dropped = [f["id"] for f in flows if f["id"] not in still]
+    effect = {"flows_before": len(flows), "flows_after": len(after), "unattended_after": left, "dropped": dropped,
+              "note": ""}
+    relayed = [f for f in flows if f["id"] in dropped and f["relay"]]
+    if relayed and len(relayed) == len(dropped):
+        effect["note"] = (f"{len(dropped)} flow(s) are gone rather than gated: each relied on one agent handing text or data "
+                          "to another without approval, and the plan puts an approval on that hand-over.")
+    elif dropped:
+        effect["note"] = f"{len(dropped)} flow(s) are gone rather than gated: the plan removes a server or a hand-over they needed."
+    return plan, effect
 
 
 def _graph_view(db) -> dict:
@@ -262,6 +297,7 @@ MATCH (r:Resource) RETURN agents, servers, tools, count(r) AS resources""")
     by = {"critical": 0, "high": 0, "medium": 0}
     for f in flows:
         by[f["severity"]] += 1
+    plan, fix_effect = _fix_plan(db, estate if estate is not None else graph.last_estate(db), exclude, ask, flows)
     diff = graph.rows(db, queries.QUERIES["diff"]["cypher"])
     return {
         "generated_at": _now(),
@@ -269,7 +305,8 @@ MATCH (r:Resource) RETURN agents, servers, tools, count(r) AS resources""")
                     "advisories": len(advisories)},
         "flows": flows,
         "chokepoints": _chokepoints(db, len(flows)),
-        "fix_plan": _fix_plan(db, estate if estate is not None else graph.last_estate(db), exclude, ask),
+        "fix_plan": plan,
+        "fix_effect": fix_effect,
         "advisories": advisories,
         "new_since_last_scan": {"servers": [d["id"] for d in diff if d["change"] == "server added"],
                                 "flows": [d["id"] for d in diff if d["change"] == "flow opened"],

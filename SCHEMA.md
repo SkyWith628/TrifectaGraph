@@ -317,11 +317,20 @@ as authoritative where it is more specific.
   `confidence` (below 1 when a leg was inferred), `relay[].approval`, `relay[].carries`.
   In `path.edges` a relay hop is `{"from": agent, "to": agent, "type": "CAN_RELAY_TO", "via": resource}`
   and the `relay_resource` node sits between the two agents in `path.nodes`.
-- `fix_plan[]`: `{step, action, kind, id, agent, detail, breaks, remaining, verified}`.
+- `fix_plan[]`: `{step, action, kind, id, agent, detail, breaks, remaining, minimal, verified}`.
   `action` is `require_approval` (keep the server, ask before its exit tools run) or
   `disable`. The plan targets flows that are not gated; `remaining` counts those.
   `verified` is true when the detection, run again on a copy of the estate with the whole
-  plan applied, finds no ungated flow.
+  plan applied, finds no ungated flow. `minimal` is true when every smaller combination of
+  changes was tried and none closes all ungated flows (exact search up to 4 steps; past
+  that the plan is greedy and `minimal` is false).
+- `fix_effect`: `{flows_before, flows_after, unattended_after, dropped[], note}` from that
+  second detection run. `dropped` lists flows that are gone rather than gated, which happens
+  when the plan puts an approval on the hand-over between two agents that the flow relied on.
+- `check` returns `decision`: `ask`, `allow` or `unknown` (tool not in the graph). With a
+  session id, `ask` means this session already read untrusted input and private data and
+  the tool is an exit. Without one, `ask` means the tool runs unapproved and is the exit of
+  at least one ungated flow. The CLI exits with 2 on `ask`.
 - `chokepoints[]` also carry `legs` (which legs the server or tool holds).
 - `new_since_last_scan`: `servers`, `flows`, plus `closed_flows` and `gate_lost`.
 - `scans`: one row per stored scan (`scan`, `at`, `label`, `agents`, `servers`, `tools`, `flows`, `not_gated`).
