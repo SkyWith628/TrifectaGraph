@@ -100,7 +100,7 @@
           const min = sameBand ? 190 : A.r + B.r + 58;
           if (d < min) f += (min - d) * (sameBand ? 0.9 : 0.4);
           const fx = (dx / d) * f * 1.25;
-          const fy = (dy / d) * f;
+          const fy = sameBand ? 0 : (dy / d) * f; // neighbours in a band spread sideways only
           A.p.vx -= fx;
           A.p.vy -= fy;
           B.p.vx += fx;

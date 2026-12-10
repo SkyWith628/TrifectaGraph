@@ -66,7 +66,8 @@
 
     const model = { report, nodes, byId, edges, pair, parent, flows: [], summary: report.summary || {} };
     const fresh = new Set((report.new_since_last_scan && report.new_since_last_scan.flows) || []);
-    model.flows = (report.flows || []).map((f, i) => normalizeFlow(model, f, i, fresh));
+    const gateLost = new Set((report.new_since_last_scan && report.new_since_last_scan.gate_lost) || []);
+    model.flows = (report.flows || []).map((f, i) => normalizeFlow(model, f, i, fresh, gateLost));
     model.flows.sort((a, b) => b.risk - a.risk || (SEVERITY_ORDER[a.severity] || 9) - (SEVERITY_ORDER[b.severity] || 9));
     model.advisories = report.advisories || [];
     model.advisoriesByServer = new Map();
@@ -95,7 +96,7 @@
     };
   }
 
-  function normalizeFlow(model, f, index, fresh) {
+  function normalizeFlow(model, f, index, fresh, gateLost) {
     const flow = {
       id: String(f.id || `F-${index + 1}`),
       severity: String(f.severity || "medium").toLowerCase(),
@@ -105,12 +106,17 @@
       entryAgent: f.entry_agent || f.agent || {},
       agent: f.agent || f.entry_agent || {},
       relay: f.relay || [],
+      sinkAgent: f.sink_agent || f.agent || f.entry_agent || {},
       legs: { source: normLeg(f.source), target: normLeg(f.target), sink: normLeg(f.sink) },
+      // Every server the private data can be read through. One is enough for the flow.
+      targets: (Array.isArray(f.targets) && f.targets.length ? f.targets : [f.target]).map(normLeg),
+      confidence: f.confidence === undefined ? 1 : Number(f.confidence),
       toolPaths: Number(f.tool_paths) || 0,
       advisories: f.advisories || [],
       resembles: f.resembles || [],
       summary: f.summary || "",
       isNew: fresh.has(String(f.id)),
+      gateLost: gateLost.has(String(f.id)),
     };
     const p = f.path || { nodes: [], edges: [] };
     const roles = new Map();
@@ -144,7 +150,7 @@
     const rb = roles.get(edge.to) || new Set();
     const out = [];
     const type = edge.type;
-    if (type === "CAN_RELAY_TO") return [{ leg: "relay", a: edge.from, b: edge.to }];
+    if (type === "CAN_RELAY_TO") return [{ leg: edge.carries === "data" ? "private" : "relay", a: edge.from, b: edge.to }];
     if (type === "SENDS_TO") return [{ leg: "exfil", a: edge.from, b: edge.to }];
     if (type === "WRITES_TO") return [{ leg: "relay", a: edge.from, b: edge.to }];
     if (type === "READ_BY") {
@@ -178,7 +184,13 @@
       segments.push({ leg, a, b });
     };
     for (const raw of pathEdges) {
-      const edge = { from: String(raw.from), to: String(raw.to), type: String(raw.type || "") };
+      const edge = { from: String(raw.from), to: String(raw.to), type: String(raw.type || ""), via: raw.via };
+      if (edge.type === "CAN_RELAY_TO") {
+        const hop = flow.relay.find((r) => String(r.from) === edge.from && String(r.to) === edge.to && (!edge.via || String(r.via) === String(edge.via)));
+        edge.hop = hop || flow.relay[0] || null;
+        edge.carries = edge.hop && edge.hop.carries;
+        if (!edge.via && edge.hop) edge.via = edge.hop.via;
+      }
       for (const c of classify(edge, roles)) {
         const ka = model.byId.get(c.a);
         const kb = model.byId.get(c.b);
@@ -199,12 +211,12 @@
         }
         // One agent hands content to another through a shared resource.
         if (edge.type === "CAN_RELAY_TO") {
-          const hop = flow.relay.find((r) => String(r.from) === c.a && String(r.to) === c.b) || flow.relay[0];
-          const via = hop && model.byId.has(String(hop.via)) ? String(hop.via) : null;
+          const hop = edge.hop || {};
+          const via = edge.via !== undefined && model.byId.has(String(edge.via)) ? String(edge.via) : null;
           if (via) {
             const writer = relayTool(model, c.a, via, hop.writers, "WRITES_TO");
             const reader = relayTool(model, c.b, via, hop.readers, "READ_BY");
-            chain(push, "relay", [c.a, writer && model.parent.get(writer), writer, via, reader, reader && model.parent.get(reader), c.b]);
+            chain(push, c.leg, [c.a, writer && model.parent.get(writer), writer, via, reader, reader && model.parent.get(reader), c.b]);
             continue;
           }
         }
@@ -241,26 +253,44 @@
   }
 
   function brokenBy(flow, off) {
-    if (!off.size) return null;
-    for (const name of ["source", "target", "sink"]) {
-      const leg = flow.legs[name];
-      if (legBroken(leg, off)) return leg.server && off.has(leg.server) ? leg.server : leg.toolIds.find((t) => off.has(t));
-    }
+    if (!off || !off.size) return null;
+    const hit = (leg) => (leg.server && off.has(leg.server) ? leg.server : leg.toolIds.find((t) => off.has(t)));
+    for (const name of ["source", "sink"]) if (legBroken(flow.legs[name], off)) return hit(flow.legs[name]);
+    if (flow.targets.every((t) => legBroken(t, off))) return hit(flow.targets[flow.targets.length - 1]) || hit(flow.targets[0]);
     return null;
   }
 
-  // Local what-if. When the page is served by `python -m trifecta web`, the app asks
-  // /api/report?exclude=... instead and passes the surviving flow ids as `openIds`.
-  function evaluate(model, off, openIds) {
+  // "Ask first" on the exit: the flow is still there, but a human sees the call.
+  function gatedBy(flow, ask) {
+    if (!ask || !ask.size) return null;
+    const leg = flow.legs.sink;
+    if (leg.server && ask.has(leg.server)) return leg.server;
+    if (leg.toolIds.length && leg.toolIds.every((t) => ask.has(t))) return leg.toolIds[0];
+    return null;
+  }
+
+  // Local what-if. `what` is { off: Set, ask: Set }. When the page is served by
+  // `python -m trifecta web`, the app asks /api/report?exclude=&ask= as well and passes
+  // the engine's answer as `remote` (flow id -> { gated }); flows missing from it are cut.
+  function evaluate(model, what, remote) {
+    const off = (what && what.off) || new Set();
+    const ask = (what && what.ask) || new Set();
     const open = [];
     const cut = [];
+    const gated = new Map(); // flow id -> what gates it ("" when the report already said so)
     for (const f of model.flows) {
       const by = brokenBy(f, off);
-      const isOpen = openIds ? openIds.has(f.id) : !by;
-      if (isOpen) open.push(f);
-      else cut.push({ flow: f, by: by || [...off].find((id) => f.nodeSet.has(id)) || null });
+      const isOpen = remote ? remote.has(f.id) : !by;
+      if (!isOpen) {
+        cut.push({ flow: f, by: by || [...off].find((id) => f.nodeSet.has(id)) || null });
+        continue;
+      }
+      open.push(f);
+      const asked = gatedBy(f, ask);
+      const isGated = remote ? !!remote.get(f.id).gated : f.gated || !!asked;
+      if (isGated) gated.set(f.id, f.gated ? "" : asked || [...ask][0] || "");
     }
-    return { open, cut, total: model.flows.length };
+    return { open, cut, gated, total: model.flows.length, ungated: open.length - gated.size, ungatedTotal: model.flows.filter((f) => !f.gated).length };
   }
 
   function candidateRows(model) {
@@ -275,11 +305,12 @@
         action: c.action || "disable",
         breaks: Number(c.breaks) || 0,
       }));
+    const one = (id) => ({ off: new Set([id]) });
     // No list in the report: every tool and server that some flow depends on.
     const rows = [];
     for (const n of model.nodes) {
       if (n.kind !== "tool" && n.kind !== "server") continue;
-      const breaks = model.flows.filter((f) => brokenBy(f, new Set([n.id]))).length;
+      const breaks = model.flows.filter((f) => brokenBy(f, one(n.id).off)).length;
       if (!breaks) continue;
       const parts = n.id.split("/");
       rows.push({ id: n.id, kind: n.kind, name: n.name, server: n.kind === "tool" ? parts[parts.length - 2] || "" : "", agent: parts[0], action: "disable", breaks });
@@ -287,13 +318,18 @@
     return rows;
   }
 
-  // Ranked cut points: `breaks` on the untouched estate, `removes` among flows open right now.
-  function cutPoints(model, off, openIds) {
-    const { open } = evaluate(model, off, openIds);
+  // Ranked cut points: `breaks` as the report counts it, `removes` among flows open right now.
+  function cutPoints(model, what, remote) {
+    const off = (what && what.off) || new Set();
+    const ask = (what && what.ask) || new Set();
+    const { open } = evaluate(model, what, remote);
     const rows = candidateRows(model).map((c) => {
       const plus = new Set(off);
       plus.add(c.id);
-      return Object.assign({}, c, { off: off.has(c.id), removes: open.filter((f) => brokenBy(f, plus)).length });
+      return Object.assign({}, c, {
+        state: off.has(c.id) ? "off" : ask.has(c.id) ? "ask" : "on",
+        removes: open.filter((f) => brokenBy(f, plus)).length,
+      });
     });
     rows.sort((a, b) => b.breaks - a.breaks);
     return rows;
@@ -303,14 +339,22 @@
   function fixPlan(model) {
     const plan = model.report.fix_plan;
     if (Array.isArray(plan) && plan.length)
-      return plan.slice().sort((a, b) => (a.step || 0) - (b.step || 0)).map((s) => String(s.id));
+      return plan.slice().sort((a, b) => (a.step || 0) - (b.step || 0)).map((s) => ({
+        id: String(s.id),
+        action: s.action === "require_approval" ? "ask" : "off",
+        kind: s.kind || "server",
+        detail: s.detail || "",
+        breaks: Number(s.breaks) || 0,
+        remaining: s.remaining,
+        verified: !!s.verified,
+      }));
     const off = new Set();
-    const ids = [];
+    const steps = [];
     for (;;) {
-      const best = cutPoints(model, off).filter((r) => !r.off && r.removes > 0).sort((a, b) => b.removes - a.removes)[0];
-      if (!best) return ids;
+      const best = cutPoints(model, { off }).filter((r) => r.state === "on" && r.removes > 0).sort((a, b) => b.removes - a.removes)[0];
+      if (!best) return steps;
       off.add(best.id);
-      ids.push(best.id);
+      steps.push({ id: best.id, action: "off", kind: best.kind, detail: "", breaks: best.removes, remaining: evaluate(model, { off }).open.length, verified: false });
     }
   }
 
@@ -326,7 +370,7 @@
     const keep = new Set();
     for (const f of model.flows) {
       for (const id of f.nodeSet) keep.add(id);
-      for (const leg of Object.values(f.legs)) {
+      for (const leg of Object.values(f.legs).concat(f.targets)) {
         if (model.byId.has(leg.server)) keep.add(leg.server);
         for (const t of leg.toolIds) if (model.byId.has(t)) keep.add(t);
         for (const r of leg.resources) if (model.byId.has(r)) keep.add(r);
@@ -336,7 +380,7 @@
     return keep;
   }
 
-  const api = { LEGS, normalize, evaluate, cutPoints, fixPlan, offNodes, relevantNodes, brokenBy };
+  const api = { LEGS, normalize, evaluate, cutPoints, fixPlan, offNodes, relevantNodes, brokenBy, gatedBy };
   root.TrifectaLogic = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

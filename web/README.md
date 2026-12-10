@@ -7,8 +7,12 @@ shows three things:
 2. **The path.** Pick a flow and the graph lights up its legs: amber for untrusted input,
    violet for private data, red for the way out. The panel on the right says which tool
    makes each leg possible, on which server, and whether a human has to approve the call.
-3. **What if.** Turn a tool or a server off and watch the flows that needed it disappear.
+3. **What if.** Set any tool or server to "Ask first" or "Off" and watch what happens:
+   flows that lose a leg are cut, flows whose exit now asks a human count as gated.
    "Apply the smallest fix" plays the report's `fix_plan` one step at a time.
+
+The header counts open flows and, separately, the ones that run with no approval at all.
+The overview also says what changed since the previous scan.
 
 "Browse the Cypher" shows the query behind the answer.
 
@@ -36,9 +40,11 @@ finally the copy embedded in `sample-report.js` (browsers will not fetch JSON fr
 node web/tools/build-sample.mjs
 ```
 
-What-if is computed in the page (a flow is cut when the server of one of its legs is off,
-or every tool listed for that leg is off). When `api/report?exclude=<id>,<id>` is
-available the page asks the engine as well and shows its answer.
+What-if is computed in the page (a flow is cut when the server of its entry or exit leg
+is off, when every tool listed for that leg is off, or when every server it can read
+private data through is off; it is gated when its exit asks first). When
+`api/report?exclude=<id>,<id>&ask=<id>` is available the page asks the engine as well and
+shows its answer.
 
 ## Files
 

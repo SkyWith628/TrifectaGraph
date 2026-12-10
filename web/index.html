@@ -19,12 +19,15 @@
     </div>
   </div>
   <div class="tally" aria-live="polite">
-    <div class="tally-num" id="tally-open">0</div>
-    <div class="tally-text">
-      <strong id="tally-label">open flows</strong>
-      <span id="tally-sub"></span>
+    <div class="tally-block">
+      <div class="tally-num" id="tally-open">0</div>
+      <div class="tally-text"><strong id="tally-label">open flows</strong><span id="tally-sub"></span></div>
     </div>
-    <div class="tally-bar" aria-hidden="true"><i id="tally-fill"></i></div>
+    <div class="tally-block">
+      <div class="tally-num" id="tally-ungated">0</div>
+      <div class="tally-text"><strong id="tally-ungated-label">run with no approval</strong><span id="tally-ungated-sub"></span></div>
+    </div>
+    <div class="tally-bar" aria-hidden="true"><i id="tally-fill-ungated"></i><i id="tally-fill-gated"></i></div>
   </div>
   <div class="top-actions">
     <button type="button" class="ghost" id="open-cypher">Browse the Cypher</button>
@@ -81,15 +84,19 @@
     <section class="detail" id="detail" aria-live="polite"></section>
     <section class="whatif" aria-label="What if">
       <div class="rail-head">
-        <h2>What if you turn something off?</h2>
+        <h2>The smallest fix</h2>
         <button type="button" class="link" id="cypher-cuts">Cypher</button>
       </div>
-      <p class="hint" id="whatif-hint"></p>
-      <ul class="cuts" id="cut-list"></ul>
+      <ol class="plan" id="plan"></ol>
+      <p class="hint ok" id="plan-note"></p>
       <div class="whatif-actions">
         <button type="button" class="solid small" id="apply-fix">Apply the smallest fix</button>
-        <button type="button" class="ghost small" id="reset" disabled>Turn everything back on</button>
+        <button type="button" class="ghost small" id="reset" disabled>Undo all changes</button>
       </div>
+      <div class="rail-head sub">
+        <h2>Or change something yourself</h2>
+      </div>
+      <ul class="cuts" id="cut-list"></ul>
     </section>
   </aside>
 </main>
