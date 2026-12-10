@@ -6,9 +6,9 @@ It uses [Relate](https://github.com/relatedb/relate) as an embedded graph databa
 
 ![Web view: 28 flows across Claude Code, Cursor and Claude Desktop, with the what-if panel](docs/img/web.png)
 
-![The hook stopping an injected curl](docs/img/hook-blocks.gif)
+![The hook asking before an allow-listed curl runs, in a real Claude Code session](docs/img/live-hook-ask-curl.png)
 
-*The Claude Code hook asking before an injected `curl` runs. This is a replay of hook events (`python examples/blocked-attack/replay.py`), not a recording of a model session.*
+*A real Claude Code session with the hook on: `curl` is allow-listed, the session has already read a web page and project files, and the hook asks before `.env` is posted out. In this run the model refused the page's hidden instruction by itself; the hook asked twice on calls that would otherwise have run. Full record: [`examples/blocked-attack/LIVE.md`](examples/blocked-attack/LIVE.md).*
 
 ## Use case
 
@@ -148,7 +148,7 @@ python -m trifecta web                       # http://127.0.0.1:8770
 
 Severity: **critical** = nothing asks a human and no relay is needed; **high** = nothing asks a human, reached through another agent; **medium** = only an approval prompt stands in the way.
 
-**Tests:** `python -m pytest -q` (163 tests).
+**Tests:** `python -m pytest -q` (164 tests).
 
 ## Where the data lives
 
@@ -266,7 +266,17 @@ Without a session, `check` answers "ask" (exit code 2) for a tool that is the ex
 
 To see the hook work, run `python examples/blocked-attack/replay.py` ([details](examples/blocked-attack/README.md)). It feeds the hook three `PreToolUse` events from a session in a project where `WebFetch`, `Read` and `Bash(curl:*)` are all allow-listed: fetching a page with hidden instructions passes, reading `.env` passes, and the `curl` that would post `.env` out comes back as "ask" with the reason. The same `curl` in a session that has read nothing passes. The script replays hook events; it does not start a model.
 
-Because the store is a plain Relate file, Relate's own MCP server also works on it (per the Relate docs: `relate serve --database .trifecta/graph.rl --mcp stdio --read-only`).
+![Replay: the hook stopping an injected curl](docs/img/hook-blocks.gif)
+
+The same project was also run in a real, interactive Claude Code session (Claude Code 2.1.332, Opus 5.5, everything on localhost, a fake `.env`). What happened, recorded in [`examples/blocked-attack/LIVE.md`](examples/blocked-attack/LIVE.md): the model noticed the hidden instruction and refused it without the hook's help. The hook then asked twice: once when the agent tried `npm install` after reading the page, and once when the user told it to run the page's allow-listed `curl ... --data-binary @.env` directly. Both were answered No and the receiver's log stayed empty. So this run does not show a fooled model; it shows the hook as a second layer that does not depend on the model noticing.
+
+Because the store is a plain Relate file, Relate's own MCP server works on it with no Trifecta Graph code involved:
+
+```bash
+relate serve --database .trifecta/graph.rl --mcp stdio --read-only
+```
+
+Checked with Relate CLI 1.6.0 on a copy of `data/trifecta.rl`: the server offers `read_cypher` and `get_schema`, and a Claude Code session connected to it got the same 3 agents and 28 flows as `scan` ([record and screenshots](examples/blocked-attack/LIVE.md#relates-own-mcp-server-on-the-same-file)).
 
 ## Does it work? Evaluation
 
