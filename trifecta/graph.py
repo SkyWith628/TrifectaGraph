@@ -28,9 +28,7 @@ def rows(db, cypher: str, params: dict | None = None) -> list[dict]:
     return [dict(r) for r in db.execute(cypher, params or {})]
 
 
-# ---------------------------------------------------------------------------
 # Knowledge base
-# ---------------------------------------------------------------------------
 def known_tools() -> list[dict]:
     out = []
     groups = [(s["key"], s["tools"]) for s in kb.SERVERS] + [(f"builtin:{h}", b["tools"]) for h, b in kb.BUILTINS.items()]
@@ -73,9 +71,7 @@ SET i.title = r.title, i.date = r.date, i.reported_by = r.reported_by, i.url = r
     db.execute("MERGE (m:Meta {id: 'kb'}) SET m.version = $v", {"v": KB_VERSION})
 
 
-# ---------------------------------------------------------------------------
 # Classifying a tool nobody has labelled: hybrid search over the labelled ones
-# ---------------------------------------------------------------------------
 def neighbours(db, text: str, skip_server: str = "", mode: str = "hybrid") -> list[dict]:
     query = embed.fulltext_query(text)
     return rows(db, queries.CLASSIFY, {
@@ -136,9 +132,7 @@ def classifier_eval(db=None) -> dict:
     return out
 
 
-# ---------------------------------------------------------------------------
 # Estate
-# ---------------------------------------------------------------------------
 def clear_estate(db) -> None:
     db.execute("MATCH (n) WHERE n:Agent OR n:Tool OR n:Resource DETACH DELETE n")
     db.execute("MATCH (s:Server)-[r:VULNERABLE_TO|RUNS]->() DELETE r")

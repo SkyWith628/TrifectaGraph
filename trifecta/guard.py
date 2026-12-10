@@ -1,9 +1,8 @@
-"""Runtime guard: remember what a live session has already touched, and stop the call that would close the triangle.
+"""Runtime guard.
 
-The static scan says what *could* happen. A session only becomes dangerous once it
-has actually read attacker-controlled text and private data; the next call to a tool
-that sends data out is the one to stop. The session's calls are stored as
-(:Session)-[:MADE]->(:Call)-[:OF]->(:Tool), so the check is one more path query.
+Tracks what a live session has called, as (:Session)-[:MADE]->(:Call)-[:OF]->(:Tool).
+Once a session has read both untrusted text and private data, the next call to a
+tool that sends data out gets an "ask".
 """
 
 from __future__ import annotations

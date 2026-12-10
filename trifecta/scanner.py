@@ -1,7 +1,7 @@
 """Read agent configuration files (read-only) and normalise them into an estate dict.
 
-Nothing here executes a server or writes a file. Environment variable VALUES are
-never kept: only the names, so the graph can say "this server holds a credential".
+Nothing here runs a server or writes a file. Env var values are dropped; only
+the names are kept.
 """
 
 from __future__ import annotations
@@ -209,9 +209,7 @@ def _show(path, home: Path) -> str:
         return Path(path).as_posix()
 
 
-# ---------------------------------------------------------------------------
 # Recognising what a configured server is
-# ---------------------------------------------------------------------------
 _RUNNERS = {"npx", "npx.cmd", "bunx", "pnpx", "uvx", "uv", "pipx", "node", "python", "python3", "docker", "deno", "cmd",
             "bun", "pnpm", "yarn", "sh", "bash"}
 _SKIP_ARGS = {"-y", "--yes", "run", "dlx", "exec", "-i", "--rm", "-q", "tool", "/c", "x", "-m", "--init", "-e", "--"}

@@ -1,8 +1,7 @@
-"""Turn an estate dict (see SCHEMA.md) into rows ready to load into the graph.
+"""Estate dict (see SCHEMA.md) -> rows for the loader.
 
-This is the only place where configuration semantics live: which knowledge-base
-server a config entry is, which resources its tools touch, and whether a human
-is asked before a tool runs. Everything after this is Cypher.
+Config semantics live here: which KB server an entry is, which resources its
+tools touch, and whether a human is asked before a tool runs.
 """
 
 from __future__ import annotations
@@ -15,8 +14,7 @@ from .scanner import HOST_NAMES, package_of, recognise, redact, remote_url, url_
 
 KB_BY_KEY = {s["key"]: s for s in kb.SERVERS}
 
-# What happens when nothing in the config says otherwise. The desktop and IDE
-# hosts ask before an MCP tool runs; a home-grown agent loop usually does not.
+# Defaults when the config is silent. IDE hosts prompt; home-grown loops usually don't.
 HOST_DEFAULT_APPROVAL = {
     "claude-desktop": "ask", "claude-code": "ask", "cursor": "ask", "vscode": "ask", "windsurf": "ask",
     "gemini-cli": "ask", "codex": "ask", "custom": "auto",

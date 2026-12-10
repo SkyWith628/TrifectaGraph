@@ -1,9 +1,7 @@
 """Tiny lexical embedding: hashed character n-grams and word tokens.
 
-No model download and no API key: the vector only has to put "Fetch a URL from the
-internet" next to "Retrieve the content of a web page address". Tool names and
-descriptions are short and formulaic, which is the regime where character n-grams
-work well. Swap `embed` for a sentence-embedding model if you have one.
+No model, no API key. Tool names and descriptions are short and formulaic, so
+character n-grams do well enough; swap `embed` for a real model if you have one.
 """
 
 from __future__ import annotations

@@ -207,7 +207,7 @@ def _fix_plan(db, estate: dict | None, exclude, ask) -> list[dict]:
     any_change = _plan(db, allow_disable=True)
     plan, removed, asked = gentle if len(gentle[0]) <= len(any_change[0]) else any_change
     if plan and estate is not None:
-        # Do not trust the arithmetic: apply the plan to a copy of the estate and detect again.
+        # re-run detection with the plan applied rather than trusting the counts above
         check = graph.connect()
         graph.ingest(check, estate, exclude=list(exclude or []) + removed, ask=list(ask or []) + asked)
         left = sum(not f["gated"] for f in _flows(check))
@@ -298,10 +298,7 @@ def scan(home=None, project=None, db=None, label: str = "") -> dict:
     return analyze(discover(home, project), db=db, label=label)
 
 
-# ---------------------------------------------------------------------------
-# Naive checkers, for comparison in the evaluation. They look at one tool or one
-# server at a time, which is how a per-tool linter or a per-server review works.
-# ---------------------------------------------------------------------------
+# Baselines for eval/: check one tool, or one server, at a time.
 def _legs_by_tool(estate: dict) -> list[dict]:
     db = graph.connect()
     try:
