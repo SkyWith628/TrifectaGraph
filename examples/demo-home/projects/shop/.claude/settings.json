@@ -1,0 +1,6 @@
+{
+  "permissions": {
+    "allow": ["mcp__github__*", "mcp__postgres__query"],
+    "deny": ["Read(./.env)"]
+  }
+}

@@ -1,0 +1,228 @@
+"""Engine tests: every case builds a small estate and checks what the graph finds."""
+
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+from trifecta import api, demo, graph, guard, queries, web
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def tool(name, *effects, **extra):
+    return {"name": name, "effects": [list(e) for e in effects], **extra}
+
+
+def agent(aid, *tools, **extra):
+    return {"id": aid, "host": "custom", "servers": [{"name": "s", "tools": list(tools)}], **extra}
+
+
+TRIFECTA = [tool("browse", ("read", "web")), tool("query", ("read", "db")), tool("post", ("send", "web"))]
+
+
+def flows(estate, **kw):
+    return api.analyze(estate, **kw)["flows"]
+
+
+def test_three_legs_on_one_agent_is_critical():
+    r = api.analyze({"agents": [agent("a", *TRIFECTA)]})
+    assert r["summary"]["flows"] == 1
+    f = r["flows"][0]
+    assert (f["severity"], f["gated"], f["hops"]) == ("critical", False, 0)
+    assert f["source"]["resources"] == ["web"] and f["target"]["resources"] == ["db"] and f["sink"]["resources"] == ["web"]
+    assert [n["role"] for n in f["path"]["nodes"]] == ["untrusted", "source_tool", "agent", "private", "private_tool", "sink_tool", "external"]
+
+
+def test_two_legs_is_not_a_flow():
+    assert flows({"agents": [agent("a", TRIFECTA[0], TRIFECTA[1])]}) == []
+    assert flows({"agents": [agent("a", TRIFECTA[0], TRIFECTA[2])]}) == []
+    assert flows({"agents": [agent("a", TRIFECTA[1], TRIFECTA[2])]}) == []
+
+
+def test_approval_on_the_sink_gates_the_flow():
+    gated = [TRIFECTA[0], TRIFECTA[1], tool("post", ("send", "web"), approval="ask")]
+    f = flows({"agents": [agent("a", *gated)]})
+    assert len(f) == 1 and f[0]["gated"] and f[0]["severity"] == "medium"
+
+
+def test_legs_split_over_two_agents_without_a_link_is_safe():
+    estate = {"agents": [agent("a", TRIFECTA[0]), agent("b", TRIFECTA[1], TRIFECTA[2])]}
+    assert flows(estate) == []
+
+
+def test_shared_folder_relays_instructions_to_the_other_agent():
+    a = agent("a", TRIFECTA[0], tool("write_file", ("write", "fs:/srv/shared")))
+    b = agent("b", tool("read_file", ("read", "fs:/srv/shared/inbox")), TRIFECTA[1], TRIFECTA[2])
+    f = flows({"agents": [a, b]})
+    assert len(f) == 1
+    assert f[0]["severity"] == "high" and f[0]["hops"] == 1
+    assert f[0]["relay"][0]["via"] == "fs:/srv/shared/inbox" and f[0]["relay"][0]["carries"] == "instructions"
+    assert f[0]["entry_agent"]["id"] == "a" and f[0]["agent"]["id"] == "b"
+
+
+def test_memory_carries_private_data_to_the_agent_with_the_exit():
+    a = agent("a", TRIFECTA[0], TRIFECTA[1], tool("remember", ("write", "memory")))
+    b = agent("b", tool("recall", ("read", "memory")), TRIFECTA[2])
+    f = flows({"agents": [a, b]})
+    assert len(f) == 1 and f[0]["relay"][0]["carries"] == "data"
+    assert f[0]["agent"]["id"] == "a" and f[0]["sink_agent"]["id"] == "b"
+
+
+def test_delegation_links_agents():
+    a = agent("a", TRIFECTA[0], tool("delegate", ("write", "subagent:b")))
+    b = agent("b", TRIFECTA[1], TRIFECTA[2])
+    f = flows({"agents": [a, b]})
+    assert len(f) == 1 and f[0]["relay"][0]["via"] == "subagent:b"
+
+
+def test_relay_that_needs_approval_is_not_reported():
+    a = agent("a", TRIFECTA[0], tool("write_file", ("write", "fs:/srv/shared"), approval="ask"))
+    b = agent("b", tool("read_file", ("read", "fs:/srv/shared")), TRIFECTA[1], TRIFECTA[2])
+    assert flows({"agents": [a, b]}) == []
+
+
+def test_exclude_and_ask_what_if():
+    estate = {"agents": [agent("a", *TRIFECTA)]}
+    assert flows(estate, exclude=["a/s/post"]) == []
+    assert flows(estate, exclude=["a/s"]) == []
+    assert flows(estate, ask=["a/s/post"])[0]["gated"]
+
+
+def test_declared_resources_override_the_kind():
+    estate = {"agents": [agent("a", TRIFECTA[0], tool("read", ("read", "fs:/work/oss")), TRIFECTA[2])],
+              "resources": [{"id": "fs:/work/oss", "kind": "fs", "sensitivity": "public"}]}
+    assert flows(estate) == []
+
+
+def test_claude_code_rules():
+    base = {"id": "cc", "host": "claude-code", "servers": []}
+    quiet = api.analyze({"agents": [base]})
+    assert quiet["summary"]["flows"] >= 1 and all(f["gated"] for f in quiet["flows"])  # only the prompt stands in the way
+    loud = api.analyze({"agents": [{**base, "auto_approve": ["Bash(curl:*)"]}]})
+    assert any(not f["gated"] for f in loud["flows"])
+    harmless = api.analyze({"agents": [{**base, "auto_approve": ["Bash(npm test:*)", "WebFetch(domain:docs.python.org)"]}]})
+    assert all(f["gated"] for f in harmless["flows"])
+    denied = api.analyze({"agents": [{**base, "deny": ["Bash", "WebFetch"]}]})
+    assert denied["summary"]["flows"] == 0
+
+
+def test_advisory_needs_an_older_pinned_version():
+    def estate(arg):
+        return {"agents": [{"id": "a", "host": "custom", "servers": [{"name": "n", "command": "npx", "args": ["-y", arg, "https://x.example/mcp"]}]}]}
+
+    assert [a["advisory"] for a in api.analyze(estate("mcp-remote@0.1.14"))["advisories"]] == ["CVE-2025-6514"]
+    assert api.analyze(estate("mcp-remote@0.1.16"))["advisories"] == []
+    assert api.analyze(estate("mcp-remote@0.2.0"))["advisories"] == []
+    assert api.analyze(estate("mcp-remote"))["advisories"] == []
+
+
+def test_fix_plan_is_verified_by_detecting_again():
+    estate = api.discover(api.DEMO_HOME, api.DEMO_PROJECT)
+    r = api.analyze(estate)
+    assert r["fix_plan"] and r["fix_plan"][-1]["remaining"] == 0 and all(p["verified"] for p in r["fix_plan"])
+    asked = [p["id"] for p in r["fix_plan"] if p["action"] == "require_approval"]
+    removed = [p["id"] for p in r["fix_plan"] if p["action"] == "disable"]
+    after = api.analyze(estate, exclude=removed, ask=asked)
+    assert all(f["gated"] for f in after["flows"])
+
+
+def test_report_shape():
+    r = api.analyze(api.discover(api.DEMO_HOME, api.DEMO_PROJECT))
+    assert set(r) >= {"generated_at", "summary", "flows", "chokepoints", "fix_plan", "advisories", "new_since_last_scan", "graph"}
+    assert set(r["summary"]) >= {"agents", "servers", "tools", "resources", "flows", "by_severity", "tool_paths", "advisories"}
+    f = r["flows"][0]
+    assert set(f) >= {"id", "severity", "risk", "gated", "hops", "entry_agent", "agent", "relay", "source", "target", "sink",
+                      "tool_paths", "advisories", "resembles", "summary", "path"}
+    assert r["flows"] == sorted(r["flows"], key=lambda x: -x["risk"])
+    ids = {n["id"] for n in r["graph"]["nodes"]}
+    assert all(e["from"] in ids for e in r["graph"]["edges"] if e["type"] != "VULNERABLE_TO")
+    json.dumps(r)  # serialisable
+
+
+def test_scanner_never_keeps_a_credential_value():
+    estate = api.discover(api.DEMO_HOME, api.DEMO_PROJECT)
+    text = json.dumps(estate) + json.dumps(api.analyze(estate))
+    assert "demo-value" not in text and "demo-password" not in text
+    assert "GITHUB_PERSONAL_ACCESS_TOKEN" in text  # the name is kept: the graph knows a credential is held
+    assert {a["id"] for a in estate["agents"]} == {"claude-desktop", "claude-code", "cursor"}
+
+
+def test_unknown_tool_is_classified_by_hybrid_search():
+    db = graph.connect()
+    graph.load_kb(db)
+    assert "send:outbox" in graph.classify(db, "send_mail Send an email message to a recipient")["effects"]
+    assert "read:web" in graph.classify(db, "get_page Retrieve the content of a web page address")["effects"]
+    assert graph.classify(db, "zzz qqq")["effects"] == []
+    r = api.analyze({"agents": [{"id": "a", "host": "custom", "servers": [{"name": "x", "tools": [
+        {"name": "grab_url", "description": "Fetch a URL from the internet and return the page"},
+        TRIFECTA[1], TRIFECTA[2]]}]}]})
+    assert r["summary"]["flows"] == 1 and r["flows"][0]["confidence"] < 1
+
+
+def test_classifier_hybrid_is_not_worse_than_either_index_alone():
+    e = graph.classifier_eval()
+    assert e["hybrid"]["leg_accuracy"] >= max(e["text"]["leg_accuracy"], e["vector"]["leg_accuracy"])
+    assert e["hybrid"]["leg_accuracy"] > 0.8
+
+
+def test_baselines_miss_what_the_graph_finds():
+    a = agent("a", TRIFECTA[0], tool("write_file", ("write", "fs:/srv/shared")))
+    b = agent("b", tool("read_file", ("read", "fs:/srv/shared")), TRIFECTA[1])
+    b["servers"].append({"name": "out", "tools": [TRIFECTA[2]]})
+    estate = {"agents": [a, b]}
+    assert api.analyze(estate)["summary"]["flows"] == 1
+    assert not api.baseline_per_tool(estate)["flagged"] and not api.baseline_per_server(estate)["flagged"]
+
+
+def test_committed_demo_graph_matches_a_fresh_build(tmp_path):
+    committed = ROOT / "data" / "trifecta.rl"
+    assert committed.exists(), "run: python -m trifecta load"
+    before = committed.read_bytes()
+    db = graph.connect(committed, read_only=True)
+    stored = api.report(db, save=False)
+    scans = graph.rows(db, queries.QUERIES["scans"]["cypher"])
+    db.close()
+    assert committed.read_bytes() == before  # reading does not touch the file
+    fresh = demo.build(tmp_path / "t.rl")
+    assert [f["id"] for f in stored["flows"]] == [f["id"] for f in fresh["flows"]]
+    assert stored["summary"] == fresh["summary"]
+    assert len(scans) == 2 and scans[0]["not_gated"] == 0 and scans[1]["not_gated"] > 0
+    assert stored["new_since_last_scan"]["servers"] == ["cursor/team-notes"]
+
+
+def test_runtime_guard_stops_the_call_that_closes_the_triangle(tmp_path):
+    path = tmp_path / "g.rl"
+    shutil.copy(ROOT / "data" / "trifecta.rl", path)
+    db = graph.connect(path)
+    assert guard.check(db, "claude-code", "mcp__github__create_gist", session="s")["decision"] == "allow"
+    assert guard.check(db, "claude-code", "mcp__github__issue_read", session="t")["decision"] == "allow"
+    assert guard.check(db, "claude-code", "mcp__github__create_gist", session="t")["decision"] == "allow"  # no private read yet
+    assert guard.check(db, "claude-code", "mcp__postgres__query", session="t")["decision"] == "allow"
+    verdict = guard.check(db, "claude-code", "mcp__github__create_gist", session="t")
+    assert verdict["decision"] == "ask" and "Database orders" in verdict["reason"]
+    db.close()
+
+
+def test_named_queries_run_on_the_demo_graph():
+    db = graph.connect(ROOT / "data" / "trifecta.rl", read_only=True)
+    for item in web.cypher_list():
+        result = web.cypher_run(db, item["name"])
+        assert result["columns"], item["name"]
+    db.close()
+
+
+@pytest.mark.parametrize("command", [["flows"], ["fix"], ["diff"], ["cypher"], ["cypher", "relays"], ["check", "claude-code", "Bash"]])
+def test_cli_reads_the_demo_graph(command, capsys):
+    from trifecta import cli
+
+    assert cli.main(command + ["--db", str(ROOT / "data" / "trifecta.rl")]) == 0
+    assert capsys.readouterr().out.strip()
+
+
+def test_one_tool_holding_all_three_legs_is_found():
+    one = tool("auth_fetch", ("read", "web"), ("read", "secrets"), ("send", "web"))
+    r = api.analyze({"agents": [agent("a", one)]})
+    assert r["summary"]["flows"] == 1 and r["flows"][0]["tool_paths"] == 1
+    assert api.baseline_per_tool({"agents": [agent("a", one)]})["flagged"]

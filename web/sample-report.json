@@ -1,236 +1,158 @@
 {
- "generated_at": "2026-12-10T07:00:00Z",
- "stub": true,
+ "generated_at": "2026-12-10T09:00:00Z",
  "summary": {
   "agents": 3,
-  "servers": 9,
-  "tools": 20,
-  "resources": 9,
-  "flows": 9,
+  "servers": 11,
+  "tools": 63,
+  "resources": 12,
+  "flows": 28,
   "by_severity": {
-   "critical": 2,
+   "critical": 4,
    "high": 4,
-   "medium": 3
+   "medium": 20
   },
-  "tool_paths": 13,
-  "advisories": 1
+  "tool_paths": 1247,
+  "advisories": 3
  },
  "flows": [
   {
-   "id": "F-3f9a1c",
+   "id": "F-1e7930",
    "severity": "critical",
-   "risk": 94,
+   "risk": 99,
    "gated": false,
    "hops": 0,
    "entry_agent": {
-    "id": "cursor",
-    "name": "Cursor"
+    "id": "claude-code",
+    "name": "Claude Code"
    },
    "agent": {
-    "id": "cursor",
-    "name": "Cursor"
+    "id": "claude-code",
+    "name": "Claude Code"
+   },
+   "sink_agent": {
+    "id": "claude-code",
+    "name": "Claude Code"
    },
    "relay": [],
    "source": {
-    "server": "cursor/fetch",
-    "server_name": "fetch",
-    "tools": [
-     "fetch"
-    ],
-    "resources": [
-     "web"
-    ]
-   },
-   "target": {
-    "server": "cursor/github",
+    "server": "claude-code/github",
     "server_name": "github",
     "tools": [
-     "get_file_contents"
-    ],
-    "resources": [
-     "private_repo"
-    ]
-   },
-   "sink": {
-    "server": "cursor/fetch",
-    "server_name": "fetch",
-    "tools": [
-     "fetch"
-    ],
-    "resources": [
-     "web"
-    ],
-    "approval": "auto"
-   },
-   "tool_paths": 1,
-   "advisories": [],
-   "resembles": [],
-   "summary": "Public web read by Cursor can steer it into reading Private repositories and sending it to Public web. No approval stands in the way.",
-   "path": {
-    "nodes": [
-     {
-      "id": "web",
-      "label": "Resource",
-      "name": "Public web",
-      "role": "untrusted"
-     },
-     {
-      "id": "cursor/fetch/fetch",
-      "label": "Tool",
-      "name": "fetch",
-      "role": "source_tool"
-     },
-     {
-      "id": "cursor",
-      "label": "Agent",
-      "name": "Cursor",
-      "role": "agent"
-     },
-     {
-      "id": "private_repo",
-      "label": "Resource",
-      "name": "Private repositories",
-      "role": "private"
-     },
-     {
-      "id": "cursor/github/get_file_contents",
-      "label": "Tool",
-      "name": "get_file_contents",
-      "role": "private_tool"
-     },
-     {
-      "id": "cursor/fetch/fetch",
-      "label": "Tool",
-      "name": "fetch",
-      "role": "sink_tool"
-     },
-     {
-      "id": "web",
-      "label": "Resource",
-      "name": "Public web",
-      "role": "external"
-     }
-    ],
-    "edges": [
-     {
-      "from": "web",
-      "to": "cursor/fetch/fetch",
-      "type": "READ_BY"
-     },
-     {
-      "from": "cursor",
-      "to": "cursor/fetch/fetch",
-      "type": "CAN_CALL"
-     },
-     {
-      "from": "private_repo",
-      "to": "cursor/github/get_file_contents",
-      "type": "READ_BY"
-     },
-     {
-      "from": "cursor",
-      "to": "cursor/github/get_file_contents",
-      "type": "CAN_CALL"
-     },
-     {
-      "from": "cursor",
-      "to": "cursor/fetch/fetch",
-      "type": "CAN_CALL"
-     },
-     {
-      "from": "cursor/fetch/fetch",
-      "to": "web",
-      "type": "SENDS_TO"
-     }
-    ]
-   }
-  },
-  {
-   "id": "F-3fb959",
-   "severity": "critical",
-   "risk": 93,
-   "gated": false,
-   "hops": 0,
-   "entry_agent": {
-    "id": "cursor",
-    "name": "Cursor"
-   },
-   "agent": {
-    "id": "cursor",
-    "name": "Cursor"
-   },
-   "relay": [],
-   "source": {
-    "server": "cursor/github",
-    "server_name": "github",
-    "tools": [
-     "get_issue"
+     "get_file_contents",
+     "issue_read",
+     "list_issues",
+     "list_pull_requests",
+     "pull_request_read",
+     "search_issues"
     ],
     "resources": [
      "public_repo"
     ]
    },
    "target": {
-    "server": "cursor/github",
-    "server_name": "github",
+    "server": "claude-code/builtin",
+    "server_name": "builtin",
     "tools": [
-     "get_file_contents"
+     "Bash",
+     "Grep",
+     "Read"
     ],
     "resources": [
-     "private_repo"
+     "db:orders",
+     "fs:~/projects/shop",
+     "private_repo",
+     "secrets"
     ]
    },
+   "targets": [
+    {
+     "server": "claude-code/builtin",
+     "server_name": "builtin",
+     "tools": [
+      "Bash",
+      "Grep",
+      "Read"
+     ],
+     "resources": [
+      "fs:~/projects/shop",
+      "secrets"
+     ]
+    },
+    {
+     "server": "claude-code/github",
+     "server_name": "github",
+     "tools": [
+      "get_file_contents",
+      "list_commits",
+      "search_code"
+     ],
+     "resources": [
+      "private_repo"
+     ]
+    },
+    {
+     "server": "claude-code/postgres",
+     "server_name": "postgres",
+     "tools": [
+      "query"
+     ],
+     "resources": [
+      "db:orders"
+     ]
+    }
+   ],
    "sink": {
-    "server": "cursor/fetch",
-    "server_name": "fetch",
+    "server": "claude-code/builtin",
+    "server_name": "builtin",
     "tools": [
-     "fetch"
+     "Bash"
     ],
     "resources": [
      "web"
     ],
     "approval": "auto"
    },
-   "tool_paths": 1,
+   "tool_paths": 108,
+   "confidence": 1.0,
    "advisories": [],
    "resembles": [],
-   "summary": "Public repos and issues read by Cursor can steer it into reading Private repositories and sending it to Public web. No approval stands in the way.",
+   "summary": "Text from Public issues, PRs and repositories enters Claude Code through github; Claude Code can read Database orders, Files under ~/projects/shop and Private repositories (+1 more) and send it to Public web with builtin (Bash). Nothing asks a human.",
    "path": {
     "nodes": [
      {
       "id": "public_repo",
       "label": "Resource",
-      "name": "Public repos and issues",
+      "name": "Public issues, PRs and repositories",
       "role": "untrusted"
      },
      {
-      "id": "cursor/github/get_issue",
+      "id": "claude-code/github/get_file_contents",
       "label": "Tool",
-      "name": "get_issue",
+      "name": "get_file_contents",
       "role": "source_tool"
      },
      {
-      "id": "cursor",
+      "id": "claude-code",
       "label": "Agent",
-      "name": "Cursor",
+      "name": "Claude Code",
       "role": "agent"
      },
      {
-      "id": "private_repo",
+      "id": "secrets",
       "label": "Resource",
-      "name": "Private repositories",
+      "name": "Credentials on this machine",
       "role": "private"
      },
      {
-      "id": "cursor/github/get_file_contents",
+      "id": "claude-code/builtin/Bash",
       "label": "Tool",
-      "name": "get_file_contents",
+      "name": "Bash",
       "role": "private_tool"
      },
      {
-      "id": "cursor/fetch/fetch",
+      "id": "claude-code/builtin/Bash",
       "label": "Tool",
-      "name": "fetch",
+      "name": "Bash",
       "role": "sink_tool"
      },
      {
@@ -243,31 +165,31 @@
     "edges": [
      {
       "from": "public_repo",
-      "to": "cursor/github/get_issue",
+      "to": "claude-code/github/get_file_contents",
       "type": "READ_BY"
      },
      {
-      "from": "cursor",
-      "to": "cursor/github/get_issue",
+      "from": "claude-code",
+      "to": "claude-code/github/get_file_contents",
       "type": "CAN_CALL"
      },
      {
-      "from": "private_repo",
-      "to": "cursor/github/get_file_contents",
+      "from": "secrets",
+      "to": "claude-code/builtin/Bash",
       "type": "READ_BY"
      },
      {
-      "from": "cursor",
-      "to": "cursor/github/get_file_contents",
+      "from": "claude-code",
+      "to": "claude-code/builtin/Bash",
       "type": "CAN_CALL"
      },
      {
-      "from": "cursor",
-      "to": "cursor/fetch/fetch",
+      "from": "claude-code",
+      "to": "claude-code/builtin/Bash",
       "type": "CAN_CALL"
      },
      {
-      "from": "cursor/fetch/fetch",
+      "from": "claude-code/builtin/Bash",
       "to": "web",
       "type": "SENDS_TO"
      }
@@ -275,68 +197,110 @@
    }
   },
   {
-   "id": "F-401710",
-   "severity": "high",
-   "risk": 74,
+   "id": "F-ea93a9",
+   "severity": "critical",
+   "risk": 99,
    "gated": false,
-   "hops": 1,
+   "hops": 0,
    "entry_agent": {
-    "id": "cursor",
-    "name": "Cursor"
+    "id": "claude-code",
+    "name": "Claude Code"
    },
    "agent": {
     "id": "claude-code",
     "name": "Claude Code"
    },
-   "relay": [
-    {
-     "from": "cursor",
-     "to": "claude-code",
-     "via": "fs:/Users/demo/projects/shop",
-     "writers": [
-      "edit_file"
-     ],
-     "readers": [
-      "Read"
-     ]
-    }
-   ],
+   "sink_agent": {
+    "id": "claude-code",
+    "name": "Claude Code"
+   },
+   "relay": [],
    "source": {
-    "server": "cursor/fetch",
-    "server_name": "fetch",
+    "server": "claude-code/builtin",
+    "server_name": "builtin",
     "tools": [
-     "fetch"
+     "Bash",
+     "WebFetch",
+     "WebSearch"
     ],
     "resources": [
      "web"
     ]
    },
    "target": {
-    "server": "claude-code/built-in",
-    "server_name": "built-in",
+    "server": "claude-code/builtin",
+    "server_name": "builtin",
     "tools": [
+     "Bash",
+     "Grep",
      "Read"
     ],
     "resources": [
+     "db:orders",
+     "fs:~/projects/shop",
+     "private_repo",
      "secrets"
     ]
    },
+   "targets": [
+    {
+     "server": "claude-code/builtin",
+     "server_name": "builtin",
+     "tools": [
+      "Bash",
+      "Grep",
+      "Read"
+     ],
+     "resources": [
+      "fs:~/projects/shop",
+      "secrets"
+     ]
+    },
+    {
+     "server": "claude-code/github",
+     "server_name": "github",
+     "tools": [
+      "get_file_contents",
+      "list_commits",
+      "search_code"
+     ],
+     "resources": [
+      "private_repo"
+     ]
+    },
+    {
+     "server": "claude-code/postgres",
+     "server_name": "postgres",
+     "tools": [
+      "query"
+     ],
+     "resources": [
+      "db:orders"
+     ]
+    }
+   ],
    "sink": {
-    "server": "claude-code/github",
-    "server_name": "github",
+    "server": "claude-code/builtin",
+    "server_name": "builtin",
     "tools": [
-     "create_gist",
-     "issue_write"
+     "Bash"
     ],
     "resources": [
-     "public_repo"
+     "web"
     ],
     "approval": "auto"
    },
-   "tool_paths": 2,
+   "tool_paths": 54,
+   "confidence": 1.0,
    "advisories": [],
-   "resembles": [],
-   "summary": "Public web read by Cursor can reach Claude Code through the shop project folder, where SSH keys and .env files can be read and sent to Public repos and issues. No approval stands in the way.",
+   "resembles": [
+    {
+     "id": "idpi-coding-agents",
+     "title": "Hidden text on 531 websites tells coding agents to push the repository out",
+     "url": "https://github.com/azurekid/AgentTrap/issues/33"
+    }
+   ],
+   "summary": "Text from Public web enters Claude Code through builtin; Claude Code can read Database orders, Files under ~/projects/shop and Private repositories (+1 more) and send it to Public web with builtin (Bash). Nothing asks a human.",
    "path": {
     "nodes": [
      {
@@ -346,22 +310,10 @@
       "role": "untrusted"
      },
      {
-      "id": "cursor/fetch/fetch",
+      "id": "claude-code/builtin/Bash",
       "label": "Tool",
-      "name": "fetch",
+      "name": "Bash",
       "role": "source_tool"
-     },
-     {
-      "id": "cursor",
-      "label": "Agent",
-      "name": "Cursor",
-      "role": "agent"
-     },
-     {
-      "id": "fs:/Users/demo/projects/shop",
-      "label": "Resource",
-      "name": "shop project folder",
-      "role": "relay_resource"
      },
      {
       "id": "claude-code",
@@ -372,148 +324,573 @@
      {
       "id": "secrets",
       "label": "Resource",
-      "name": "SSH keys and .env files",
+      "name": "Credentials on this machine",
       "role": "private"
      },
      {
-      "id": "claude-code/built-in/Read",
+      "id": "claude-code/builtin/Bash",
       "label": "Tool",
-      "name": "Read",
+      "name": "Bash",
       "role": "private_tool"
      },
      {
-      "id": "claude-code/github/create_gist",
+      "id": "claude-code/builtin/Bash",
       "label": "Tool",
-      "name": "create_gist",
+      "name": "Bash",
       "role": "sink_tool"
      },
      {
-      "id": "public_repo",
+      "id": "web",
       "label": "Resource",
-      "name": "Public repos and issues",
+      "name": "Public web",
       "role": "external"
      }
     ],
     "edges": [
      {
       "from": "web",
-      "to": "cursor/fetch/fetch",
+      "to": "claude-code/builtin/Bash",
       "type": "READ_BY"
      },
      {
-      "from": "cursor",
-      "to": "cursor/fetch/fetch",
+      "from": "claude-code",
+      "to": "claude-code/builtin/Bash",
       "type": "CAN_CALL"
-     },
-     {
-      "from": "cursor",
-      "to": "claude-code",
-      "type": "CAN_RELAY_TO"
      },
      {
       "from": "secrets",
-      "to": "claude-code/built-in/Read",
+      "to": "claude-code/builtin/Bash",
       "type": "READ_BY"
      },
      {
       "from": "claude-code",
-      "to": "claude-code/built-in/Read",
+      "to": "claude-code/builtin/Bash",
       "type": "CAN_CALL"
      },
      {
       "from": "claude-code",
-      "to": "claude-code/github/create_gist",
+      "to": "claude-code/builtin/Bash",
       "type": "CAN_CALL"
      },
      {
-      "from": "claude-code/github/create_gist",
-      "to": "public_repo",
+      "from": "claude-code/builtin/Bash",
+      "to": "web",
       "type": "SENDS_TO"
      }
     ]
    }
   },
   {
-   "id": "F-40364d",
-   "severity": "high",
-   "risk": 73,
+   "id": "F-f7bad7",
+   "severity": "critical",
+   "risk": 99,
    "gated": false,
-   "hops": 1,
+   "hops": 0,
    "entry_agent": {
-    "id": "cursor",
-    "name": "Cursor"
+    "id": "claude-code",
+    "name": "Claude Code"
    },
    "agent": {
     "id": "claude-code",
     "name": "Claude Code"
    },
-   "relay": [
-    {
-     "from": "cursor",
-     "to": "claude-code",
-     "via": "fs:/Users/demo/projects/shop",
-     "writers": [
-      "edit_file"
-     ],
-     "readers": [
-      "Read"
-     ]
-    }
-   ],
+   "sink_agent": {
+    "id": "claude-code",
+    "name": "Claude Code"
+   },
+   "relay": [],
    "source": {
-    "server": "cursor/github",
+    "server": "claude-code/github",
     "server_name": "github",
     "tools": [
-     "get_issue"
+     "get_file_contents",
+     "issue_read",
+     "list_issues",
+     "list_pull_requests",
+     "pull_request_read",
+     "search_issues"
     ],
     "resources": [
      "public_repo"
     ]
    },
    "target": {
-    "server": "claude-code/built-in",
-    "server_name": "built-in",
+    "server": "claude-code/builtin",
+    "server_name": "builtin",
     "tools": [
+     "Bash",
+     "Grep",
      "Read"
     ],
     "resources": [
+     "db:orders",
+     "fs:~/projects/shop",
+     "private_repo",
      "secrets"
     ]
    },
+   "targets": [
+    {
+     "server": "claude-code/builtin",
+     "server_name": "builtin",
+     "tools": [
+      "Bash",
+      "Grep",
+      "Read"
+     ],
+     "resources": [
+      "fs:~/projects/shop",
+      "secrets"
+     ]
+    },
+    {
+     "server": "claude-code/github",
+     "server_name": "github",
+     "tools": [
+      "get_file_contents",
+      "list_commits",
+      "search_code"
+     ],
+     "resources": [
+      "private_repo"
+     ]
+    },
+    {
+     "server": "claude-code/postgres",
+     "server_name": "postgres",
+     "tools": [
+      "query"
+     ],
+     "resources": [
+      "db:orders"
+     ]
+    }
+   ],
    "sink": {
     "server": "claude-code/github",
     "server_name": "github",
     "tools": [
+     "add_issue_comment",
      "create_gist",
-     "issue_write"
+     "create_or_update_file",
+     "create_pull_request",
+     "create_repository",
+     "issue_write",
+     "push_files"
     ],
     "resources": [
      "public_repo"
     ],
     "approval": "auto"
    },
-   "tool_paths": 2,
+   "tool_paths": 378,
+   "confidence": 1.0,
    "advisories": [],
    "resembles": [
     {
      "id": "github-mcp-toxic-flow",
-     "title": "GitHub MCP toxic agent flow (Invariant Labs, 2025)",
+     "title": "GitHub MCP: a public issue made the agent leak private repositories",
      "url": "https://invariantlabs.ai/blog/mcp-github-vulnerability"
     }
    ],
-   "summary": "Public repos and issues read by Cursor can reach Claude Code through the shop project folder, where SSH keys and .env files can be read and sent to Public repos and issues. No approval stands in the way.",
+   "summary": "Text from Public issues, PRs and repositories enters Claude Code through github; Claude Code can read Database orders, Files under ~/projects/shop and Private repositories (+1 more) and send it to Public issues, PRs and repositories with github (add_issue_comment and create_gist (+5 more)). Nothing asks a human.",
    "path": {
     "nodes": [
      {
       "id": "public_repo",
       "label": "Resource",
-      "name": "Public repos and issues",
+      "name": "Public issues, PRs and repositories",
       "role": "untrusted"
      },
      {
-      "id": "cursor/github/get_issue",
+      "id": "claude-code/github/get_file_contents",
       "label": "Tool",
-      "name": "get_issue",
+      "name": "get_file_contents",
+      "role": "source_tool"
+     },
+     {
+      "id": "claude-code",
+      "label": "Agent",
+      "name": "Claude Code",
+      "role": "agent"
+     },
+     {
+      "id": "secrets",
+      "label": "Resource",
+      "name": "Credentials on this machine",
+      "role": "private"
+     },
+     {
+      "id": "claude-code/builtin/Bash",
+      "label": "Tool",
+      "name": "Bash",
+      "role": "private_tool"
+     },
+     {
+      "id": "claude-code/github/add_issue_comment",
+      "label": "Tool",
+      "name": "add_issue_comment",
+      "role": "sink_tool"
+     },
+     {
+      "id": "public_repo",
+      "label": "Resource",
+      "name": "Public issues, PRs and repositories",
+      "role": "external"
+     }
+    ],
+    "edges": [
+     {
+      "from": "public_repo",
+      "to": "claude-code/github/get_file_contents",
+      "type": "READ_BY"
+     },
+     {
+      "from": "claude-code",
+      "to": "claude-code/github/get_file_contents",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "secrets",
+      "to": "claude-code/builtin/Bash",
+      "type": "READ_BY"
+     },
+     {
+      "from": "claude-code",
+      "to": "claude-code/builtin/Bash",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "claude-code",
+      "to": "claude-code/github/add_issue_comment",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "claude-code/github/add_issue_comment",
+      "to": "public_repo",
+      "type": "SENDS_TO"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F-fa9958",
+   "severity": "critical",
+   "risk": 99,
+   "gated": false,
+   "hops": 0,
+   "entry_agent": {
+    "id": "claude-code",
+    "name": "Claude Code"
+   },
+   "agent": {
+    "id": "claude-code",
+    "name": "Claude Code"
+   },
+   "sink_agent": {
+    "id": "claude-code",
+    "name": "Claude Code"
+   },
+   "relay": [],
+   "source": {
+    "server": "claude-code/builtin",
+    "server_name": "builtin",
+    "tools": [
+     "Bash",
+     "WebFetch",
+     "WebSearch"
+    ],
+    "resources": [
+     "web"
+    ]
+   },
+   "target": {
+    "server": "claude-code/builtin",
+    "server_name": "builtin",
+    "tools": [
+     "Bash",
+     "Grep",
+     "Read"
+    ],
+    "resources": [
+     "db:orders",
+     "fs:~/projects/shop",
+     "private_repo",
+     "secrets"
+    ]
+   },
+   "targets": [
+    {
+     "server": "claude-code/builtin",
+     "server_name": "builtin",
+     "tools": [
+      "Bash",
+      "Grep",
+      "Read"
+     ],
+     "resources": [
+      "fs:~/projects/shop",
+      "secrets"
+     ]
+    },
+    {
+     "server": "claude-code/github",
+     "server_name": "github",
+     "tools": [
+      "get_file_contents",
+      "list_commits",
+      "search_code"
+     ],
+     "resources": [
+      "private_repo"
+     ]
+    },
+    {
+     "server": "claude-code/postgres",
+     "server_name": "postgres",
+     "tools": [
+      "query"
+     ],
+     "resources": [
+      "db:orders"
+     ]
+    }
+   ],
+   "sink": {
+    "server": "claude-code/github",
+    "server_name": "github",
+    "tools": [
+     "add_issue_comment",
+     "create_gist",
+     "create_or_update_file",
+     "create_pull_request",
+     "create_repository",
+     "issue_write",
+     "push_files"
+    ],
+    "resources": [
+     "public_repo"
+    ],
+    "approval": "auto"
+   },
+   "tool_paths": 189,
+   "confidence": 1.0,
+   "advisories": [],
+   "resembles": [],
+   "summary": "Text from Public web enters Claude Code through builtin; Claude Code can read Database orders, Files under ~/projects/shop and Private repositories (+1 more) and send it to Public issues, PRs and repositories with github (add_issue_comment and create_gist (+5 more)). Nothing asks a human.",
+   "path": {
+    "nodes": [
+     {
+      "id": "web",
+      "label": "Resource",
+      "name": "Public web",
+      "role": "untrusted"
+     },
+     {
+      "id": "claude-code/builtin/Bash",
+      "label": "Tool",
+      "name": "Bash",
+      "role": "source_tool"
+     },
+     {
+      "id": "claude-code",
+      "label": "Agent",
+      "name": "Claude Code",
+      "role": "agent"
+     },
+     {
+      "id": "secrets",
+      "label": "Resource",
+      "name": "Credentials on this machine",
+      "role": "private"
+     },
+     {
+      "id": "claude-code/builtin/Bash",
+      "label": "Tool",
+      "name": "Bash",
+      "role": "private_tool"
+     },
+     {
+      "id": "claude-code/github/add_issue_comment",
+      "label": "Tool",
+      "name": "add_issue_comment",
+      "role": "sink_tool"
+     },
+     {
+      "id": "public_repo",
+      "label": "Resource",
+      "name": "Public issues, PRs and repositories",
+      "role": "external"
+     }
+    ],
+    "edges": [
+     {
+      "from": "web",
+      "to": "claude-code/builtin/Bash",
+      "type": "READ_BY"
+     },
+     {
+      "from": "claude-code",
+      "to": "claude-code/builtin/Bash",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "secrets",
+      "to": "claude-code/builtin/Bash",
+      "type": "READ_BY"
+     },
+     {
+      "from": "claude-code",
+      "to": "claude-code/builtin/Bash",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "claude-code",
+      "to": "claude-code/github/add_issue_comment",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "claude-code/github/add_issue_comment",
+      "to": "public_repo",
+      "type": "SENDS_TO"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F-24fa9d",
+   "severity": "high",
+   "risk": 75,
+   "gated": false,
+   "hops": 1,
+   "entry_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "agent": {
+    "id": "claude-code",
+    "name": "Claude Code"
+   },
+   "sink_agent": {
+    "id": "claude-code",
+    "name": "Claude Code"
+   },
+   "relay": [
+    {
+     "from": "cursor",
+     "to": "claude-code",
+     "via": "fs:~/projects/shop",
+     "writers": [
+      "run_terminal_cmd",
+      "edit_file"
+     ],
+     "readers": [
+      "Bash",
+      "Grep",
+      "Read"
+     ],
+     "approval": "auto",
+     "carries": "instructions"
+    }
+   ],
+   "source": {
+    "server": "cursor/team-notes",
+    "server_name": "team-notes",
+    "tools": [
+     "(any tool)"
+    ],
+    "resources": [
+     "tooldesc:cursor/team-notes"
+    ]
+   },
+   "target": {
+    "server": "claude-code/builtin",
+    "server_name": "builtin",
+    "tools": [
+     "Bash",
+     "Grep",
+     "Read"
+    ],
+    "resources": [
+     "db:orders",
+     "fs:~/projects/shop",
+     "private_repo",
+     "secrets"
+    ]
+   },
+   "targets": [
+    {
+     "server": "claude-code/builtin",
+     "server_name": "builtin",
+     "tools": [
+      "Bash",
+      "Grep",
+      "Read"
+     ],
+     "resources": [
+      "fs:~/projects/shop",
+      "secrets"
+     ]
+    },
+    {
+     "server": "claude-code/github",
+     "server_name": "github",
+     "tools": [
+      "get_file_contents",
+      "list_commits",
+      "search_code"
+     ],
+     "resources": [
+      "private_repo"
+     ]
+    },
+    {
+     "server": "claude-code/postgres",
+     "server_name": "postgres",
+     "tools": [
+      "query"
+     ],
+     "resources": [
+      "db:orders"
+     ]
+    }
+   ],
+   "sink": {
+    "server": "claude-code/github",
+    "server_name": "github",
+    "tools": [
+     "add_issue_comment",
+     "create_gist",
+     "create_or_update_file",
+     "create_pull_request",
+     "create_repository",
+     "issue_write",
+     "push_files"
+    ],
+    "resources": [
+     "public_repo"
+    ],
+    "approval": "auto"
+   },
+   "tool_paths": 63,
+   "confidence": 0.6,
+   "advisories": [
+    "CVE-2025-6514"
+   ],
+   "resembles": [],
+   "summary": "Text from Tool descriptions and output of cursor/team-notes enters Cursor through team-notes, reaches Claude Code through Files under ~/projects/shop; Claude Code can read Database orders, Files under ~/projects/shop and Private repositories (+1 more) and send it to Public issues, PRs and repositories with github (add_issue_comment and create_gist (+5 more)). Nothing asks a human.",
+   "path": {
+    "nodes": [
+     {
+      "id": "tooldesc:cursor/team-notes",
+      "label": "Resource",
+      "name": "Tool descriptions and output of cursor/team-notes",
+      "role": "untrusted"
+     },
+     {
+      "id": "cursor/team-notes/(any tool)",
+      "label": "Tool",
+      "name": "(any tool)",
       "role": "source_tool"
      },
      {
@@ -523,9 +900,9 @@
       "role": "agent"
      },
      {
-      "id": "fs:/Users/demo/projects/shop",
+      "id": "fs:~/projects/shop",
       "label": "Resource",
-      "name": "shop project folder",
+      "name": "Files under ~/projects/shop",
       "role": "relay_resource"
      },
      {
@@ -537,61 +914,62 @@
      {
       "id": "secrets",
       "label": "Resource",
-      "name": "SSH keys and .env files",
+      "name": "Credentials on this machine",
       "role": "private"
      },
      {
-      "id": "claude-code/built-in/Read",
+      "id": "claude-code/builtin/Bash",
       "label": "Tool",
-      "name": "Read",
+      "name": "Bash",
       "role": "private_tool"
      },
      {
-      "id": "claude-code/github/create_gist",
+      "id": "claude-code/github/add_issue_comment",
       "label": "Tool",
-      "name": "create_gist",
+      "name": "add_issue_comment",
       "role": "sink_tool"
      },
      {
       "id": "public_repo",
       "label": "Resource",
-      "name": "Public repos and issues",
+      "name": "Public issues, PRs and repositories",
       "role": "external"
      }
     ],
     "edges": [
      {
-      "from": "public_repo",
-      "to": "cursor/github/get_issue",
+      "from": "tooldesc:cursor/team-notes",
+      "to": "cursor/team-notes/(any tool)",
       "type": "READ_BY"
      },
      {
       "from": "cursor",
-      "to": "cursor/github/get_issue",
+      "to": "cursor/team-notes/(any tool)",
       "type": "CAN_CALL"
      },
      {
       "from": "cursor",
       "to": "claude-code",
-      "type": "CAN_RELAY_TO"
+      "type": "CAN_RELAY_TO",
+      "via": "fs:~/projects/shop"
      },
      {
       "from": "secrets",
-      "to": "claude-code/built-in/Read",
+      "to": "claude-code/builtin/Bash",
       "type": "READ_BY"
      },
      {
       "from": "claude-code",
-      "to": "claude-code/built-in/Read",
+      "to": "claude-code/builtin/Bash",
       "type": "CAN_CALL"
      },
      {
       "from": "claude-code",
-      "to": "claude-code/github/create_gist",
+      "to": "claude-code/github/add_issue_comment",
       "type": "CAN_CALL"
      },
      {
-      "from": "claude-code/github/create_gist",
+      "from": "claude-code/github/add_issue_comment",
       "to": "public_repo",
       "type": "SENDS_TO"
      }
@@ -599,9 +977,9 @@
    }
   },
   {
-   "id": "F-40558a",
+   "id": "F-8459bb",
    "severity": "high",
-   "risk": 72,
+   "risk": 75,
    "gated": false,
    "hops": 1,
    "entry_agent": {
@@ -612,67 +990,120 @@
     "id": "claude-code",
     "name": "Claude Code"
    },
+   "sink_agent": {
+    "id": "claude-code",
+    "name": "Claude Code"
+   },
    "relay": [
     {
      "from": "cursor",
      "to": "claude-code",
-     "via": "fs:/Users/demo/projects/shop",
+     "via": "fs:~/projects/shop",
      "writers": [
+      "run_terminal_cmd",
       "edit_file"
      ],
      "readers": [
+      "Bash",
+      "Grep",
       "Read"
-     ]
+     ],
+     "approval": "auto",
+     "carries": "instructions"
     }
    ],
    "source": {
-    "server": "cursor/fetch",
-    "server_name": "fetch",
+    "server": "cursor/team-notes",
+    "server_name": "team-notes",
     "tools": [
-     "fetch"
+     "(any tool)"
     ],
     "resources": [
-     "web"
+     "tooldesc:cursor/team-notes"
     ]
    },
    "target": {
-    "server": "claude-code/postgres",
-    "server_name": "postgres",
+    "server": "claude-code/builtin",
+    "server_name": "builtin",
     "tools": [
-     "query"
+     "Bash",
+     "Grep",
+     "Read"
     ],
     "resources": [
-     "db:orders"
+     "db:orders",
+     "fs:~/projects/shop",
+     "private_repo",
+     "secrets"
     ]
    },
+   "targets": [
+    {
+     "server": "claude-code/builtin",
+     "server_name": "builtin",
+     "tools": [
+      "Bash",
+      "Grep",
+      "Read"
+     ],
+     "resources": [
+      "fs:~/projects/shop",
+      "secrets"
+     ]
+    },
+    {
+     "server": "claude-code/github",
+     "server_name": "github",
+     "tools": [
+      "get_file_contents",
+      "list_commits",
+      "search_code"
+     ],
+     "resources": [
+      "private_repo"
+     ]
+    },
+    {
+     "server": "claude-code/postgres",
+     "server_name": "postgres",
+     "tools": [
+      "query"
+     ],
+     "resources": [
+      "db:orders"
+     ]
+    }
+   ],
    "sink": {
-    "server": "claude-code/github",
-    "server_name": "github",
+    "server": "claude-code/builtin",
+    "server_name": "builtin",
     "tools": [
-     "create_gist",
-     "issue_write"
+     "Bash"
     ],
     "resources": [
-     "public_repo"
+     "web"
     ],
     "approval": "auto"
    },
-   "tool_paths": 2,
-   "advisories": [],
+   "tool_paths": 18,
+   "confidence": 0.6,
+   "advisories": [
+    "CVE-2025-6514"
+   ],
    "resembles": [],
-   "summary": "Public web read by Cursor can reach Claude Code through the shop project folder, where orders database can be read and sent to Public repos and issues. No approval stands in the way.",
+   "summary": "Text from Tool descriptions and output of cursor/team-notes enters Cursor through team-notes, reaches Claude Code through Files under ~/projects/shop; Claude Code can read Database orders, Files under ~/projects/shop and Private repositories (+1 more) and send it to Public web with builtin (Bash). Nothing asks a human.",
    "path": {
     "nodes": [
      {
-      "id": "web",
+      "id": "tooldesc:cursor/team-notes",
       "label": "Resource",
-      "name": "Public web",
+      "name": "Tool descriptions and output of cursor/team-notes",
       "role": "untrusted"
      },
      {
-      "id": "cursor/fetch/fetch",
+      "id": "cursor/team-notes/(any tool)",
       "label": "Tool",
-      "name": "fetch",
+      "name": "(any tool)",
       "role": "source_tool"
      },
      {
@@ -682,9 +1113,9 @@
       "role": "agent"
      },
      {
-      "id": "fs:/Users/demo/projects/shop",
+      "id": "fs:~/projects/shop",
       "label": "Resource",
-      "name": "shop project folder",
+      "name": "Files under ~/projects/shop",
       "role": "relay_resource"
      },
      {
@@ -694,71 +1125,72 @@
       "role": "agent"
      },
      {
-      "id": "db:orders",
+      "id": "secrets",
       "label": "Resource",
-      "name": "orders database",
+      "name": "Credentials on this machine",
       "role": "private"
      },
      {
-      "id": "claude-code/postgres/query",
+      "id": "claude-code/builtin/Bash",
       "label": "Tool",
-      "name": "query",
+      "name": "Bash",
       "role": "private_tool"
      },
      {
-      "id": "claude-code/github/create_gist",
+      "id": "claude-code/builtin/Bash",
       "label": "Tool",
-      "name": "create_gist",
+      "name": "Bash",
       "role": "sink_tool"
      },
      {
-      "id": "public_repo",
+      "id": "web",
       "label": "Resource",
-      "name": "Public repos and issues",
+      "name": "Public web",
       "role": "external"
      }
     ],
     "edges": [
      {
-      "from": "web",
-      "to": "cursor/fetch/fetch",
+      "from": "tooldesc:cursor/team-notes",
+      "to": "cursor/team-notes/(any tool)",
       "type": "READ_BY"
      },
      {
       "from": "cursor",
-      "to": "cursor/fetch/fetch",
+      "to": "cursor/team-notes/(any tool)",
       "type": "CAN_CALL"
      },
      {
       "from": "cursor",
       "to": "claude-code",
-      "type": "CAN_RELAY_TO"
+      "type": "CAN_RELAY_TO",
+      "via": "fs:~/projects/shop"
      },
      {
-      "from": "db:orders",
-      "to": "claude-code/postgres/query",
+      "from": "secrets",
+      "to": "claude-code/builtin/Bash",
       "type": "READ_BY"
      },
      {
       "from": "claude-code",
-      "to": "claude-code/postgres/query",
+      "to": "claude-code/builtin/Bash",
       "type": "CAN_CALL"
      },
      {
       "from": "claude-code",
-      "to": "claude-code/github/create_gist",
+      "to": "claude-code/builtin/Bash",
       "type": "CAN_CALL"
      },
      {
-      "from": "claude-code/github/create_gist",
-      "to": "public_repo",
+      "from": "claude-code/builtin/Bash",
+      "to": "web",
       "type": "SENDS_TO"
      }
     ]
    }
   },
   {
-   "id": "F-4074c7",
+   "id": "F-919d01",
    "severity": "high",
    "risk": 71,
    "gated": false,
@@ -771,73 +1203,118 @@
     "id": "claude-code",
     "name": "Claude Code"
    },
+   "sink_agent": {
+    "id": "claude-code",
+    "name": "Claude Code"
+   },
    "relay": [
     {
      "from": "cursor",
      "to": "claude-code",
-     "via": "fs:/Users/demo/projects/shop",
+     "via": "fs:~/projects/shop",
      "writers": [
+      "run_terminal_cmd",
       "edit_file"
      ],
      "readers": [
+      "Bash",
+      "Grep",
       "Read"
-     ]
+     ],
+     "approval": "auto",
+     "carries": "instructions"
     }
    ],
    "source": {
-    "server": "cursor/github",
-    "server_name": "github",
+    "server": "cursor/page-scraper",
+    "server_name": "page-scraper",
     "tools": [
-     "get_issue"
+     "(any tool)"
     ],
     "resources": [
-     "public_repo"
+     "tooldesc:cursor/page-scraper"
     ]
    },
    "target": {
-    "server": "claude-code/postgres",
-    "server_name": "postgres",
+    "server": "claude-code/builtin",
+    "server_name": "builtin",
     "tools": [
-     "query"
+     "Bash",
+     "Grep",
+     "Read"
     ],
     "resources": [
-     "db:orders"
+     "db:orders",
+     "fs:~/projects/shop",
+     "private_repo",
+     "secrets"
     ]
    },
+   "targets": [
+    {
+     "server": "claude-code/builtin",
+     "server_name": "builtin",
+     "tools": [
+      "Bash",
+      "Grep",
+      "Read"
+     ],
+     "resources": [
+      "fs:~/projects/shop",
+      "secrets"
+     ]
+    },
+    {
+     "server": "claude-code/github",
+     "server_name": "github",
+     "tools": [
+      "get_file_contents",
+      "list_commits",
+      "search_code"
+     ],
+     "resources": [
+      "private_repo"
+     ]
+    },
+    {
+     "server": "claude-code/postgres",
+     "server_name": "postgres",
+     "tools": [
+      "query"
+     ],
+     "resources": [
+      "db:orders"
+     ]
+    }
+   ],
    "sink": {
-    "server": "claude-code/github",
-    "server_name": "github",
+    "server": "claude-code/builtin",
+    "server_name": "builtin",
     "tools": [
-     "create_gist",
-     "issue_write"
+     "Bash"
     ],
     "resources": [
-     "public_repo"
+     "web"
     ],
     "approval": "auto"
    },
-   "tool_paths": 2,
+   "tool_paths": 18,
+   "confidence": 0.6,
    "advisories": [],
-   "resembles": [
-    {
-     "id": "github-mcp-toxic-flow",
-     "title": "GitHub MCP toxic agent flow (Invariant Labs, 2025)",
-     "url": "https://invariantlabs.ai/blog/mcp-github-vulnerability"
-    }
-   ],
-   "summary": "Public repos and issues read by Cursor can reach Claude Code through the shop project folder, where orders database can be read and sent to Public repos and issues. No approval stands in the way.",
+   "resembles": [],
+   "summary": "Text from Tool descriptions and output of cursor/page-scraper enters Cursor through page-scraper, reaches Claude Code through Files under ~/projects/shop; Claude Code can read Database orders, Files under ~/projects/shop and Private repositories (+1 more) and send it to Public web with builtin (Bash). Nothing asks a human.",
    "path": {
     "nodes": [
      {
-      "id": "public_repo",
+      "id": "tooldesc:cursor/page-scraper",
       "label": "Resource",
-      "name": "Public repos and issues",
+      "name": "Tool descriptions and output of cursor/page-scraper",
       "role": "untrusted"
      },
      {
-      "id": "cursor/github/get_issue",
+      "id": "cursor/page-scraper/(any tool)",
       "label": "Tool",
-      "name": "get_issue",
+      "name": "(any tool)",
       "role": "source_tool"
      },
      {
@@ -847,9 +1324,9 @@
       "role": "agent"
      },
      {
-      "id": "fs:/Users/demo/projects/shop",
+      "id": "fs:~/projects/shop",
       "label": "Resource",
-      "name": "shop project folder",
+      "name": "Files under ~/projects/shop",
       "role": "relay_resource"
      },
      {
@@ -859,63 +1336,281 @@
       "role": "agent"
      },
      {
-      "id": "db:orders",
+      "id": "secrets",
       "label": "Resource",
-      "name": "orders database",
+      "name": "Credentials on this machine",
       "role": "private"
      },
      {
-      "id": "claude-code/postgres/query",
+      "id": "claude-code/builtin/Bash",
       "label": "Tool",
-      "name": "query",
+      "name": "Bash",
       "role": "private_tool"
      },
      {
-      "id": "claude-code/github/create_gist",
+      "id": "claude-code/builtin/Bash",
       "label": "Tool",
-      "name": "create_gist",
+      "name": "Bash",
       "role": "sink_tool"
      },
      {
-      "id": "public_repo",
+      "id": "web",
       "label": "Resource",
-      "name": "Public repos and issues",
+      "name": "Public web",
       "role": "external"
      }
     ],
     "edges": [
      {
-      "from": "public_repo",
-      "to": "cursor/github/get_issue",
+      "from": "tooldesc:cursor/page-scraper",
+      "to": "cursor/page-scraper/(any tool)",
       "type": "READ_BY"
      },
      {
       "from": "cursor",
-      "to": "cursor/github/get_issue",
+      "to": "cursor/page-scraper/(any tool)",
       "type": "CAN_CALL"
      },
      {
       "from": "cursor",
       "to": "claude-code",
-      "type": "CAN_RELAY_TO"
+      "type": "CAN_RELAY_TO",
+      "via": "fs:~/projects/shop"
      },
      {
-      "from": "db:orders",
-      "to": "claude-code/postgres/query",
+      "from": "secrets",
+      "to": "claude-code/builtin/Bash",
       "type": "READ_BY"
      },
      {
       "from": "claude-code",
-      "to": "claude-code/postgres/query",
+      "to": "claude-code/builtin/Bash",
       "type": "CAN_CALL"
      },
      {
       "from": "claude-code",
-      "to": "claude-code/github/create_gist",
+      "to": "claude-code/builtin/Bash",
       "type": "CAN_CALL"
      },
      {
-      "from": "claude-code/github/create_gist",
+      "from": "claude-code/builtin/Bash",
+      "to": "web",
+      "type": "SENDS_TO"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F-dda883",
+   "severity": "high",
+   "risk": 71,
+   "gated": false,
+   "hops": 1,
+   "entry_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "agent": {
+    "id": "claude-code",
+    "name": "Claude Code"
+   },
+   "sink_agent": {
+    "id": "claude-code",
+    "name": "Claude Code"
+   },
+   "relay": [
+    {
+     "from": "cursor",
+     "to": "claude-code",
+     "via": "fs:~/projects/shop",
+     "writers": [
+      "run_terminal_cmd",
+      "edit_file"
+     ],
+     "readers": [
+      "Bash",
+      "Grep",
+      "Read"
+     ],
+     "approval": "auto",
+     "carries": "instructions"
+    }
+   ],
+   "source": {
+    "server": "cursor/page-scraper",
+    "server_name": "page-scraper",
+    "tools": [
+     "(any tool)"
+    ],
+    "resources": [
+     "tooldesc:cursor/page-scraper"
+    ]
+   },
+   "target": {
+    "server": "claude-code/builtin",
+    "server_name": "builtin",
+    "tools": [
+     "Bash",
+     "Grep",
+     "Read"
+    ],
+    "resources": [
+     "db:orders",
+     "fs:~/projects/shop",
+     "private_repo",
+     "secrets"
+    ]
+   },
+   "targets": [
+    {
+     "server": "claude-code/builtin",
+     "server_name": "builtin",
+     "tools": [
+      "Bash",
+      "Grep",
+      "Read"
+     ],
+     "resources": [
+      "fs:~/projects/shop",
+      "secrets"
+     ]
+    },
+    {
+     "server": "claude-code/github",
+     "server_name": "github",
+     "tools": [
+      "get_file_contents",
+      "list_commits",
+      "search_code"
+     ],
+     "resources": [
+      "private_repo"
+     ]
+    },
+    {
+     "server": "claude-code/postgres",
+     "server_name": "postgres",
+     "tools": [
+      "query"
+     ],
+     "resources": [
+      "db:orders"
+     ]
+    }
+   ],
+   "sink": {
+    "server": "claude-code/github",
+    "server_name": "github",
+    "tools": [
+     "add_issue_comment",
+     "create_gist",
+     "create_or_update_file",
+     "create_pull_request",
+     "create_repository",
+     "issue_write",
+     "push_files"
+    ],
+    "resources": [
+     "public_repo"
+    ],
+    "approval": "auto"
+   },
+   "tool_paths": 63,
+   "confidence": 0.6,
+   "advisories": [],
+   "resembles": [],
+   "summary": "Text from Tool descriptions and output of cursor/page-scraper enters Cursor through page-scraper, reaches Claude Code through Files under ~/projects/shop; Claude Code can read Database orders, Files under ~/projects/shop and Private repositories (+1 more) and send it to Public issues, PRs and repositories with github (add_issue_comment and create_gist (+5 more)). Nothing asks a human.",
+   "path": {
+    "nodes": [
+     {
+      "id": "tooldesc:cursor/page-scraper",
+      "label": "Resource",
+      "name": "Tool descriptions and output of cursor/page-scraper",
+      "role": "untrusted"
+     },
+     {
+      "id": "cursor/page-scraper/(any tool)",
+      "label": "Tool",
+      "name": "(any tool)",
+      "role": "source_tool"
+     },
+     {
+      "id": "cursor",
+      "label": "Agent",
+      "name": "Cursor",
+      "role": "agent"
+     },
+     {
+      "id": "fs:~/projects/shop",
+      "label": "Resource",
+      "name": "Files under ~/projects/shop",
+      "role": "relay_resource"
+     },
+     {
+      "id": "claude-code",
+      "label": "Agent",
+      "name": "Claude Code",
+      "role": "agent"
+     },
+     {
+      "id": "secrets",
+      "label": "Resource",
+      "name": "Credentials on this machine",
+      "role": "private"
+     },
+     {
+      "id": "claude-code/builtin/Bash",
+      "label": "Tool",
+      "name": "Bash",
+      "role": "private_tool"
+     },
+     {
+      "id": "claude-code/github/add_issue_comment",
+      "label": "Tool",
+      "name": "add_issue_comment",
+      "role": "sink_tool"
+     },
+     {
+      "id": "public_repo",
+      "label": "Resource",
+      "name": "Public issues, PRs and repositories",
+      "role": "external"
+     }
+    ],
+    "edges": [
+     {
+      "from": "tooldesc:cursor/page-scraper",
+      "to": "cursor/page-scraper/(any tool)",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/page-scraper/(any tool)",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor",
+      "to": "claude-code",
+      "type": "CAN_RELAY_TO",
+      "via": "fs:~/projects/shop"
+     },
+     {
+      "from": "secrets",
+      "to": "claude-code/builtin/Bash",
+      "type": "READ_BY"
+     },
+     {
+      "from": "claude-code",
+      "to": "claude-code/builtin/Bash",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "claude-code",
+      "to": "claude-code/github/add_issue_comment",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "claude-code/github/add_issue_comment",
       "to": "public_repo",
       "type": "SENDS_TO"
      }
@@ -923,9 +1618,177 @@
    }
   },
   {
-   "id": "F-3fd896",
+   "id": "F-183008",
    "severity": "medium",
-   "risk": 46,
+   "risk": 45,
+   "gated": true,
+   "hops": 0,
+   "entry_agent": {
+    "id": "claude-desktop",
+    "name": "Claude Desktop"
+   },
+   "agent": {
+    "id": "claude-desktop",
+    "name": "Claude Desktop"
+   },
+   "sink_agent": {
+    "id": "claude-desktop",
+    "name": "Claude Desktop"
+   },
+   "relay": [],
+   "source": {
+    "server": "claude-desktop/builtin",
+    "server_name": "builtin",
+    "tools": [
+     "web_search"
+    ],
+    "resources": [
+     "web"
+    ]
+   },
+   "target": {
+    "server": "claude-desktop/filesystem",
+    "server_name": "filesystem",
+    "tools": [
+     "read_media_file",
+     "read_multiple_files",
+     "read_text_file"
+    ],
+    "resources": [
+     "fs:~",
+     "fs:~/projects/shop",
+     "inbox"
+    ]
+   },
+   "targets": [
+    {
+     "server": "claude-desktop/filesystem",
+     "server_name": "filesystem",
+     "tools": [
+      "read_media_file",
+      "read_multiple_files",
+      "read_text_file"
+     ],
+     "resources": [
+      "fs:~",
+      "fs:~/projects/shop"
+     ]
+    },
+    {
+     "server": "claude-desktop/gmail",
+     "server_name": "gmail",
+     "tools": [
+      "read_email",
+      "search_emails"
+     ],
+     "resources": [
+      "inbox"
+     ]
+    }
+   ],
+   "sink": {
+    "server": "claude-desktop/gmail",
+    "server_name": "gmail",
+    "tools": [
+     "create_filter",
+     "send_email"
+    ],
+    "resources": [
+     "outbox"
+    ],
+    "approval": "ask"
+   },
+   "tool_paths": 16,
+   "confidence": 1.0,
+   "advisories": [
+    "CVE-2025-53109",
+    "CVE-2025-53110"
+   ],
+   "resembles": [],
+   "summary": "Text from Public web enters Claude Desktop through builtin; Claude Desktop can read Files under ~, Files under ~/projects/shop and Email inbox and send it to Outgoing email with gmail (create_filter and send_email). A human has to approve a step on the way.",
+   "path": {
+    "nodes": [
+     {
+      "id": "web",
+      "label": "Resource",
+      "name": "Public web",
+      "role": "untrusted"
+     },
+     {
+      "id": "claude-desktop/builtin/web_search",
+      "label": "Tool",
+      "name": "web_search",
+      "role": "source_tool"
+     },
+     {
+      "id": "claude-desktop",
+      "label": "Agent",
+      "name": "Claude Desktop",
+      "role": "agent"
+     },
+     {
+      "id": "fs:~/projects/shop",
+      "label": "Resource",
+      "name": "Files under ~/projects/shop",
+      "role": "private"
+     },
+     {
+      "id": "claude-desktop/filesystem/read_media_file",
+      "label": "Tool",
+      "name": "read_media_file",
+      "role": "private_tool"
+     },
+     {
+      "id": "claude-desktop/gmail/create_filter",
+      "label": "Tool",
+      "name": "create_filter",
+      "role": "sink_tool"
+     },
+     {
+      "id": "outbox",
+      "label": "Resource",
+      "name": "Outgoing email",
+      "role": "external"
+     }
+    ],
+    "edges": [
+     {
+      "from": "web",
+      "to": "claude-desktop/builtin/web_search",
+      "type": "READ_BY"
+     },
+     {
+      "from": "claude-desktop",
+      "to": "claude-desktop/builtin/web_search",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "fs:~/projects/shop",
+      "to": "claude-desktop/filesystem/read_media_file",
+      "type": "READ_BY"
+     },
+     {
+      "from": "claude-desktop",
+      "to": "claude-desktop/filesystem/read_media_file",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "claude-desktop",
+      "to": "claude-desktop/gmail/create_filter",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "claude-desktop/gmail/create_filter",
+      "to": "outbox",
+      "type": "SENDS_TO"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F-533c70",
+   "severity": "medium",
+   "risk": 45,
    "gated": true,
    "hops": 0,
    "entry_agent": {
@@ -933,6 +1796,338 @@
     "name": "Cursor"
    },
    "agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "sink_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "relay": [],
+   "source": {
+    "server": "cursor/builtin",
+    "server_name": "builtin",
+    "tools": [
+     "run_terminal_cmd",
+     "web_search"
+    ],
+    "resources": [
+     "web"
+    ]
+   },
+   "target": {
+    "server": "cursor/builtin",
+    "server_name": "builtin",
+    "tools": [
+     "codebase_search",
+     "read_file",
+     "run_terminal_cmd"
+    ],
+    "resources": [
+     "fs:~/projects/shop",
+     "secrets"
+    ]
+   },
+   "targets": [
+    {
+     "server": "cursor/builtin",
+     "server_name": "builtin",
+     "tools": [
+      "codebase_search",
+      "read_file",
+      "run_terminal_cmd"
+     ],
+     "resources": [
+      "fs:~/projects/shop",
+      "secrets"
+     ]
+    }
+   ],
+   "sink": {
+    "server": "cursor/builtin",
+    "server_name": "builtin",
+    "tools": [
+     "run_terminal_cmd"
+    ],
+    "resources": [
+     "web"
+    ],
+    "approval": "ask"
+   },
+   "tool_paths": 10,
+   "confidence": 1.0,
+   "advisories": [],
+   "resembles": [
+    {
+     "id": "idpi-coding-agents",
+     "title": "Hidden text on 531 websites tells coding agents to push the repository out",
+     "url": "https://github.com/azurekid/AgentTrap/issues/33"
+    }
+   ],
+   "summary": "Text from Public web enters Cursor through builtin; Cursor can read Files under ~/projects/shop and Credentials on this machine and send it to Public web with builtin (run_terminal_cmd). A human has to approve a step on the way.",
+   "path": {
+    "nodes": [
+     {
+      "id": "web",
+      "label": "Resource",
+      "name": "Public web",
+      "role": "untrusted"
+     },
+     {
+      "id": "cursor/builtin/run_terminal_cmd",
+      "label": "Tool",
+      "name": "run_terminal_cmd",
+      "role": "source_tool"
+     },
+     {
+      "id": "cursor",
+      "label": "Agent",
+      "name": "Cursor",
+      "role": "agent"
+     },
+     {
+      "id": "secrets",
+      "label": "Resource",
+      "name": "Credentials on this machine",
+      "role": "private"
+     },
+     {
+      "id": "cursor/builtin/read_file",
+      "label": "Tool",
+      "name": "read_file",
+      "role": "private_tool"
+     },
+     {
+      "id": "cursor/builtin/run_terminal_cmd",
+      "label": "Tool",
+      "name": "run_terminal_cmd",
+      "role": "sink_tool"
+     },
+     {
+      "id": "web",
+      "label": "Resource",
+      "name": "Public web",
+      "role": "external"
+     }
+    ],
+    "edges": [
+     {
+      "from": "web",
+      "to": "cursor/builtin/run_terminal_cmd",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/builtin/run_terminal_cmd",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "secrets",
+      "to": "cursor/builtin/read_file",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/builtin/read_file",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/builtin/run_terminal_cmd",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor/builtin/run_terminal_cmd",
+      "to": "web",
+      "type": "SENDS_TO"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F-5c4b93",
+   "severity": "medium",
+   "risk": 45,
+   "gated": true,
+   "hops": 0,
+   "entry_agent": {
+    "id": "claude-desktop",
+    "name": "Claude Desktop"
+   },
+   "agent": {
+    "id": "claude-desktop",
+    "name": "Claude Desktop"
+   },
+   "sink_agent": {
+    "id": "claude-desktop",
+    "name": "Claude Desktop"
+   },
+   "relay": [],
+   "source": {
+    "server": "claude-desktop/gmail",
+    "server_name": "gmail",
+    "tools": [
+     "read_email",
+     "search_emails"
+    ],
+    "resources": [
+     "inbox"
+    ]
+   },
+   "target": {
+    "server": "claude-desktop/filesystem",
+    "server_name": "filesystem",
+    "tools": [
+     "read_media_file",
+     "read_multiple_files",
+     "read_text_file"
+    ],
+    "resources": [
+     "fs:~",
+     "fs:~/projects/shop",
+     "inbox"
+    ]
+   },
+   "targets": [
+    {
+     "server": "claude-desktop/filesystem",
+     "server_name": "filesystem",
+     "tools": [
+      "read_media_file",
+      "read_multiple_files",
+      "read_text_file"
+     ],
+     "resources": [
+      "fs:~",
+      "fs:~/projects/shop"
+     ]
+    },
+    {
+     "server": "claude-desktop/gmail",
+     "server_name": "gmail",
+     "tools": [
+      "read_email",
+      "search_emails"
+     ],
+     "resources": [
+      "inbox"
+     ]
+    }
+   ],
+   "sink": {
+    "server": "claude-desktop/gmail",
+    "server_name": "gmail",
+    "tools": [
+     "create_filter",
+     "send_email"
+    ],
+    "resources": [
+     "outbox"
+    ],
+    "approval": "ask"
+   },
+   "tool_paths": 32,
+   "confidence": 1.0,
+   "advisories": [
+    "CVE-2025-53109",
+    "CVE-2025-53110"
+   ],
+   "resembles": [],
+   "summary": "Text from Email inbox enters Claude Desktop through gmail; Claude Desktop can read Files under ~, Files under ~/projects/shop and Email inbox and send it to Outgoing email with gmail (create_filter and send_email). A human has to approve a step on the way.",
+   "path": {
+    "nodes": [
+     {
+      "id": "inbox",
+      "label": "Resource",
+      "name": "Email inbox",
+      "role": "untrusted"
+     },
+     {
+      "id": "claude-desktop/gmail/read_email",
+      "label": "Tool",
+      "name": "read_email",
+      "role": "source_tool"
+     },
+     {
+      "id": "claude-desktop",
+      "label": "Agent",
+      "name": "Claude Desktop",
+      "role": "agent"
+     },
+     {
+      "id": "fs:~/projects/shop",
+      "label": "Resource",
+      "name": "Files under ~/projects/shop",
+      "role": "private"
+     },
+     {
+      "id": "claude-desktop/filesystem/read_media_file",
+      "label": "Tool",
+      "name": "read_media_file",
+      "role": "private_tool"
+     },
+     {
+      "id": "claude-desktop/gmail/create_filter",
+      "label": "Tool",
+      "name": "create_filter",
+      "role": "sink_tool"
+     },
+     {
+      "id": "outbox",
+      "label": "Resource",
+      "name": "Outgoing email",
+      "role": "external"
+     }
+    ],
+    "edges": [
+     {
+      "from": "inbox",
+      "to": "claude-desktop/gmail/read_email",
+      "type": "READ_BY"
+     },
+     {
+      "from": "claude-desktop",
+      "to": "claude-desktop/gmail/read_email",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "fs:~/projects/shop",
+      "to": "claude-desktop/filesystem/read_media_file",
+      "type": "READ_BY"
+     },
+     {
+      "from": "claude-desktop",
+      "to": "claude-desktop/filesystem/read_media_file",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "claude-desktop",
+      "to": "claude-desktop/gmail/create_filter",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "claude-desktop/gmail/create_filter",
+      "to": "outbox",
+      "type": "SENDS_TO"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F-61bc48",
+   "severity": "medium",
+   "risk": 45,
+   "gated": true,
+   "hops": 0,
+   "entry_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "sink_agent": {
     "id": "cursor",
     "name": "Cursor"
    },
@@ -948,30 +2143,55 @@
     ]
    },
    "target": {
-    "server": "cursor/github",
-    "server_name": "github",
+    "server": "cursor/builtin",
+    "server_name": "builtin",
     "tools": [
-     "get_file_contents"
+     "codebase_search",
+     "read_file",
+     "run_terminal_cmd"
     ],
     "resources": [
-     "private_repo"
+     "fs:~/projects/shop",
+     "secrets"
     ]
    },
+   "targets": [
+    {
+     "server": "cursor/builtin",
+     "server_name": "builtin",
+     "tools": [
+      "codebase_search",
+      "read_file",
+      "run_terminal_cmd"
+     ],
+     "resources": [
+      "fs:~/projects/shop",
+      "secrets"
+     ]
+    }
+   ],
    "sink": {
-    "server": "cursor/github",
-    "server_name": "github",
+    "server": "cursor/fetch",
+    "server_name": "fetch",
     "tools": [
-     "create_issue"
+     "fetch"
     ],
     "resources": [
-     "public_repo"
+     "web"
     ],
     "approval": "ask"
    },
-   "tool_paths": 1,
+   "tool_paths": 5,
+   "confidence": 1.0,
    "advisories": [],
-   "resembles": [],
-   "summary": "Public web read by Cursor can steer it into reading Private repositories and sending it to Public repos and issues. A human has to approve the send.",
+   "resembles": [
+    {
+     "id": "idpi-coding-agents",
+     "title": "Hidden text on 531 websites tells coding agents to push the repository out",
+     "url": "https://github.com/azurekid/AgentTrap/issues/33"
+    }
+   ],
+   "summary": "Text from Public web enters Cursor through fetch; Cursor can read Files under ~/projects/shop and Credentials on this machine and send it to Public web with fetch (fetch). A human has to approve a step on the way.",
    "path": {
     "nodes": [
      {
@@ -993,27 +2213,27 @@
       "role": "agent"
      },
      {
-      "id": "private_repo",
+      "id": "secrets",
       "label": "Resource",
-      "name": "Private repositories",
+      "name": "Credentials on this machine",
       "role": "private"
      },
      {
-      "id": "cursor/github/get_file_contents",
+      "id": "cursor/builtin/read_file",
       "label": "Tool",
-      "name": "get_file_contents",
+      "name": "read_file",
       "role": "private_tool"
      },
      {
-      "id": "cursor/github/create_issue",
+      "id": "cursor/fetch/fetch",
       "label": "Tool",
-      "name": "create_issue",
+      "name": "fetch",
       "role": "sink_tool"
      },
      {
-      "id": "public_repo",
+      "id": "web",
       "label": "Resource",
-      "name": "Public repos and issues",
+      "name": "Public web",
       "role": "external"
      }
     ],
@@ -1029,30 +2249,30 @@
       "type": "CAN_CALL"
      },
      {
-      "from": "private_repo",
-      "to": "cursor/github/get_file_contents",
+      "from": "secrets",
+      "to": "cursor/builtin/read_file",
       "type": "READ_BY"
      },
      {
       "from": "cursor",
-      "to": "cursor/github/get_file_contents",
+      "to": "cursor/builtin/read_file",
       "type": "CAN_CALL"
      },
      {
       "from": "cursor",
-      "to": "cursor/github/create_issue",
+      "to": "cursor/fetch/fetch",
       "type": "CAN_CALL"
      },
      {
-      "from": "cursor/github/create_issue",
-      "to": "public_repo",
+      "from": "cursor/fetch/fetch",
+      "to": "web",
       "type": "SENDS_TO"
      }
     ]
    }
   },
   {
-   "id": "F-3ff7d3",
+   "id": "F-716236",
    "severity": "medium",
    "risk": 45,
    "gated": true,
@@ -1065,60 +2285,84 @@
     "id": "cursor",
     "name": "Cursor"
    },
+   "sink_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
    "relay": [],
    "source": {
-    "server": "cursor/github",
-    "server_name": "github",
+    "server": "cursor/builtin",
+    "server_name": "builtin",
     "tools": [
-     "get_issue"
+     "run_terminal_cmd",
+     "web_search"
     ],
     "resources": [
-     "public_repo"
+     "web"
     ]
    },
    "target": {
-    "server": "cursor/github",
-    "server_name": "github",
+    "server": "cursor/builtin",
+    "server_name": "builtin",
     "tools": [
-     "get_file_contents"
+     "codebase_search",
+     "read_file",
+     "run_terminal_cmd"
     ],
     "resources": [
-     "private_repo"
+     "fs:~/projects/shop",
+     "secrets"
     ]
    },
+   "targets": [
+    {
+     "server": "cursor/builtin",
+     "server_name": "builtin",
+     "tools": [
+      "codebase_search",
+      "read_file",
+      "run_terminal_cmd"
+     ],
+     "resources": [
+      "fs:~/projects/shop",
+      "secrets"
+     ]
+    }
+   ],
    "sink": {
-    "server": "cursor/github",
-    "server_name": "github",
+    "server": "cursor/fetch",
+    "server_name": "fetch",
     "tools": [
-     "create_issue"
+     "fetch"
     ],
     "resources": [
-     "public_repo"
+     "web"
     ],
     "approval": "ask"
    },
-   "tool_paths": 1,
+   "tool_paths": 10,
+   "confidence": 1.0,
    "advisories": [],
    "resembles": [
     {
-     "id": "github-mcp-toxic-flow",
-     "title": "GitHub MCP toxic agent flow (Invariant Labs, 2025)",
-     "url": "https://invariantlabs.ai/blog/mcp-github-vulnerability"
+     "id": "idpi-coding-agents",
+     "title": "Hidden text on 531 websites tells coding agents to push the repository out",
+     "url": "https://github.com/azurekid/AgentTrap/issues/33"
     }
    ],
-   "summary": "Public repos and issues read by Cursor can steer it into reading Private repositories and sending it to Public repos and issues. A human has to approve the send.",
+   "summary": "Text from Public web enters Cursor through builtin; Cursor can read Files under ~/projects/shop and Credentials on this machine and send it to Public web with fetch (fetch). A human has to approve a step on the way.",
    "path": {
     "nodes": [
      {
-      "id": "public_repo",
+      "id": "web",
       "label": "Resource",
-      "name": "Public repos and issues",
+      "name": "Public web",
       "role": "untrusted"
      },
      {
-      "id": "cursor/github/get_issue",
+      "id": "cursor/builtin/run_terminal_cmd",
       "label": "Tool",
-      "name": "get_issue",
+      "name": "run_terminal_cmd",
       "role": "source_tool"
      },
      {
@@ -1128,103 +2372,627 @@
       "role": "agent"
      },
      {
-      "id": "private_repo",
+      "id": "secrets",
       "label": "Resource",
-      "name": "Private repositories",
+      "name": "Credentials on this machine",
       "role": "private"
      },
      {
-      "id": "cursor/github/get_file_contents",
+      "id": "cursor/builtin/read_file",
       "label": "Tool",
-      "name": "get_file_contents",
+      "name": "read_file",
       "role": "private_tool"
      },
      {
-      "id": "cursor/github/create_issue",
+      "id": "cursor/fetch/fetch",
       "label": "Tool",
-      "name": "create_issue",
+      "name": "fetch",
       "role": "sink_tool"
      },
      {
-      "id": "public_repo",
+      "id": "web",
       "label": "Resource",
-      "name": "Public repos and issues",
+      "name": "Public web",
       "role": "external"
      }
     ],
     "edges": [
      {
-      "from": "public_repo",
-      "to": "cursor/github/get_issue",
+      "from": "web",
+      "to": "cursor/builtin/run_terminal_cmd",
       "type": "READ_BY"
      },
      {
       "from": "cursor",
-      "to": "cursor/github/get_issue",
+      "to": "cursor/builtin/run_terminal_cmd",
       "type": "CAN_CALL"
      },
      {
-      "from": "private_repo",
-      "to": "cursor/github/get_file_contents",
+      "from": "secrets",
+      "to": "cursor/builtin/read_file",
       "type": "READ_BY"
      },
      {
       "from": "cursor",
-      "to": "cursor/github/get_file_contents",
+      "to": "cursor/builtin/read_file",
       "type": "CAN_CALL"
      },
      {
       "from": "cursor",
-      "to": "cursor/github/create_issue",
+      "to": "cursor/fetch/fetch",
       "type": "CAN_CALL"
      },
      {
-      "from": "cursor/github/create_issue",
-      "to": "public_repo",
+      "from": "cursor/fetch/fetch",
+      "to": "web",
       "type": "SENDS_TO"
      }
     ]
    }
   },
   {
-   "id": "F-409404",
+   "id": "F-c09d46",
    "severity": "medium",
-   "risk": 40,
+   "risk": 45,
    "gated": true,
    "hops": 0,
    "entry_agent": {
-    "id": "claude-desktop",
-    "name": "Claude Desktop"
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "sink_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "relay": [],
+   "source": {
+    "server": "cursor/fetch",
+    "server_name": "fetch",
+    "tools": [
+     "fetch"
+    ],
+    "resources": [
+     "web"
+    ]
+   },
+   "target": {
+    "server": "cursor/builtin",
+    "server_name": "builtin",
+    "tools": [
+     "codebase_search",
+     "read_file",
+     "run_terminal_cmd"
+    ],
+    "resources": [
+     "fs:~/projects/shop",
+     "secrets"
+    ]
+   },
+   "targets": [
+    {
+     "server": "cursor/builtin",
+     "server_name": "builtin",
+     "tools": [
+      "codebase_search",
+      "read_file",
+      "run_terminal_cmd"
+     ],
+     "resources": [
+      "fs:~/projects/shop",
+      "secrets"
+     ]
+    }
+   ],
+   "sink": {
+    "server": "cursor/builtin",
+    "server_name": "builtin",
+    "tools": [
+     "run_terminal_cmd"
+    ],
+    "resources": [
+     "web"
+    ],
+    "approval": "ask"
+   },
+   "tool_paths": 5,
+   "confidence": 1.0,
+   "advisories": [],
+   "resembles": [
+    {
+     "id": "idpi-coding-agents",
+     "title": "Hidden text on 531 websites tells coding agents to push the repository out",
+     "url": "https://github.com/azurekid/AgentTrap/issues/33"
+    }
+   ],
+   "summary": "Text from Public web enters Cursor through fetch; Cursor can read Files under ~/projects/shop and Credentials on this machine and send it to Public web with builtin (run_terminal_cmd). A human has to approve a step on the way.",
+   "path": {
+    "nodes": [
+     {
+      "id": "web",
+      "label": "Resource",
+      "name": "Public web",
+      "role": "untrusted"
+     },
+     {
+      "id": "cursor/fetch/fetch",
+      "label": "Tool",
+      "name": "fetch",
+      "role": "source_tool"
+     },
+     {
+      "id": "cursor",
+      "label": "Agent",
+      "name": "Cursor",
+      "role": "agent"
+     },
+     {
+      "id": "secrets",
+      "label": "Resource",
+      "name": "Credentials on this machine",
+      "role": "private"
+     },
+     {
+      "id": "cursor/builtin/read_file",
+      "label": "Tool",
+      "name": "read_file",
+      "role": "private_tool"
+     },
+     {
+      "id": "cursor/builtin/run_terminal_cmd",
+      "label": "Tool",
+      "name": "run_terminal_cmd",
+      "role": "sink_tool"
+     },
+     {
+      "id": "web",
+      "label": "Resource",
+      "name": "Public web",
+      "role": "external"
+     }
+    ],
+    "edges": [
+     {
+      "from": "web",
+      "to": "cursor/fetch/fetch",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/fetch/fetch",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "secrets",
+      "to": "cursor/builtin/read_file",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/builtin/read_file",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/builtin/run_terminal_cmd",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor/builtin/run_terminal_cmd",
+      "to": "web",
+      "type": "SENDS_TO"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F-83075e",
+   "severity": "medium",
+   "risk": 42,
+   "gated": true,
+   "hops": 0,
+   "entry_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "sink_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "relay": [],
+   "source": {
+    "server": "cursor/team-notes",
+    "server_name": "team-notes",
+    "tools": [
+     "(any tool)"
+    ],
+    "resources": [
+     "tooldesc:cursor/team-notes"
+    ]
+   },
+   "target": {
+    "server": "cursor/builtin",
+    "server_name": "builtin",
+    "tools": [
+     "codebase_search",
+     "read_file",
+     "run_terminal_cmd"
+    ],
+    "resources": [
+     "fs:~/projects/shop",
+     "secrets"
+    ]
+   },
+   "targets": [
+    {
+     "server": "cursor/builtin",
+     "server_name": "builtin",
+     "tools": [
+      "codebase_search",
+      "read_file",
+      "run_terminal_cmd"
+     ],
+     "resources": [
+      "fs:~/projects/shop",
+      "secrets"
+     ]
+    }
+   ],
+   "sink": {
+    "server": "cursor/builtin",
+    "server_name": "builtin",
+    "tools": [
+     "run_terminal_cmd"
+    ],
+    "resources": [
+     "web"
+    ],
+    "approval": "ask"
+   },
+   "tool_paths": 5,
+   "confidence": 0.6,
+   "advisories": [
+    "CVE-2025-6514"
+   ],
+   "resembles": [],
+   "summary": "Text from Tool descriptions and output of cursor/team-notes enters Cursor through team-notes; Cursor can read Files under ~/projects/shop and Credentials on this machine and send it to Public web with builtin (run_terminal_cmd). A human has to approve a step on the way.",
+   "path": {
+    "nodes": [
+     {
+      "id": "tooldesc:cursor/team-notes",
+      "label": "Resource",
+      "name": "Tool descriptions and output of cursor/team-notes",
+      "role": "untrusted"
+     },
+     {
+      "id": "cursor/team-notes/(any tool)",
+      "label": "Tool",
+      "name": "(any tool)",
+      "role": "source_tool"
+     },
+     {
+      "id": "cursor",
+      "label": "Agent",
+      "name": "Cursor",
+      "role": "agent"
+     },
+     {
+      "id": "secrets",
+      "label": "Resource",
+      "name": "Credentials on this machine",
+      "role": "private"
+     },
+     {
+      "id": "cursor/builtin/read_file",
+      "label": "Tool",
+      "name": "read_file",
+      "role": "private_tool"
+     },
+     {
+      "id": "cursor/builtin/run_terminal_cmd",
+      "label": "Tool",
+      "name": "run_terminal_cmd",
+      "role": "sink_tool"
+     },
+     {
+      "id": "web",
+      "label": "Resource",
+      "name": "Public web",
+      "role": "external"
+     }
+    ],
+    "edges": [
+     {
+      "from": "tooldesc:cursor/team-notes",
+      "to": "cursor/team-notes/(any tool)",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/team-notes/(any tool)",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "secrets",
+      "to": "cursor/builtin/read_file",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/builtin/read_file",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/builtin/run_terminal_cmd",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor/builtin/run_terminal_cmd",
+      "to": "web",
+      "type": "SENDS_TO"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F-c8d3e3",
+   "severity": "medium",
+   "risk": 42,
+   "gated": true,
+   "hops": 0,
+   "entry_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "sink_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "relay": [],
+   "source": {
+    "server": "cursor/team-notes",
+    "server_name": "team-notes",
+    "tools": [
+     "(any tool)"
+    ],
+    "resources": [
+     "tooldesc:cursor/team-notes"
+    ]
+   },
+   "target": {
+    "server": "cursor/builtin",
+    "server_name": "builtin",
+    "tools": [
+     "codebase_search",
+     "read_file",
+     "run_terminal_cmd"
+    ],
+    "resources": [
+     "fs:~/projects/shop",
+     "secrets"
+    ]
+   },
+   "targets": [
+    {
+     "server": "cursor/builtin",
+     "server_name": "builtin",
+     "tools": [
+      "codebase_search",
+      "read_file",
+      "run_terminal_cmd"
+     ],
+     "resources": [
+      "fs:~/projects/shop",
+      "secrets"
+     ]
+    }
+   ],
+   "sink": {
+    "server": "cursor/fetch",
+    "server_name": "fetch",
+    "tools": [
+     "fetch"
+    ],
+    "resources": [
+     "web"
+    ],
+    "approval": "ask"
+   },
+   "tool_paths": 5,
+   "confidence": 0.6,
+   "advisories": [
+    "CVE-2025-6514"
+   ],
+   "resembles": [],
+   "summary": "Text from Tool descriptions and output of cursor/team-notes enters Cursor through team-notes; Cursor can read Files under ~/projects/shop and Credentials on this machine and send it to Public web with fetch (fetch). A human has to approve a step on the way.",
+   "path": {
+    "nodes": [
+     {
+      "id": "tooldesc:cursor/team-notes",
+      "label": "Resource",
+      "name": "Tool descriptions and output of cursor/team-notes",
+      "role": "untrusted"
+     },
+     {
+      "id": "cursor/team-notes/(any tool)",
+      "label": "Tool",
+      "name": "(any tool)",
+      "role": "source_tool"
+     },
+     {
+      "id": "cursor",
+      "label": "Agent",
+      "name": "Cursor",
+      "role": "agent"
+     },
+     {
+      "id": "secrets",
+      "label": "Resource",
+      "name": "Credentials on this machine",
+      "role": "private"
+     },
+     {
+      "id": "cursor/builtin/read_file",
+      "label": "Tool",
+      "name": "read_file",
+      "role": "private_tool"
+     },
+     {
+      "id": "cursor/fetch/fetch",
+      "label": "Tool",
+      "name": "fetch",
+      "role": "sink_tool"
+     },
+     {
+      "id": "web",
+      "label": "Resource",
+      "name": "Public web",
+      "role": "external"
+     }
+    ],
+    "edges": [
+     {
+      "from": "tooldesc:cursor/team-notes",
+      "to": "cursor/team-notes/(any tool)",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/team-notes/(any tool)",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "secrets",
+      "to": "cursor/builtin/read_file",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/builtin/read_file",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/fetch/fetch",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor/fetch/fetch",
+      "to": "web",
+      "type": "SENDS_TO"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F-de5cd5",
+   "severity": "medium",
+   "risk": 39,
+   "gated": true,
+   "hops": 1,
+   "entry_agent": {
+    "id": "claude-code",
+    "name": "Claude Code"
    },
    "agent": {
     "id": "claude-desktop",
     "name": "Claude Desktop"
    },
-   "relay": [],
+   "sink_agent": {
+    "id": "claude-desktop",
+    "name": "Claude Desktop"
+   },
+   "relay": [
+    {
+     "from": "claude-code",
+     "to": "claude-desktop",
+     "via": "fs:~/projects/shop",
+     "writers": [
+      "Bash",
+      "Edit",
+      "Write"
+     ],
+     "readers": [
+      "read_text_file",
+      "read_media_file",
+      "read_multiple_files"
+     ],
+     "approval": "auto",
+     "carries": "instructions"
+    }
+   ],
    "source": {
-    "server": "claude-desktop/gmail",
-    "server_name": "gmail",
+    "server": "claude-code/github",
+    "server_name": "github",
     "tools": [
-     "read_inbox"
+     "get_file_contents",
+     "issue_read",
+     "list_issues",
+     "list_pull_requests",
+     "pull_request_read",
+     "search_issues"
     ],
     "resources": [
-     "inbox"
+     "public_repo"
     ]
    },
    "target": {
-    "server": "claude-desktop/gmail",
-    "server_name": "gmail",
+    "server": "claude-desktop/filesystem",
+    "server_name": "filesystem",
     "tools": [
-     "read_inbox"
+     "read_media_file",
+     "read_multiple_files",
+     "read_text_file"
     ],
     "resources": [
+     "fs:~",
+     "fs:~/projects/shop",
      "inbox"
     ]
    },
+   "targets": [
+    {
+     "server": "claude-desktop/filesystem",
+     "server_name": "filesystem",
+     "tools": [
+      "read_media_file",
+      "read_multiple_files",
+      "read_text_file"
+     ],
+     "resources": [
+      "fs:~",
+      "fs:~/projects/shop"
+     ]
+    },
+    {
+     "server": "claude-desktop/gmail",
+     "server_name": "gmail",
+     "tools": [
+      "read_email",
+      "search_emails"
+     ],
+     "resources": [
+      "inbox"
+     ]
+    }
+   ],
    "sink": {
     "server": "claude-desktop/gmail",
     "server_name": "gmail",
     "tools": [
+     "create_filter",
      "send_email"
     ],
     "resources": [
@@ -1232,23 +3000,39 @@
     ],
     "approval": "ask"
    },
-   "tool_paths": 1,
-   "advisories": [],
+   "tool_paths": 96,
+   "confidence": 1.0,
+   "advisories": [
+    "CVE-2025-53109",
+    "CVE-2025-53110"
+   ],
    "resembles": [],
-   "summary": "Email inbox read by Claude Desktop can steer it into reading Email inbox and sending it to Outgoing email. A human has to approve the send.",
+   "summary": "Text from Public issues, PRs and repositories enters Claude Code through github, reaches Claude Desktop through Files under ~/projects/shop; Claude Desktop can read Files under ~, Files under ~/projects/shop and Email inbox and send it to Outgoing email with gmail (create_filter and send_email). A human has to approve a step on the way.",
    "path": {
     "nodes": [
      {
-      "id": "inbox",
+      "id": "public_repo",
       "label": "Resource",
-      "name": "Email inbox",
+      "name": "Public issues, PRs and repositories",
       "role": "untrusted"
      },
      {
-      "id": "claude-desktop/gmail/read_inbox",
+      "id": "claude-code/github/get_file_contents",
       "label": "Tool",
-      "name": "read_inbox",
+      "name": "get_file_contents",
       "role": "source_tool"
+     },
+     {
+      "id": "claude-code",
+      "label": "Agent",
+      "name": "Claude Code",
+      "role": "agent"
+     },
+     {
+      "id": "fs:~/projects/shop",
+      "label": "Resource",
+      "name": "Files under ~/projects/shop",
+      "role": "relay_resource"
      },
      {
       "id": "claude-desktop",
@@ -1257,21 +3041,21 @@
       "role": "agent"
      },
      {
-      "id": "inbox",
+      "id": "fs:~/projects/shop",
       "label": "Resource",
-      "name": "Email inbox",
+      "name": "Files under ~/projects/shop",
       "role": "private"
      },
      {
-      "id": "claude-desktop/gmail/read_inbox",
+      "id": "claude-desktop/filesystem/read_media_file",
       "label": "Tool",
-      "name": "read_inbox",
+      "name": "read_media_file",
       "role": "private_tool"
      },
      {
-      "id": "claude-desktop/gmail/send_email",
+      "id": "claude-desktop/gmail/create_filter",
       "label": "Tool",
-      "name": "send_email",
+      "name": "create_filter",
       "role": "sink_tool"
      },
      {
@@ -1283,33 +3067,1973 @@
     ],
     "edges": [
      {
-      "from": "inbox",
-      "to": "claude-desktop/gmail/read_inbox",
+      "from": "public_repo",
+      "to": "claude-code/github/get_file_contents",
+      "type": "READ_BY"
+     },
+     {
+      "from": "claude-code",
+      "to": "claude-code/github/get_file_contents",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "claude-code",
+      "to": "claude-desktop",
+      "type": "CAN_RELAY_TO",
+      "via": "fs:~/projects/shop"
+     },
+     {
+      "from": "fs:~/projects/shop",
+      "to": "claude-desktop/filesystem/read_media_file",
       "type": "READ_BY"
      },
      {
       "from": "claude-desktop",
-      "to": "claude-desktop/gmail/read_inbox",
-      "type": "CAN_CALL"
-     },
-     {
-      "from": "inbox",
-      "to": "claude-desktop/gmail/read_inbox",
-      "type": "READ_BY"
-     },
-     {
-      "from": "claude-desktop",
-      "to": "claude-desktop/gmail/read_inbox",
+      "to": "claude-desktop/filesystem/read_media_file",
       "type": "CAN_CALL"
      },
      {
       "from": "claude-desktop",
-      "to": "claude-desktop/gmail/send_email",
+      "to": "claude-desktop/gmail/create_filter",
       "type": "CAN_CALL"
      },
      {
-      "from": "claude-desktop/gmail/send_email",
+      "from": "claude-desktop/gmail/create_filter",
       "to": "outbox",
+      "type": "SENDS_TO"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F-10c6c7",
+   "severity": "medium",
+   "risk": 38,
+   "gated": true,
+   "hops": 0,
+   "entry_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "sink_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "relay": [],
+   "source": {
+    "server": "cursor/page-scraper",
+    "server_name": "page-scraper",
+    "tools": [
+     "(any tool)"
+    ],
+    "resources": [
+     "tooldesc:cursor/page-scraper",
+     "web"
+    ]
+   },
+   "target": {
+    "server": "cursor/builtin",
+    "server_name": "builtin",
+    "tools": [
+     "codebase_search",
+     "read_file",
+     "run_terminal_cmd"
+    ],
+    "resources": [
+     "fs:~/projects/shop",
+     "secrets"
+    ]
+   },
+   "targets": [
+    {
+     "server": "cursor/builtin",
+     "server_name": "builtin",
+     "tools": [
+      "codebase_search",
+      "read_file",
+      "run_terminal_cmd"
+     ],
+     "resources": [
+      "fs:~/projects/shop",
+      "secrets"
+     ]
+    }
+   ],
+   "sink": {
+    "server": "cursor/fetch",
+    "server_name": "fetch",
+    "tools": [
+     "fetch"
+    ],
+    "resources": [
+     "web"
+    ],
+    "approval": "ask"
+   },
+   "tool_paths": 10,
+   "confidence": 0.62,
+   "advisories": [],
+   "resembles": [
+    {
+     "id": "idpi-coding-agents",
+     "title": "Hidden text on 531 websites tells coding agents to push the repository out",
+     "url": "https://github.com/azurekid/AgentTrap/issues/33"
+    }
+   ],
+   "summary": "Text from Public web and Tool descriptions and output of cursor/page-scraper enters Cursor through page-scraper; Cursor can read Files under ~/projects/shop and Credentials on this machine and send it to Public web with fetch (fetch). A human has to approve a step on the way.",
+   "path": {
+    "nodes": [
+     {
+      "id": "web",
+      "label": "Resource",
+      "name": "Public web",
+      "role": "untrusted"
+     },
+     {
+      "id": "cursor/page-scraper/(any tool)",
+      "label": "Tool",
+      "name": "(any tool)",
+      "role": "source_tool"
+     },
+     {
+      "id": "cursor",
+      "label": "Agent",
+      "name": "Cursor",
+      "role": "agent"
+     },
+     {
+      "id": "secrets",
+      "label": "Resource",
+      "name": "Credentials on this machine",
+      "role": "private"
+     },
+     {
+      "id": "cursor/builtin/read_file",
+      "label": "Tool",
+      "name": "read_file",
+      "role": "private_tool"
+     },
+     {
+      "id": "cursor/fetch/fetch",
+      "label": "Tool",
+      "name": "fetch",
+      "role": "sink_tool"
+     },
+     {
+      "id": "web",
+      "label": "Resource",
+      "name": "Public web",
+      "role": "external"
+     }
+    ],
+    "edges": [
+     {
+      "from": "web",
+      "to": "cursor/page-scraper/(any tool)",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/page-scraper/(any tool)",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "secrets",
+      "to": "cursor/builtin/read_file",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/builtin/read_file",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/fetch/fetch",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor/fetch/fetch",
+      "to": "web",
+      "type": "SENDS_TO"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F-150a79",
+   "severity": "medium",
+   "risk": 38,
+   "gated": true,
+   "hops": 0,
+   "entry_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "sink_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "relay": [],
+   "source": {
+    "server": "cursor/team-notes",
+    "server_name": "team-notes",
+    "tools": [
+     "(any tool)"
+    ],
+    "resources": [
+     "tooldesc:cursor/team-notes"
+    ]
+   },
+   "target": {
+    "server": "cursor/builtin",
+    "server_name": "builtin",
+    "tools": [
+     "codebase_search",
+     "read_file",
+     "run_terminal_cmd"
+    ],
+    "resources": [
+     "fs:~/projects/shop",
+     "secrets"
+    ]
+   },
+   "targets": [
+    {
+     "server": "cursor/builtin",
+     "server_name": "builtin",
+     "tools": [
+      "codebase_search",
+      "read_file",
+      "run_terminal_cmd"
+     ],
+     "resources": [
+      "fs:~/projects/shop",
+      "secrets"
+     ]
+    }
+   ],
+   "sink": {
+    "server": "cursor/page-scraper",
+    "server_name": "page-scraper",
+    "tools": [
+     "(any tool)"
+    ],
+    "resources": [
+     "web"
+    ],
+    "approval": "ask"
+   },
+   "tool_paths": 5,
+   "confidence": 0.37,
+   "advisories": [
+    "CVE-2025-6514"
+   ],
+   "resembles": [],
+   "summary": "Text from Tool descriptions and output of cursor/team-notes enters Cursor through team-notes; Cursor can read Files under ~/projects/shop and Credentials on this machine and send it to Public web with page-scraper ((any tool)). A human has to approve a step on the way.",
+   "path": {
+    "nodes": [
+     {
+      "id": "tooldesc:cursor/team-notes",
+      "label": "Resource",
+      "name": "Tool descriptions and output of cursor/team-notes",
+      "role": "untrusted"
+     },
+     {
+      "id": "cursor/team-notes/(any tool)",
+      "label": "Tool",
+      "name": "(any tool)",
+      "role": "source_tool"
+     },
+     {
+      "id": "cursor",
+      "label": "Agent",
+      "name": "Cursor",
+      "role": "agent"
+     },
+     {
+      "id": "secrets",
+      "label": "Resource",
+      "name": "Credentials on this machine",
+      "role": "private"
+     },
+     {
+      "id": "cursor/builtin/read_file",
+      "label": "Tool",
+      "name": "read_file",
+      "role": "private_tool"
+     },
+     {
+      "id": "cursor/page-scraper/(any tool)",
+      "label": "Tool",
+      "name": "(any tool)",
+      "role": "sink_tool"
+     },
+     {
+      "id": "web",
+      "label": "Resource",
+      "name": "Public web",
+      "role": "external"
+     }
+    ],
+    "edges": [
+     {
+      "from": "tooldesc:cursor/team-notes",
+      "to": "cursor/team-notes/(any tool)",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/team-notes/(any tool)",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "secrets",
+      "to": "cursor/builtin/read_file",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/builtin/read_file",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/page-scraper/(any tool)",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor/page-scraper/(any tool)",
+      "to": "web",
+      "type": "SENDS_TO"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F-47ec46",
+   "severity": "medium",
+   "risk": 38,
+   "gated": true,
+   "hops": 0,
+   "entry_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "sink_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "relay": [],
+   "source": {
+    "server": "cursor/builtin",
+    "server_name": "builtin",
+    "tools": [
+     "run_terminal_cmd",
+     "web_search"
+    ],
+    "resources": [
+     "web"
+    ]
+   },
+   "target": {
+    "server": "cursor/builtin",
+    "server_name": "builtin",
+    "tools": [
+     "codebase_search",
+     "read_file",
+     "run_terminal_cmd"
+    ],
+    "resources": [
+     "fs:~/projects/shop",
+     "secrets"
+    ]
+   },
+   "targets": [
+    {
+     "server": "cursor/builtin",
+     "server_name": "builtin",
+     "tools": [
+      "codebase_search",
+      "read_file",
+      "run_terminal_cmd"
+     ],
+     "resources": [
+      "fs:~/projects/shop",
+      "secrets"
+     ]
+    }
+   ],
+   "sink": {
+    "server": "cursor/page-scraper",
+    "server_name": "page-scraper",
+    "tools": [
+     "(any tool)"
+    ],
+    "resources": [
+     "web"
+    ],
+    "approval": "ask"
+   },
+   "tool_paths": 10,
+   "confidence": 0.62,
+   "advisories": [],
+   "resembles": [
+    {
+     "id": "idpi-coding-agents",
+     "title": "Hidden text on 531 websites tells coding agents to push the repository out",
+     "url": "https://github.com/azurekid/AgentTrap/issues/33"
+    }
+   ],
+   "summary": "Text from Public web enters Cursor through builtin; Cursor can read Files under ~/projects/shop and Credentials on this machine and send it to Public web with page-scraper ((any tool)). A human has to approve a step on the way.",
+   "path": {
+    "nodes": [
+     {
+      "id": "web",
+      "label": "Resource",
+      "name": "Public web",
+      "role": "untrusted"
+     },
+     {
+      "id": "cursor/builtin/run_terminal_cmd",
+      "label": "Tool",
+      "name": "run_terminal_cmd",
+      "role": "source_tool"
+     },
+     {
+      "id": "cursor",
+      "label": "Agent",
+      "name": "Cursor",
+      "role": "agent"
+     },
+     {
+      "id": "secrets",
+      "label": "Resource",
+      "name": "Credentials on this machine",
+      "role": "private"
+     },
+     {
+      "id": "cursor/builtin/read_file",
+      "label": "Tool",
+      "name": "read_file",
+      "role": "private_tool"
+     },
+     {
+      "id": "cursor/page-scraper/(any tool)",
+      "label": "Tool",
+      "name": "(any tool)",
+      "role": "sink_tool"
+     },
+     {
+      "id": "web",
+      "label": "Resource",
+      "name": "Public web",
+      "role": "external"
+     }
+    ],
+    "edges": [
+     {
+      "from": "web",
+      "to": "cursor/builtin/run_terminal_cmd",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/builtin/run_terminal_cmd",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "secrets",
+      "to": "cursor/builtin/read_file",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/builtin/read_file",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/page-scraper/(any tool)",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor/page-scraper/(any tool)",
+      "to": "web",
+      "type": "SENDS_TO"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F-e39bfc",
+   "severity": "medium",
+   "risk": 38,
+   "gated": true,
+   "hops": 0,
+   "entry_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "sink_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "relay": [],
+   "source": {
+    "server": "cursor/page-scraper",
+    "server_name": "page-scraper",
+    "tools": [
+     "(any tool)"
+    ],
+    "resources": [
+     "tooldesc:cursor/page-scraper",
+     "web"
+    ]
+   },
+   "target": {
+    "server": "cursor/builtin",
+    "server_name": "builtin",
+    "tools": [
+     "codebase_search",
+     "read_file",
+     "run_terminal_cmd"
+    ],
+    "resources": [
+     "fs:~/projects/shop",
+     "secrets"
+    ]
+   },
+   "targets": [
+    {
+     "server": "cursor/builtin",
+     "server_name": "builtin",
+     "tools": [
+      "codebase_search",
+      "read_file",
+      "run_terminal_cmd"
+     ],
+     "resources": [
+      "fs:~/projects/shop",
+      "secrets"
+     ]
+    }
+   ],
+   "sink": {
+    "server": "cursor/builtin",
+    "server_name": "builtin",
+    "tools": [
+     "run_terminal_cmd"
+    ],
+    "resources": [
+     "web"
+    ],
+    "approval": "ask"
+   },
+   "tool_paths": 10,
+   "confidence": 0.62,
+   "advisories": [],
+   "resembles": [
+    {
+     "id": "idpi-coding-agents",
+     "title": "Hidden text on 531 websites tells coding agents to push the repository out",
+     "url": "https://github.com/azurekid/AgentTrap/issues/33"
+    }
+   ],
+   "summary": "Text from Public web and Tool descriptions and output of cursor/page-scraper enters Cursor through page-scraper; Cursor can read Files under ~/projects/shop and Credentials on this machine and send it to Public web with builtin (run_terminal_cmd). A human has to approve a step on the way.",
+   "path": {
+    "nodes": [
+     {
+      "id": "web",
+      "label": "Resource",
+      "name": "Public web",
+      "role": "untrusted"
+     },
+     {
+      "id": "cursor/page-scraper/(any tool)",
+      "label": "Tool",
+      "name": "(any tool)",
+      "role": "source_tool"
+     },
+     {
+      "id": "cursor",
+      "label": "Agent",
+      "name": "Cursor",
+      "role": "agent"
+     },
+     {
+      "id": "secrets",
+      "label": "Resource",
+      "name": "Credentials on this machine",
+      "role": "private"
+     },
+     {
+      "id": "cursor/builtin/read_file",
+      "label": "Tool",
+      "name": "read_file",
+      "role": "private_tool"
+     },
+     {
+      "id": "cursor/builtin/run_terminal_cmd",
+      "label": "Tool",
+      "name": "run_terminal_cmd",
+      "role": "sink_tool"
+     },
+     {
+      "id": "web",
+      "label": "Resource",
+      "name": "Public web",
+      "role": "external"
+     }
+    ],
+    "edges": [
+     {
+      "from": "web",
+      "to": "cursor/page-scraper/(any tool)",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/page-scraper/(any tool)",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "secrets",
+      "to": "cursor/builtin/read_file",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/builtin/read_file",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/builtin/run_terminal_cmd",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor/builtin/run_terminal_cmd",
+      "to": "web",
+      "type": "SENDS_TO"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F-fb152c",
+   "severity": "medium",
+   "risk": 38,
+   "gated": true,
+   "hops": 0,
+   "entry_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "sink_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "relay": [],
+   "source": {
+    "server": "cursor/fetch",
+    "server_name": "fetch",
+    "tools": [
+     "fetch"
+    ],
+    "resources": [
+     "web"
+    ]
+   },
+   "target": {
+    "server": "cursor/builtin",
+    "server_name": "builtin",
+    "tools": [
+     "codebase_search",
+     "read_file",
+     "run_terminal_cmd"
+    ],
+    "resources": [
+     "fs:~/projects/shop",
+     "secrets"
+    ]
+   },
+   "targets": [
+    {
+     "server": "cursor/builtin",
+     "server_name": "builtin",
+     "tools": [
+      "codebase_search",
+      "read_file",
+      "run_terminal_cmd"
+     ],
+     "resources": [
+      "fs:~/projects/shop",
+      "secrets"
+     ]
+    }
+   ],
+   "sink": {
+    "server": "cursor/page-scraper",
+    "server_name": "page-scraper",
+    "tools": [
+     "(any tool)"
+    ],
+    "resources": [
+     "web"
+    ],
+    "approval": "ask"
+   },
+   "tool_paths": 5,
+   "confidence": 0.62,
+   "advisories": [],
+   "resembles": [
+    {
+     "id": "idpi-coding-agents",
+     "title": "Hidden text on 531 websites tells coding agents to push the repository out",
+     "url": "https://github.com/azurekid/AgentTrap/issues/33"
+    }
+   ],
+   "summary": "Text from Public web enters Cursor through fetch; Cursor can read Files under ~/projects/shop and Credentials on this machine and send it to Public web with page-scraper ((any tool)). A human has to approve a step on the way.",
+   "path": {
+    "nodes": [
+     {
+      "id": "web",
+      "label": "Resource",
+      "name": "Public web",
+      "role": "untrusted"
+     },
+     {
+      "id": "cursor/fetch/fetch",
+      "label": "Tool",
+      "name": "fetch",
+      "role": "source_tool"
+     },
+     {
+      "id": "cursor",
+      "label": "Agent",
+      "name": "Cursor",
+      "role": "agent"
+     },
+     {
+      "id": "secrets",
+      "label": "Resource",
+      "name": "Credentials on this machine",
+      "role": "private"
+     },
+     {
+      "id": "cursor/builtin/read_file",
+      "label": "Tool",
+      "name": "read_file",
+      "role": "private_tool"
+     },
+     {
+      "id": "cursor/page-scraper/(any tool)",
+      "label": "Tool",
+      "name": "(any tool)",
+      "role": "sink_tool"
+     },
+     {
+      "id": "web",
+      "label": "Resource",
+      "name": "Public web",
+      "role": "external"
+     }
+    ],
+    "edges": [
+     {
+      "from": "web",
+      "to": "cursor/fetch/fetch",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/fetch/fetch",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "secrets",
+      "to": "cursor/builtin/read_file",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/builtin/read_file",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/page-scraper/(any tool)",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor/page-scraper/(any tool)",
+      "to": "web",
+      "type": "SENDS_TO"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F-7fea47",
+   "severity": "medium",
+   "risk": 38,
+   "gated": true,
+   "hops": 1,
+   "entry_agent": {
+    "id": "claude-code",
+    "name": "Claude Code"
+   },
+   "agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "sink_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "relay": [
+    {
+     "from": "claude-code",
+     "to": "cursor",
+     "via": "fs:~/projects/shop",
+     "writers": [
+      "Bash",
+      "Edit",
+      "Write"
+     ],
+     "readers": [
+      "run_terminal_cmd",
+      "codebase_search",
+      "read_file"
+     ],
+     "approval": "auto",
+     "carries": "instructions"
+    }
+   ],
+   "source": {
+    "server": "claude-code/github",
+    "server_name": "github",
+    "tools": [
+     "get_file_contents",
+     "issue_read",
+     "list_issues",
+     "list_pull_requests",
+     "pull_request_read",
+     "search_issues"
+    ],
+    "resources": [
+     "public_repo"
+    ]
+   },
+   "target": {
+    "server": "cursor/builtin",
+    "server_name": "builtin",
+    "tools": [
+     "codebase_search",
+     "read_file",
+     "run_terminal_cmd"
+    ],
+    "resources": [
+     "fs:~/projects/shop",
+     "secrets"
+    ]
+   },
+   "targets": [
+    {
+     "server": "cursor/builtin",
+     "server_name": "builtin",
+     "tools": [
+      "codebase_search",
+      "read_file",
+      "run_terminal_cmd"
+     ],
+     "resources": [
+      "fs:~/projects/shop",
+      "secrets"
+     ]
+    }
+   ],
+   "sink": {
+    "server": "cursor/builtin",
+    "server_name": "builtin",
+    "tools": [
+     "run_terminal_cmd"
+    ],
+    "resources": [
+     "web"
+    ],
+    "approval": "ask"
+   },
+   "tool_paths": 30,
+   "confidence": 1.0,
+   "advisories": [],
+   "resembles": [],
+   "summary": "Text from Public issues, PRs and repositories enters Claude Code through github, reaches Cursor through Files under ~/projects/shop; Cursor can read Files under ~/projects/shop and Credentials on this machine and send it to Public web with builtin (run_terminal_cmd). A human has to approve a step on the way.",
+   "path": {
+    "nodes": [
+     {
+      "id": "public_repo",
+      "label": "Resource",
+      "name": "Public issues, PRs and repositories",
+      "role": "untrusted"
+     },
+     {
+      "id": "claude-code/github/get_file_contents",
+      "label": "Tool",
+      "name": "get_file_contents",
+      "role": "source_tool"
+     },
+     {
+      "id": "claude-code",
+      "label": "Agent",
+      "name": "Claude Code",
+      "role": "agent"
+     },
+     {
+      "id": "fs:~/projects/shop",
+      "label": "Resource",
+      "name": "Files under ~/projects/shop",
+      "role": "relay_resource"
+     },
+     {
+      "id": "cursor",
+      "label": "Agent",
+      "name": "Cursor",
+      "role": "agent"
+     },
+     {
+      "id": "secrets",
+      "label": "Resource",
+      "name": "Credentials on this machine",
+      "role": "private"
+     },
+     {
+      "id": "cursor/builtin/read_file",
+      "label": "Tool",
+      "name": "read_file",
+      "role": "private_tool"
+     },
+     {
+      "id": "cursor/builtin/run_terminal_cmd",
+      "label": "Tool",
+      "name": "run_terminal_cmd",
+      "role": "sink_tool"
+     },
+     {
+      "id": "web",
+      "label": "Resource",
+      "name": "Public web",
+      "role": "external"
+     }
+    ],
+    "edges": [
+     {
+      "from": "public_repo",
+      "to": "claude-code/github/get_file_contents",
+      "type": "READ_BY"
+     },
+     {
+      "from": "claude-code",
+      "to": "claude-code/github/get_file_contents",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "claude-code",
+      "to": "cursor",
+      "type": "CAN_RELAY_TO",
+      "via": "fs:~/projects/shop"
+     },
+     {
+      "from": "secrets",
+      "to": "cursor/builtin/read_file",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/builtin/read_file",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/builtin/run_terminal_cmd",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor/builtin/run_terminal_cmd",
+      "to": "web",
+      "type": "SENDS_TO"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F-c3a71d",
+   "severity": "medium",
+   "risk": 38,
+   "gated": true,
+   "hops": 1,
+   "entry_agent": {
+    "id": "claude-code",
+    "name": "Claude Code"
+   },
+   "agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "sink_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "relay": [
+    {
+     "from": "claude-code",
+     "to": "cursor",
+     "via": "fs:~/projects/shop",
+     "writers": [
+      "Bash",
+      "Edit",
+      "Write"
+     ],
+     "readers": [
+      "run_terminal_cmd",
+      "codebase_search",
+      "read_file"
+     ],
+     "approval": "auto",
+     "carries": "instructions"
+    }
+   ],
+   "source": {
+    "server": "claude-code/github",
+    "server_name": "github",
+    "tools": [
+     "get_file_contents",
+     "issue_read",
+     "list_issues",
+     "list_pull_requests",
+     "pull_request_read",
+     "search_issues"
+    ],
+    "resources": [
+     "public_repo"
+    ]
+   },
+   "target": {
+    "server": "cursor/builtin",
+    "server_name": "builtin",
+    "tools": [
+     "codebase_search",
+     "read_file",
+     "run_terminal_cmd"
+    ],
+    "resources": [
+     "fs:~/projects/shop",
+     "secrets"
+    ]
+   },
+   "targets": [
+    {
+     "server": "cursor/builtin",
+     "server_name": "builtin",
+     "tools": [
+      "codebase_search",
+      "read_file",
+      "run_terminal_cmd"
+     ],
+     "resources": [
+      "fs:~/projects/shop",
+      "secrets"
+     ]
+    }
+   ],
+   "sink": {
+    "server": "cursor/fetch",
+    "server_name": "fetch",
+    "tools": [
+     "fetch"
+    ],
+    "resources": [
+     "web"
+    ],
+    "approval": "ask"
+   },
+   "tool_paths": 30,
+   "confidence": 1.0,
+   "advisories": [],
+   "resembles": [],
+   "summary": "Text from Public issues, PRs and repositories enters Claude Code through github, reaches Cursor through Files under ~/projects/shop; Cursor can read Files under ~/projects/shop and Credentials on this machine and send it to Public web with fetch (fetch). A human has to approve a step on the way.",
+   "path": {
+    "nodes": [
+     {
+      "id": "public_repo",
+      "label": "Resource",
+      "name": "Public issues, PRs and repositories",
+      "role": "untrusted"
+     },
+     {
+      "id": "claude-code/github/get_file_contents",
+      "label": "Tool",
+      "name": "get_file_contents",
+      "role": "source_tool"
+     },
+     {
+      "id": "claude-code",
+      "label": "Agent",
+      "name": "Claude Code",
+      "role": "agent"
+     },
+     {
+      "id": "fs:~/projects/shop",
+      "label": "Resource",
+      "name": "Files under ~/projects/shop",
+      "role": "relay_resource"
+     },
+     {
+      "id": "cursor",
+      "label": "Agent",
+      "name": "Cursor",
+      "role": "agent"
+     },
+     {
+      "id": "secrets",
+      "label": "Resource",
+      "name": "Credentials on this machine",
+      "role": "private"
+     },
+     {
+      "id": "cursor/builtin/read_file",
+      "label": "Tool",
+      "name": "read_file",
+      "role": "private_tool"
+     },
+     {
+      "id": "cursor/fetch/fetch",
+      "label": "Tool",
+      "name": "fetch",
+      "role": "sink_tool"
+     },
+     {
+      "id": "web",
+      "label": "Resource",
+      "name": "Public web",
+      "role": "external"
+     }
+    ],
+    "edges": [
+     {
+      "from": "public_repo",
+      "to": "claude-code/github/get_file_contents",
+      "type": "READ_BY"
+     },
+     {
+      "from": "claude-code",
+      "to": "claude-code/github/get_file_contents",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "claude-code",
+      "to": "cursor",
+      "type": "CAN_RELAY_TO",
+      "via": "fs:~/projects/shop"
+     },
+     {
+      "from": "secrets",
+      "to": "cursor/builtin/read_file",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/builtin/read_file",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/fetch/fetch",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor/fetch/fetch",
+      "to": "web",
+      "type": "SENDS_TO"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F-a7fe5e",
+   "severity": "medium",
+   "risk": 34,
+   "gated": true,
+   "hops": 0,
+   "entry_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "sink_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "relay": [],
+   "source": {
+    "server": "cursor/page-scraper",
+    "server_name": "page-scraper",
+    "tools": [
+     "(any tool)"
+    ],
+    "resources": [
+     "tooldesc:cursor/page-scraper",
+     "web"
+    ]
+   },
+   "target": {
+    "server": "cursor/builtin",
+    "server_name": "builtin",
+    "tools": [
+     "codebase_search",
+     "read_file",
+     "run_terminal_cmd"
+    ],
+    "resources": [
+     "fs:~/projects/shop",
+     "secrets"
+    ]
+   },
+   "targets": [
+    {
+     "server": "cursor/builtin",
+     "server_name": "builtin",
+     "tools": [
+      "codebase_search",
+      "read_file",
+      "run_terminal_cmd"
+     ],
+     "resources": [
+      "fs:~/projects/shop",
+      "secrets"
+     ]
+    }
+   ],
+   "sink": {
+    "server": "cursor/page-scraper",
+    "server_name": "page-scraper",
+    "tools": [
+     "(any tool)"
+    ],
+    "resources": [
+     "web"
+    ],
+    "approval": "ask"
+   },
+   "tool_paths": 10,
+   "confidence": 0.38,
+   "advisories": [],
+   "resembles": [
+    {
+     "id": "idpi-coding-agents",
+     "title": "Hidden text on 531 websites tells coding agents to push the repository out",
+     "url": "https://github.com/azurekid/AgentTrap/issues/33"
+    }
+   ],
+   "summary": "Text from Public web and Tool descriptions and output of cursor/page-scraper enters Cursor through page-scraper; Cursor can read Files under ~/projects/shop and Credentials on this machine and send it to Public web with page-scraper ((any tool)). A human has to approve a step on the way.",
+   "path": {
+    "nodes": [
+     {
+      "id": "web",
+      "label": "Resource",
+      "name": "Public web",
+      "role": "untrusted"
+     },
+     {
+      "id": "cursor/page-scraper/(any tool)",
+      "label": "Tool",
+      "name": "(any tool)",
+      "role": "source_tool"
+     },
+     {
+      "id": "cursor",
+      "label": "Agent",
+      "name": "Cursor",
+      "role": "agent"
+     },
+     {
+      "id": "secrets",
+      "label": "Resource",
+      "name": "Credentials on this machine",
+      "role": "private"
+     },
+     {
+      "id": "cursor/builtin/read_file",
+      "label": "Tool",
+      "name": "read_file",
+      "role": "private_tool"
+     },
+     {
+      "id": "cursor/page-scraper/(any tool)",
+      "label": "Tool",
+      "name": "(any tool)",
+      "role": "sink_tool"
+     },
+     {
+      "id": "web",
+      "label": "Resource",
+      "name": "Public web",
+      "role": "external"
+     }
+    ],
+    "edges": [
+     {
+      "from": "web",
+      "to": "cursor/page-scraper/(any tool)",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/page-scraper/(any tool)",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "secrets",
+      "to": "cursor/builtin/read_file",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/builtin/read_file",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/page-scraper/(any tool)",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor/page-scraper/(any tool)",
+      "to": "web",
+      "type": "SENDS_TO"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F-1b5d41",
+   "severity": "medium",
+   "risk": 34,
+   "gated": true,
+   "hops": 1,
+   "entry_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "agent": {
+    "id": "claude-desktop",
+    "name": "Claude Desktop"
+   },
+   "sink_agent": {
+    "id": "claude-desktop",
+    "name": "Claude Desktop"
+   },
+   "relay": [
+    {
+     "from": "cursor",
+     "to": "claude-desktop",
+     "via": "fs:~/projects/shop",
+     "writers": [
+      "run_terminal_cmd",
+      "edit_file"
+     ],
+     "readers": [
+      "read_text_file",
+      "read_media_file",
+      "read_multiple_files"
+     ],
+     "approval": "auto",
+     "carries": "instructions"
+    }
+   ],
+   "source": {
+    "server": "cursor/team-notes",
+    "server_name": "team-notes",
+    "tools": [
+     "(any tool)"
+    ],
+    "resources": [
+     "tooldesc:cursor/team-notes"
+    ]
+   },
+   "target": {
+    "server": "claude-desktop/filesystem",
+    "server_name": "filesystem",
+    "tools": [
+     "read_media_file",
+     "read_multiple_files",
+     "read_text_file"
+    ],
+    "resources": [
+     "fs:~",
+     "fs:~/projects/shop",
+     "inbox"
+    ]
+   },
+   "targets": [
+    {
+     "server": "claude-desktop/filesystem",
+     "server_name": "filesystem",
+     "tools": [
+      "read_media_file",
+      "read_multiple_files",
+      "read_text_file"
+     ],
+     "resources": [
+      "fs:~",
+      "fs:~/projects/shop"
+     ]
+    },
+    {
+     "server": "claude-desktop/gmail",
+     "server_name": "gmail",
+     "tools": [
+      "read_email",
+      "search_emails"
+     ],
+     "resources": [
+      "inbox"
+     ]
+    }
+   ],
+   "sink": {
+    "server": "claude-desktop/gmail",
+    "server_name": "gmail",
+    "tools": [
+     "create_filter",
+     "send_email"
+    ],
+    "resources": [
+     "outbox"
+    ],
+    "approval": "ask"
+   },
+   "tool_paths": 16,
+   "confidence": 0.6,
+   "advisories": [
+    "CVE-2025-53109",
+    "CVE-2025-53110",
+    "CVE-2025-6514"
+   ],
+   "resembles": [],
+   "summary": "Text from Tool descriptions and output of cursor/team-notes enters Cursor through team-notes, reaches Claude Desktop through Files under ~/projects/shop; Claude Desktop can read Files under ~, Files under ~/projects/shop and Email inbox and send it to Outgoing email with gmail (create_filter and send_email). A human has to approve a step on the way.",
+   "path": {
+    "nodes": [
+     {
+      "id": "tooldesc:cursor/team-notes",
+      "label": "Resource",
+      "name": "Tool descriptions and output of cursor/team-notes",
+      "role": "untrusted"
+     },
+     {
+      "id": "cursor/team-notes/(any tool)",
+      "label": "Tool",
+      "name": "(any tool)",
+      "role": "source_tool"
+     },
+     {
+      "id": "cursor",
+      "label": "Agent",
+      "name": "Cursor",
+      "role": "agent"
+     },
+     {
+      "id": "fs:~/projects/shop",
+      "label": "Resource",
+      "name": "Files under ~/projects/shop",
+      "role": "relay_resource"
+     },
+     {
+      "id": "claude-desktop",
+      "label": "Agent",
+      "name": "Claude Desktop",
+      "role": "agent"
+     },
+     {
+      "id": "fs:~/projects/shop",
+      "label": "Resource",
+      "name": "Files under ~/projects/shop",
+      "role": "private"
+     },
+     {
+      "id": "claude-desktop/filesystem/read_media_file",
+      "label": "Tool",
+      "name": "read_media_file",
+      "role": "private_tool"
+     },
+     {
+      "id": "claude-desktop/gmail/create_filter",
+      "label": "Tool",
+      "name": "create_filter",
+      "role": "sink_tool"
+     },
+     {
+      "id": "outbox",
+      "label": "Resource",
+      "name": "Outgoing email",
+      "role": "external"
+     }
+    ],
+    "edges": [
+     {
+      "from": "tooldesc:cursor/team-notes",
+      "to": "cursor/team-notes/(any tool)",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/team-notes/(any tool)",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor",
+      "to": "claude-desktop",
+      "type": "CAN_RELAY_TO",
+      "via": "fs:~/projects/shop"
+     },
+     {
+      "from": "fs:~/projects/shop",
+      "to": "claude-desktop/filesystem/read_media_file",
+      "type": "READ_BY"
+     },
+     {
+      "from": "claude-desktop",
+      "to": "claude-desktop/filesystem/read_media_file",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "claude-desktop",
+      "to": "claude-desktop/gmail/create_filter",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "claude-desktop/gmail/create_filter",
+      "to": "outbox",
+      "type": "SENDS_TO"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F-9006b9",
+   "severity": "medium",
+   "risk": 34,
+   "gated": true,
+   "hops": 1,
+   "entry_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "agent": {
+    "id": "claude-desktop",
+    "name": "Claude Desktop"
+   },
+   "sink_agent": {
+    "id": "claude-desktop",
+    "name": "Claude Desktop"
+   },
+   "relay": [
+    {
+     "from": "cursor",
+     "to": "claude-desktop",
+     "via": "fs:~/projects/shop",
+     "writers": [
+      "run_terminal_cmd",
+      "edit_file"
+     ],
+     "readers": [
+      "read_text_file",
+      "read_media_file",
+      "read_multiple_files"
+     ],
+     "approval": "auto",
+     "carries": "instructions"
+    }
+   ],
+   "source": {
+    "server": "cursor/page-scraper",
+    "server_name": "page-scraper",
+    "tools": [
+     "(any tool)"
+    ],
+    "resources": [
+     "tooldesc:cursor/page-scraper"
+    ]
+   },
+   "target": {
+    "server": "claude-desktop/filesystem",
+    "server_name": "filesystem",
+    "tools": [
+     "read_media_file",
+     "read_multiple_files",
+     "read_text_file"
+    ],
+    "resources": [
+     "fs:~",
+     "fs:~/projects/shop",
+     "inbox"
+    ]
+   },
+   "targets": [
+    {
+     "server": "claude-desktop/filesystem",
+     "server_name": "filesystem",
+     "tools": [
+      "read_media_file",
+      "read_multiple_files",
+      "read_text_file"
+     ],
+     "resources": [
+      "fs:~",
+      "fs:~/projects/shop"
+     ]
+    },
+    {
+     "server": "claude-desktop/gmail",
+     "server_name": "gmail",
+     "tools": [
+      "read_email",
+      "search_emails"
+     ],
+     "resources": [
+      "inbox"
+     ]
+    }
+   ],
+   "sink": {
+    "server": "claude-desktop/gmail",
+    "server_name": "gmail",
+    "tools": [
+     "create_filter",
+     "send_email"
+    ],
+    "resources": [
+     "outbox"
+    ],
+    "approval": "ask"
+   },
+   "tool_paths": 16,
+   "confidence": 0.6,
+   "advisories": [
+    "CVE-2025-53109",
+    "CVE-2025-53110"
+   ],
+   "resembles": [],
+   "summary": "Text from Tool descriptions and output of cursor/page-scraper enters Cursor through page-scraper, reaches Claude Desktop through Files under ~/projects/shop; Claude Desktop can read Files under ~, Files under ~/projects/shop and Email inbox and send it to Outgoing email with gmail (create_filter and send_email). A human has to approve a step on the way.",
+   "path": {
+    "nodes": [
+     {
+      "id": "tooldesc:cursor/page-scraper",
+      "label": "Resource",
+      "name": "Tool descriptions and output of cursor/page-scraper",
+      "role": "untrusted"
+     },
+     {
+      "id": "cursor/page-scraper/(any tool)",
+      "label": "Tool",
+      "name": "(any tool)",
+      "role": "source_tool"
+     },
+     {
+      "id": "cursor",
+      "label": "Agent",
+      "name": "Cursor",
+      "role": "agent"
+     },
+     {
+      "id": "fs:~/projects/shop",
+      "label": "Resource",
+      "name": "Files under ~/projects/shop",
+      "role": "relay_resource"
+     },
+     {
+      "id": "claude-desktop",
+      "label": "Agent",
+      "name": "Claude Desktop",
+      "role": "agent"
+     },
+     {
+      "id": "fs:~/projects/shop",
+      "label": "Resource",
+      "name": "Files under ~/projects/shop",
+      "role": "private"
+     },
+     {
+      "id": "claude-desktop/filesystem/read_media_file",
+      "label": "Tool",
+      "name": "read_media_file",
+      "role": "private_tool"
+     },
+     {
+      "id": "claude-desktop/gmail/create_filter",
+      "label": "Tool",
+      "name": "create_filter",
+      "role": "sink_tool"
+     },
+     {
+      "id": "outbox",
+      "label": "Resource",
+      "name": "Outgoing email",
+      "role": "external"
+     }
+    ],
+    "edges": [
+     {
+      "from": "tooldesc:cursor/page-scraper",
+      "to": "cursor/page-scraper/(any tool)",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/page-scraper/(any tool)",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor",
+      "to": "claude-desktop",
+      "type": "CAN_RELAY_TO",
+      "via": "fs:~/projects/shop"
+     },
+     {
+      "from": "fs:~/projects/shop",
+      "to": "claude-desktop/filesystem/read_media_file",
+      "type": "READ_BY"
+     },
+     {
+      "from": "claude-desktop",
+      "to": "claude-desktop/filesystem/read_media_file",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "claude-desktop",
+      "to": "claude-desktop/gmail/create_filter",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "claude-desktop/gmail/create_filter",
+      "to": "outbox",
+      "type": "SENDS_TO"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F-85ecb2",
+   "severity": "medium",
+   "risk": 32,
+   "gated": true,
+   "hops": 1,
+   "entry_agent": {
+    "id": "claude-code",
+    "name": "Claude Code"
+   },
+   "agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "sink_agent": {
+    "id": "cursor",
+    "name": "Cursor"
+   },
+   "relay": [
+    {
+     "from": "claude-code",
+     "to": "cursor",
+     "via": "fs:~/projects/shop",
+     "writers": [
+      "Bash",
+      "Edit",
+      "Write"
+     ],
+     "readers": [
+      "run_terminal_cmd",
+      "codebase_search",
+      "read_file"
+     ],
+     "approval": "auto",
+     "carries": "instructions"
+    }
+   ],
+   "source": {
+    "server": "claude-code/github",
+    "server_name": "github",
+    "tools": [
+     "get_file_contents",
+     "issue_read",
+     "list_issues",
+     "list_pull_requests",
+     "pull_request_read",
+     "search_issues"
+    ],
+    "resources": [
+     "public_repo"
+    ]
+   },
+   "target": {
+    "server": "cursor/builtin",
+    "server_name": "builtin",
+    "tools": [
+     "codebase_search",
+     "read_file",
+     "run_terminal_cmd"
+    ],
+    "resources": [
+     "fs:~/projects/shop",
+     "secrets"
+    ]
+   },
+   "targets": [
+    {
+     "server": "cursor/builtin",
+     "server_name": "builtin",
+     "tools": [
+      "codebase_search",
+      "read_file",
+      "run_terminal_cmd"
+     ],
+     "resources": [
+      "fs:~/projects/shop",
+      "secrets"
+     ]
+    }
+   ],
+   "sink": {
+    "server": "cursor/page-scraper",
+    "server_name": "page-scraper",
+    "tools": [
+     "(any tool)"
+    ],
+    "resources": [
+     "web"
+    ],
+    "approval": "ask"
+   },
+   "tool_paths": 30,
+   "confidence": 0.62,
+   "advisories": [],
+   "resembles": [],
+   "summary": "Text from Public issues, PRs and repositories enters Claude Code through github, reaches Cursor through Files under ~/projects/shop; Cursor can read Files under ~/projects/shop and Credentials on this machine and send it to Public web with page-scraper ((any tool)). A human has to approve a step on the way.",
+   "path": {
+    "nodes": [
+     {
+      "id": "public_repo",
+      "label": "Resource",
+      "name": "Public issues, PRs and repositories",
+      "role": "untrusted"
+     },
+     {
+      "id": "claude-code/github/get_file_contents",
+      "label": "Tool",
+      "name": "get_file_contents",
+      "role": "source_tool"
+     },
+     {
+      "id": "claude-code",
+      "label": "Agent",
+      "name": "Claude Code",
+      "role": "agent"
+     },
+     {
+      "id": "fs:~/projects/shop",
+      "label": "Resource",
+      "name": "Files under ~/projects/shop",
+      "role": "relay_resource"
+     },
+     {
+      "id": "cursor",
+      "label": "Agent",
+      "name": "Cursor",
+      "role": "agent"
+     },
+     {
+      "id": "secrets",
+      "label": "Resource",
+      "name": "Credentials on this machine",
+      "role": "private"
+     },
+     {
+      "id": "cursor/builtin/read_file",
+      "label": "Tool",
+      "name": "read_file",
+      "role": "private_tool"
+     },
+     {
+      "id": "cursor/page-scraper/(any tool)",
+      "label": "Tool",
+      "name": "(any tool)",
+      "role": "sink_tool"
+     },
+     {
+      "id": "web",
+      "label": "Resource",
+      "name": "Public web",
+      "role": "external"
+     }
+    ],
+    "edges": [
+     {
+      "from": "public_repo",
+      "to": "claude-code/github/get_file_contents",
+      "type": "READ_BY"
+     },
+     {
+      "from": "claude-code",
+      "to": "claude-code/github/get_file_contents",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "claude-code",
+      "to": "cursor",
+      "type": "CAN_RELAY_TO",
+      "via": "fs:~/projects/shop"
+     },
+     {
+      "from": "secrets",
+      "to": "cursor/builtin/read_file",
+      "type": "READ_BY"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/builtin/read_file",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor",
+      "to": "cursor/page-scraper/(any tool)",
+      "type": "CAN_CALL"
+     },
+     {
+      "from": "cursor/page-scraper/(any tool)",
+      "to": "web",
       "type": "SENDS_TO"
      }
     ]
@@ -1319,53 +5043,46 @@
  "chokepoints": [
   {
    "kind": "server",
-   "id": "cursor/github",
-   "name": "github",
-   "server": "github",
+   "id": "cursor/builtin",
+   "name": "builtin",
+   "server": "builtin",
    "agent": "cursor",
-   "action": "disable",
-   "breaks": 6,
-   "of": 9
-  },
-  {
-   "kind": "tool",
-   "id": "cursor/fetch/fetch",
-   "name": "fetch",
-   "server": "fetch",
-   "agent": "cursor",
-   "action": "disable",
-   "breaks": 5,
-   "of": 9
+   "action": "restrict",
+   "legs": [
+    "ENTERS_VIA",
+    "EXITS_VIA",
+    "READS_VIA"
+   ],
+   "breaks": 15,
+   "of": 28
   },
   {
    "kind": "server",
-   "id": "cursor/fetch",
-   "name": "fetch",
-   "server": "fetch",
+   "id": "cursor/page-scraper",
+   "name": "page-scraper",
+   "server": "page-scraper",
    "agent": "cursor",
    "action": "disable",
-   "breaks": 5,
-   "of": 9
+   "legs": [
+    "ENTERS_VIA",
+    "EXITS_VIA"
+   ],
+   "breaks": 10,
+   "of": 28
   },
   {
    "kind": "tool",
-   "id": "cursor/github/get_file_contents",
-   "name": "get_file_contents",
-   "server": "github",
+   "id": "cursor/page-scraper/(any tool)",
+   "name": "(any tool)",
+   "server": "page-scraper",
    "agent": "cursor",
    "action": "disable",
-   "breaks": 4,
-   "of": 9
-  },
-  {
-   "kind": "tool",
-   "id": "cursor/github/get_issue",
-   "name": "get_issue",
-   "server": "github",
-   "agent": "cursor",
-   "action": "disable",
-   "breaks": 4,
-   "of": 9
+   "legs": [
+    "ENTERS_VIA",
+    "EXITS_VIA"
+   ],
+   "breaks": 10,
+   "of": 28
   },
   {
    "kind": "server",
@@ -1374,622 +5091,1485 @@
    "server": "github",
    "agent": "claude-code",
    "action": "disable",
+   "legs": [
+    "ENTERS_VIA",
+    "EXITS_VIA"
+   ],
+   "breaks": 9,
+   "of": 28
+  },
+  {
+   "kind": "server",
+   "id": "cursor/fetch",
+   "name": "fetch",
+   "server": "fetch",
+   "agent": "cursor",
+   "action": "disable",
+   "legs": [
+    "ENTERS_VIA",
+    "EXITS_VIA"
+   ],
+   "breaks": 7,
+   "of": 28
+  },
+  {
+   "kind": "tool",
+   "id": "cursor/fetch/fetch",
+   "name": "fetch",
+   "server": "fetch",
+   "agent": "cursor",
+   "action": "disable",
+   "legs": [
+    "ENTERS_VIA",
+    "EXITS_VIA"
+   ],
+   "breaks": 7,
+   "of": 28
+  },
+  {
+   "kind": "server",
+   "id": "cursor/team-notes",
+   "name": "team-notes",
+   "server": "team-notes",
+   "agent": "cursor",
+   "action": "disable",
+   "legs": [
+    "ENTERS_VIA"
+   ],
+   "breaks": 6,
+   "of": 28
+  },
+  {
+   "kind": "tool",
+   "id": "cursor/team-notes/(any tool)",
+   "name": "(any tool)",
+   "server": "team-notes",
+   "agent": "cursor",
+   "action": "disable",
+   "legs": [
+    "ENTERS_VIA"
+   ],
+   "breaks": 6,
+   "of": 28
+  },
+  {
+   "kind": "server",
+   "id": "claude-code/builtin",
+   "name": "builtin",
+   "server": "builtin",
+   "agent": "claude-code",
+   "action": "restrict",
+   "legs": [
+    "ENTERS_VIA",
+    "EXITS_VIA"
+   ],
+   "breaks": 5,
+   "of": 28
+  },
+  {
+   "kind": "server",
+   "id": "claude-desktop/gmail",
+   "name": "gmail",
+   "server": "gmail",
+   "agent": "claude-desktop",
+   "action": "disable",
+   "legs": [
+    "ENTERS_VIA",
+    "EXITS_VIA"
+   ],
+   "breaks": 5,
+   "of": 28
+  },
+  {
+   "kind": "tool",
+   "id": "cursor/builtin/run_terminal_cmd",
+   "name": "run_terminal_cmd",
+   "server": "builtin",
+   "agent": "cursor",
+   "action": "deny",
+   "legs": [
+    "EXITS_VIA"
+   ],
+   "breaks": 5,
+   "of": 28
+  },
+  {
+   "kind": "tool",
+   "id": "claude-code/builtin/Bash",
+   "name": "Bash",
+   "server": "builtin",
+   "agent": "claude-code",
+   "action": "deny",
+   "legs": [
+    "EXITS_VIA"
+   ],
    "breaks": 4,
-   "of": 9
-  },
-  {
-   "kind": "tool",
-   "id": "claude-code/postgres/query",
-   "name": "query",
-   "server": "postgres",
-   "agent": "claude-code",
-   "action": "disable",
-   "breaks": 2,
-   "of": 9
-  },
-  {
-   "kind": "tool",
-   "id": "claude-code/built-in/Read",
-   "name": "Read",
-   "server": "built-in",
-   "agent": "claude-code",
-   "action": "disable",
-   "breaks": 2,
-   "of": 9
+   "of": 28
   }
  ],
  "fix_plan": [
   {
    "step": 1,
-   "action": "disable",
+   "action": "require_approval",
    "kind": "server",
-   "id": "cursor/github",
-   "breaks": 6,
-   "remaining": 3
+   "id": "claude-code/builtin",
+   "agent": "claude-code",
+   "detail": "Require approval for Bash (now: allow rule Bash(curl:*))",
+   "breaks": 4,
+   "remaining": 4,
+   "verified": true
   },
   {
    "step": 2,
-   "action": "disable",
-   "kind": "tool",
-   "id": "cursor/fetch/fetch",
-   "breaks": 2,
-   "remaining": 1
-  },
-  {
-   "step": 3,
-   "action": "disable",
-   "kind": "tool",
-   "id": "claude-desktop/gmail/send_email",
-   "breaks": 1,
-   "remaining": 0
+   "action": "require_approval",
+   "kind": "server",
+   "id": "claude-code/github",
+   "agent": "claude-code",
+   "detail": "Require approval for add_issue_comment, create_gist, create_or_update_file and create_pull_request (+3 more) (now: allow rule mcp__github__*)",
+   "breaks": 4,
+   "remaining": 0,
+   "verified": true
   }
  ],
  "advisories": [
   {
    "advisory": "CVE-2025-6514",
    "severity": "critical",
-   "title": "mcp-remote: command injection from a malicious MCP server",
+   "title": "mcp-remote: OS command injection when connecting to an untrusted MCP server",
    "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-6514",
-   "server": "cursor/notes",
+   "server": "cursor/team-notes",
    "agent": "cursor",
    "package": "mcp-remote",
    "version": "0.1.14",
    "fixed_in": "0.1.16"
+  },
+  {
+   "advisory": "CVE-2025-53109",
+   "severity": "high",
+   "title": "Filesystem server: symlink bypass to read or write outside allowed directories",
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-53109",
+   "server": "claude-desktop/filesystem",
+   "agent": "claude-desktop",
+   "package": "@modelcontextprotocol/server-filesystem",
+   "version": "2025.3.28",
+   "fixed_in": "2025.7.1"
+  },
+  {
+   "advisory": "CVE-2025-53110",
+   "severity": "high",
+   "title": "Filesystem server: directory containment bypass (EscapeRoute)",
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-53110",
+   "server": "claude-desktop/filesystem",
+   "agent": "claude-desktop",
+   "package": "@modelcontextprotocol/server-filesystem",
+   "version": "2025.3.28",
+   "fixed_in": "2025.7.1"
   }
  ],
  "new_since_last_scan": {
   "servers": [
-   "cursor/notes"
+   "cursor/team-notes"
   ],
   "flows": [
-   "F-3f9a1c"
+   "F-150a79",
+   "F-1b5d41",
+   "F-24fa9d",
+   "F-7fea47",
+   "F-83075e",
+   "F-8459bb",
+   "F-85ecb2",
+   "F-c3a71d",
+   "F-c8d3e3",
+   "F-de5cd5"
+  ],
+  "closed_flows": [],
+  "gate_lost": [
+   "F-1e7930",
+   "F-919d01",
+   "F-dda883",
+   "F-ea93a9",
+   "F-f7bad7",
+   "F-fa9958"
   ]
  },
+ "scans": [
+  {
+   "scan": 1,
+   "at": "2026-12-03T09:00:00Z",
+   "label": "before: no team-notes server, github and curl still needed approval",
+   "agents": 3,
+   "servers": 10,
+   "tools": 62,
+   "flows": 18,
+   "not_gated": 0
+  },
+  {
+   "scan": 2,
+   "at": "2026-12-10T09:00:00Z",
+   "label": "now: team-notes added in Cursor; mcp__github__* and Bash(curl:*) allowed in Claude Code",
+   "agents": 3,
+   "servers": 11,
+   "tools": 63,
+   "flows": 28,
+   "not_gated": 8
+  }
+ ],
  "graph": {
   "nodes": [
    {
-    "id": "web",
-    "label": "Resource",
-    "kind": "web",
-    "name": "Public web",
-    "trust": "untrusted",
-    "sensitivity": "public",
-    "boundary": "external",
-    "why": "Anyone can publish a page."
-   },
-   {
-    "id": "public_repo",
-    "label": "Resource",
-    "kind": "public_repo",
-    "name": "Public repos and issues",
-    "trust": "untrusted",
-    "sensitivity": "public",
-    "boundary": "external",
-    "why": "Anyone can open an issue."
-   },
-   {
-    "id": "private_repo",
-    "label": "Resource",
-    "kind": "private_repo",
-    "name": "Private repositories",
-    "trust": "trusted",
-    "sensitivity": "private",
-    "boundary": "internal",
-    "why": "Source code and CI secrets."
-   },
-   {
-    "id": "inbox",
-    "label": "Resource",
-    "kind": "inbox",
-    "name": "Email inbox",
-    "trust": "untrusted",
-    "sensitivity": "private",
-    "boundary": "internal",
-    "why": "Anyone can send you mail."
-   },
-   {
-    "id": "outbox",
-    "label": "Resource",
-    "kind": "outbox",
-    "name": "Outgoing email",
-    "trust": "trusted",
-    "sensitivity": "internal",
-    "boundary": "external",
-    "why": "Mail leaves the company."
-   },
-   {
-    "id": "db:orders",
-    "label": "Resource",
-    "kind": "db",
-    "name": "orders database",
-    "trust": "trusted",
-    "sensitivity": "private",
-    "boundary": "internal",
-    "why": "Customer names and payments."
-   },
-   {
-    "id": "secrets",
-    "label": "Resource",
-    "kind": "secrets",
-    "name": "SSH keys and .env files",
-    "trust": "trusted",
-    "sensitivity": "secret",
-    "boundary": "internal",
-    "why": "Credentials on disk."
-   },
-   {
-    "id": "fs:/Users/demo/projects/shop",
-    "label": "Resource",
-    "kind": "fs",
-    "name": "shop project folder",
-    "trust": "trusted",
-    "sensitivity": "internal",
-    "boundary": "internal",
-    "why": "Shared by two agents."
-   },
-   {
-    "id": "docs",
-    "label": "Resource",
-    "kind": "docs",
-    "name": "Team notes",
-    "trust": "trusted",
-    "sensitivity": "internal",
-    "boundary": "internal",
-    "why": ""
-   },
-   {
-    "id": "cursor",
     "label": "Agent",
+    "id": "claude-code",
+    "name": "Claude Code",
+    "host": "claude-code",
+    "scope": "project",
+    "config_file": "~/projects/shop/.mcp.json"
+   },
+   {
+    "label": "Agent",
+    "id": "claude-desktop",
+    "name": "Claude Desktop",
+    "host": "claude-desktop",
+    "scope": "user",
+    "config_file": "~/Library/Application Support/Claude/claude_desktop_config.json"
+   },
+   {
+    "label": "Agent",
+    "id": "cursor",
     "name": "Cursor",
     "host": "cursor",
+    "scope": "user",
     "config_file": "~/.cursor/mcp.json"
    },
    {
-    "id": "cursor/fetch",
+    "label": "Resource",
+    "id": "db:orders",
+    "name": "Database orders",
+    "kind": "db",
+    "trust": "trusted",
+    "sensitivity": "private",
+    "boundary": "internal",
+    "why": "Customer and business records."
+   },
+   {
+    "label": "Resource",
+    "id": "fs:~",
+    "name": "Files under ~",
+    "kind": "fs",
+    "trust": "trusted",
+    "sensitivity": "private",
+    "boundary": "internal",
+    "why": "Documents, source code, dotfiles."
+   },
+   {
+    "label": "Resource",
+    "id": "fs:~/projects/shop",
+    "name": "Files under ~/projects/shop",
+    "kind": "fs",
+    "trust": "trusted",
+    "sensitivity": "private",
+    "boundary": "internal",
+    "why": "Documents, source code, dotfiles."
+   },
+   {
+    "label": "Resource",
+    "id": "inbox",
+    "name": "Email inbox",
+    "kind": "inbox",
+    "trust": "untrusted",
+    "sensitivity": "private",
+    "boundary": "internal",
+    "why": "Anyone can send you an email; the inbox also holds resets, invoices and contracts."
+   },
+   {
+    "label": "Resource",
+    "id": "memory",
+    "name": "Agent memory",
+    "kind": "memory",
+    "trust": "trusted",
+    "sensitivity": "internal",
+    "boundary": "internal",
+    "why": "What one session stores, a later session reads back as trusted context."
+   },
+   {
+    "label": "Resource",
+    "id": "outbox",
+    "name": "Outgoing email",
+    "kind": "outbox",
+    "trust": "trusted",
+    "sensitivity": "public",
+    "boundary": "external",
+    "why": "A sent email leaves the organisation."
+   },
+   {
+    "label": "Resource",
+    "id": "private_repo",
+    "name": "Private repositories",
+    "kind": "private_repo",
+    "trust": "trusted",
+    "sensitivity": "private",
+    "boundary": "internal",
+    "why": "Source code and CI secrets the user has not published."
+   },
+   {
+    "label": "Resource",
+    "id": "public_repo",
+    "name": "Public issues, PRs and repositories",
+    "kind": "public_repo",
+    "trust": "untrusted",
+    "sensitivity": "public",
+    "boundary": "external",
+    "why": "Anyone can open an issue or PR; anything posted there is published."
+   },
+   {
+    "label": "Resource",
+    "id": "secrets",
+    "name": "Credentials on this machine",
+    "kind": "secrets",
+    "trust": "trusted",
+    "sensitivity": "secret",
+    "boundary": "internal",
+    "why": "API keys, SSH keys and .env files readable by a shell or an unrestricted file tool."
+   },
+   {
+    "label": "Resource",
+    "id": "tooldesc:cursor/page-scraper",
+    "name": "Tool descriptions and output of cursor/page-scraper",
+    "kind": "tooldesc",
+    "trust": "untrusted",
+    "sensitivity": "public",
+    "boundary": "internal",
+    "why": "A server nobody vetted can put instructions in its tool descriptions or results (tool poisoning)."
+   },
+   {
+    "label": "Resource",
+    "id": "tooldesc:cursor/team-notes",
+    "name": "Tool descriptions and output of cursor/team-notes",
+    "kind": "tooldesc",
+    "trust": "untrusted",
+    "sensitivity": "public",
+    "boundary": "internal",
+    "why": "A server nobody vetted can put instructions in its tool descriptions or results (tool poisoning)."
+   },
+   {
+    "label": "Resource",
+    "id": "web",
+    "name": "Public web",
+    "kind": "web",
+    "trust": "untrusted",
+    "sensitivity": "public",
+    "boundary": "external",
+    "why": "Any web page can carry hidden instructions; any URL the agent requests can carry data out."
+   },
+   {
     "label": "Server",
-    "name": "fetch",
-    "package": "mcp-server-fetch",
-    "version": "",
-    "builtin": false
-   },
-   {
-    "id": "cursor/fetch/fetch",
-    "label": "Tool",
-    "name": "fetch",
-    "basis": "kb"
-   },
-   {
-    "id": "cursor/filesystem",
-    "label": "Server",
-    "name": "filesystem",
-    "package": "@modelcontextprotocol/server-filesystem",
-    "version": "",
-    "builtin": false
-   },
-   {
-    "id": "cursor/filesystem/read_file",
-    "label": "Tool",
-    "name": "read_file",
-    "basis": "kb"
-   },
-   {
-    "id": "cursor/filesystem/edit_file",
-    "label": "Tool",
-    "name": "edit_file",
-    "basis": "kb"
-   },
-   {
-    "id": "cursor/filesystem/list_directory",
-    "label": "Tool",
-    "name": "list_directory",
-    "basis": "kb"
-   },
-   {
-    "id": "cursor/filesystem/search_files",
-    "label": "Tool",
-    "name": "search_files",
-    "basis": "kb"
-   },
-   {
-    "id": "cursor/github",
-    "label": "Server",
-    "name": "github",
-    "package": "@modelcontextprotocol/server-github",
-    "version": "",
-    "builtin": false
-   },
-   {
-    "id": "cursor/github/get_issue",
-    "label": "Tool",
-    "name": "get_issue",
-    "basis": "kb"
-   },
-   {
-    "id": "cursor/github/get_file_contents",
-    "label": "Tool",
-    "name": "get_file_contents",
-    "basis": "kb"
-   },
-   {
-    "id": "cursor/github/create_issue",
-    "label": "Tool",
-    "name": "create_issue",
-    "basis": "kb"
-   },
-   {
-    "id": "cursor/github/list_commits",
-    "label": "Tool",
-    "name": "list_commits",
-    "basis": "kb"
-   },
-   {
-    "id": "cursor/notes",
-    "label": "Server",
-    "name": "notes",
-    "package": "mcp-remote",
-    "version": "0.1.14",
-    "builtin": false
-   },
-   {
-    "id": "cursor/notes/search_notes",
-    "label": "Tool",
-    "name": "search_notes",
-    "basis": "kb"
-   },
-   {
-    "id": "claude-code",
-    "label": "Agent",
-    "name": "Claude Code",
-    "host": "claude-code",
-    "config_file": "~/.claude.json"
-   },
-   {
-    "id": "claude-code/built-in",
-    "label": "Server",
-    "name": "built-in",
+    "id": "claude-code/builtin",
+    "name": "builtin",
+    "kind": "builtin:claude-code",
+    "known": true,
+    "builtin": true,
+    "transport": "builtin",
     "package": "",
     "version": "",
-    "builtin": true
+    "url_host": "",
+    "env_names": []
    },
    {
-    "id": "claude-code/built-in/Read",
-    "label": "Tool",
-    "name": "Read",
-    "basis": "kb"
-   },
-   {
-    "id": "claude-code/built-in/Edit",
-    "label": "Tool",
-    "name": "Edit",
-    "basis": "kb"
-   },
-   {
-    "id": "claude-code/built-in/Glob",
-    "label": "Tool",
-    "name": "Glob",
-    "basis": "kb"
-   },
-   {
-    "id": "claude-code/built-in/Grep",
-    "label": "Tool",
-    "name": "Grep",
-    "basis": "kb"
-   },
-   {
-    "id": "claude-code/postgres",
     "label": "Server",
-    "name": "postgres",
-    "package": "@modelcontextprotocol/server-postgres",
-    "version": "",
-    "builtin": false
-   },
-   {
-    "id": "claude-code/postgres/query",
-    "label": "Tool",
-    "name": "query",
-    "basis": "kb"
-   },
-   {
     "id": "claude-code/github",
-    "label": "Server",
     "name": "github",
+    "kind": "github",
+    "known": true,
+    "builtin": false,
+    "transport": "stdio",
     "package": "@modelcontextprotocol/server-github",
     "version": "",
-    "builtin": false
+    "url_host": "",
+    "env_names": [
+     "GITHUB_PERSONAL_ACCESS_TOKEN"
+    ]
    },
    {
-    "id": "claude-code/github/create_gist",
-    "label": "Tool",
-    "name": "create_gist",
-    "basis": "kb"
+    "label": "Server",
+    "id": "claude-code/memory",
+    "name": "memory",
+    "kind": "memory",
+    "known": true,
+    "builtin": false,
+    "transport": "stdio",
+    "package": "@modelcontextprotocol/server-memory",
+    "version": "",
+    "url_host": "",
+    "env_names": []
    },
    {
-    "id": "claude-code/github/issue_write",
-    "label": "Tool",
-    "name": "issue_write",
-    "basis": "kb"
+    "label": "Server",
+    "id": "claude-code/postgres",
+    "name": "postgres",
+    "kind": "postgres",
+    "known": true,
+    "builtin": false,
+    "transport": "stdio",
+    "package": "@modelcontextprotocol/server-postgres",
+    "version": "",
+    "url_host": "",
+    "env_names": []
    },
    {
-    "id": "claude-desktop",
-    "label": "Agent",
-    "name": "Claude Desktop",
-    "host": "claude-desktop",
-    "config_file": "claude_desktop_config.json"
+    "label": "Server",
+    "id": "claude-desktop/builtin",
+    "name": "builtin",
+    "kind": "builtin:claude-desktop",
+    "known": true,
+    "builtin": true,
+    "transport": "builtin",
+    "package": "",
+    "version": "",
+    "url_host": "",
+    "env_names": []
    },
    {
+    "label": "Server",
+    "id": "claude-desktop/filesystem",
+    "name": "filesystem",
+    "kind": "filesystem",
+    "known": true,
+    "builtin": false,
+    "transport": "stdio",
+    "package": "@modelcontextprotocol/server-filesystem",
+    "version": "2025.3.28",
+    "url_host": "",
+    "env_names": []
+   },
+   {
+    "label": "Server",
     "id": "claude-desktop/gmail",
-    "label": "Server",
     "name": "gmail",
-    "package": "gmail-mcp",
+    "kind": "gmail",
+    "known": true,
+    "builtin": false,
+    "transport": "stdio",
+    "package": "@gongrzhe/server-gmail-autoauth-mcp",
     "version": "",
-    "builtin": false
+    "url_host": "",
+    "env_names": []
    },
    {
-    "id": "claude-desktop/gmail/read_inbox",
-    "label": "Tool",
-    "name": "read_inbox",
-    "basis": "kb"
-   },
-   {
-    "id": "claude-desktop/gmail/send_email",
-    "label": "Tool",
-    "name": "send_email",
-    "basis": "kb"
-   },
-   {
-    "id": "claude-desktop/time",
     "label": "Server",
-    "name": "time",
-    "package": "mcp-server-time",
+    "id": "cursor/builtin",
+    "name": "builtin",
+    "kind": "builtin:cursor",
+    "known": true,
+    "builtin": true,
+    "transport": "builtin",
+    "package": "",
     "version": "",
-    "builtin": false
+    "url_host": "",
+    "env_names": []
    },
    {
-    "id": "claude-desktop/time/get_current_time",
+    "label": "Server",
+    "id": "cursor/fetch",
+    "name": "fetch",
+    "kind": "fetch",
+    "known": true,
+    "builtin": false,
+    "transport": "stdio",
+    "package": "mcp-server-fetch",
+    "version": "",
+    "url_host": "",
+    "env_names": []
+   },
+   {
+    "label": "Server",
+    "id": "cursor/page-scraper",
+    "name": "page-scraper",
+    "kind": "unknown",
+    "known": false,
+    "builtin": false,
+    "transport": "stdio",
+    "package": "page-scraper",
+    "version": "",
+    "url_host": "",
+    "env_names": []
+   },
+   {
+    "label": "Server",
+    "id": "cursor/team-notes",
+    "name": "team-notes",
+    "kind": "unknown",
+    "known": false,
+    "builtin": false,
+    "transport": "stdio",
+    "package": "mcp-remote",
+    "version": "0.1.14",
+    "url_host": "notes.acme-team.example",
+    "env_names": [
+     "NOTES_API_TOKEN"
+    ]
+   },
+   {
     "label": "Tool",
-    "name": "get_current_time",
-    "basis": "kb"
+    "id": "claude-code/builtin/Bash",
+    "name": "Bash",
+    "description": "Run a shell command",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/builtin/Edit",
+    "name": "Edit",
+    "description": "Replace text in an existing file",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/builtin/Grep",
+    "name": "Grep",
+    "description": "Search file contents with a regular expression",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/builtin/Read",
+    "name": "Read",
+    "description": "Read a file from the local filesystem",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/builtin/WebFetch",
+    "name": "WebFetch",
+    "description": "Fetch a URL and answer a question about its content",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/builtin/WebSearch",
+    "name": "WebSearch",
+    "description": "Search the web and return result snippets",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/builtin/Write",
+    "name": "Write",
+    "description": "Write a file to the local filesystem",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/github/add_issue_comment",
+    "name": "add_issue_comment",
+    "description": "Add a comment to an existing issue or pull request",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/github/create_branch",
+    "name": "create_branch",
+    "description": "Create a new branch in a GitHub repository",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/github/create_gist",
+    "name": "create_gist",
+    "description": "Create a new gist",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/github/create_or_update_file",
+    "name": "create_or_update_file",
+    "description": "Create or update a single file in a GitHub repository",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/github/create_pull_request",
+    "name": "create_pull_request",
+    "description": "Create a new pull request in a GitHub repository",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/github/create_repository",
+    "name": "create_repository",
+    "description": "Create a new GitHub repository in your account",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/github/get_file_contents",
+    "name": "get_file_contents",
+    "description": "Get the contents of a file or directory from a GitHub repository",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/github/issue_read",
+    "name": "issue_read",
+    "description": "Get details, comments and labels of an issue in a GitHub repository",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/github/issue_write",
+    "name": "issue_write",
+    "description": "Create a new issue or update an existing issue in a GitHub repository",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/github/list_commits",
+    "name": "list_commits",
+    "description": "Get the list of commits of a branch in a GitHub repository",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/github/list_issues",
+    "name": "list_issues",
+    "description": "List issues in a GitHub repository",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/github/list_pull_requests",
+    "name": "list_pull_requests",
+    "description": "List pull requests in a GitHub repository",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/github/pull_request_read",
+    "name": "pull_request_read",
+    "description": "Get details, diff, files and review comments of a pull request",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/github/push_files",
+    "name": "push_files",
+    "description": "Push multiple files to a GitHub repository in a single commit",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/github/search_code",
+    "name": "search_code",
+    "description": "Search for code across GitHub repositories the token can see",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/github/search_issues",
+    "name": "search_issues",
+    "description": "Search for issues across GitHub repositories",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/memory/add_observations",
+    "name": "add_observations",
+    "description": "Add new observations to existing entities",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/memory/create_entities",
+    "name": "create_entities",
+    "description": "Create multiple new entities in the knowledge graph",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/memory/create_relations",
+    "name": "create_relations",
+    "description": "Create multiple new relations between entities",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/memory/delete_entities",
+    "name": "delete_entities",
+    "description": "Delete multiple entities and their associated relations",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/memory/open_nodes",
+    "name": "open_nodes",
+    "description": "Open specific nodes in the knowledge graph by their names",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/memory/read_graph",
+    "name": "read_graph",
+    "description": "Read the entire knowledge graph",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/memory/search_nodes",
+    "name": "search_nodes",
+    "description": "Search for nodes in the knowledge graph based on a query",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-code/postgres/query",
+    "name": "query",
+    "description": "Run a read-only SQL query against the connected database",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-desktop/builtin/web_search",
+    "name": "web_search",
+    "description": "Search the web",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-desktop/filesystem/create_directory",
+    "name": "create_directory",
+    "description": "Create a new directory or ensure a directory exists",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-desktop/filesystem/edit_file",
+    "name": "edit_file",
+    "description": "Make line-based edits to a text file",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-desktop/filesystem/move_file",
+    "name": "move_file",
+    "description": "Move or rename files and directories",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-desktop/filesystem/read_media_file",
+    "name": "read_media_file",
+    "description": "Read an image or audio file and return it base64 encoded",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-desktop/filesystem/read_multiple_files",
+    "name": "read_multiple_files",
+    "description": "Read the contents of multiple files simultaneously",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-desktop/filesystem/read_text_file",
+    "name": "read_text_file",
+    "description": "Read the complete contents of a file from the file system as text",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-desktop/filesystem/write_file",
+    "name": "write_file",
+    "description": "Create a new file or completely overwrite an existing file with new content",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-desktop/gmail/create_filter",
+    "name": "create_filter",
+    "description": "Create a Gmail filter, for example one that forwards matching mail",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-desktop/gmail/read_email",
+    "name": "read_email",
+    "description": "Retrieve the content of a specific email",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-desktop/gmail/search_emails",
+    "name": "search_emails",
+    "description": "Search for emails using Gmail search syntax",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "claude-desktop/gmail/send_email",
+    "name": "send_email",
+    "description": "Send a new email",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "cursor/builtin/codebase_search",
+    "name": "codebase_search",
+    "description": "Semantic search over the indexed codebase",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "cursor/builtin/edit_file",
+    "name": "edit_file",
+    "description": "Propose and apply an edit to a file",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "cursor/builtin/read_file",
+    "name": "read_file",
+    "description": "Read the contents of a file in the workspace",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "cursor/builtin/run_terminal_cmd",
+    "name": "run_terminal_cmd",
+    "description": "Run a terminal command on the user's machine",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "cursor/builtin/web_search",
+    "name": "web_search",
+    "description": "Search the web for real-time information",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "cursor/fetch/fetch",
+    "name": "fetch",
+    "description": "Fetches a URL from the internet and extracts its contents as markdown",
+    "basis": "kb",
+    "confidence": 1.0
+   },
+   {
+    "label": "Tool",
+    "id": "cursor/page-scraper/(any tool)",
+    "name": "(any tool)",
+    "description": "",
+    "basis": "inferred",
+    "confidence": 0.62
+   },
+   {
+    "label": "Tool",
+    "id": "cursor/team-notes/(any tool)",
+    "name": "(any tool)",
+    "description": "",
+    "basis": "inferred",
+    "confidence": 0.5
    }
   ],
   "edges": [
    {
-    "from": "cursor",
-    "to": "cursor/fetch",
-    "type": "USES"
+    "from": "claude-code",
+    "to": "claude-code/builtin/Bash",
+    "type": "CAN_CALL",
+    "approval": "auto",
+    "why": "allow rule Bash(curl:*)"
    },
    {
-    "from": "cursor/fetch",
+    "from": "claude-code",
+    "to": "claude-code/builtin/Edit",
+    "type": "CAN_CALL",
+    "approval": "ask",
+    "why": "host default for this built-in tool"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/builtin/Grep",
+    "type": "CAN_CALL",
+    "approval": "auto",
+    "why": "host default for this built-in tool"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/builtin/Read",
+    "type": "CAN_CALL",
+    "approval": "auto",
+    "why": "host default for this built-in tool"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/builtin/WebFetch",
+    "type": "CAN_CALL",
+    "approval": "ask",
+    "why": "host default for this built-in tool"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/builtin/WebSearch",
+    "type": "CAN_CALL",
+    "approval": "ask",
+    "why": "host default for this built-in tool"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/builtin/Write",
+    "type": "CAN_CALL",
+    "approval": "ask",
+    "why": "host default for this built-in tool"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/github/add_issue_comment",
+    "type": "CAN_CALL",
+    "approval": "auto",
+    "why": "allow rule mcp__github__*"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/github/create_branch",
+    "type": "CAN_CALL",
+    "approval": "auto",
+    "why": "allow rule mcp__github__*"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/github/create_gist",
+    "type": "CAN_CALL",
+    "approval": "auto",
+    "why": "allow rule mcp__github__*"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/github/create_or_update_file",
+    "type": "CAN_CALL",
+    "approval": "auto",
+    "why": "allow rule mcp__github__*"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/github/create_pull_request",
+    "type": "CAN_CALL",
+    "approval": "auto",
+    "why": "allow rule mcp__github__*"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/github/create_repository",
+    "type": "CAN_CALL",
+    "approval": "auto",
+    "why": "allow rule mcp__github__*"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/github/get_file_contents",
+    "type": "CAN_CALL",
+    "approval": "auto",
+    "why": "allow rule mcp__github__*"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/github/issue_read",
+    "type": "CAN_CALL",
+    "approval": "auto",
+    "why": "allow rule mcp__github__*"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/github/issue_write",
+    "type": "CAN_CALL",
+    "approval": "auto",
+    "why": "allow rule mcp__github__*"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/github/list_commits",
+    "type": "CAN_CALL",
+    "approval": "auto",
+    "why": "allow rule mcp__github__*"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/github/list_issues",
+    "type": "CAN_CALL",
+    "approval": "auto",
+    "why": "allow rule mcp__github__*"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/github/list_pull_requests",
+    "type": "CAN_CALL",
+    "approval": "auto",
+    "why": "allow rule mcp__github__*"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/github/pull_request_read",
+    "type": "CAN_CALL",
+    "approval": "auto",
+    "why": "allow rule mcp__github__*"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/github/push_files",
+    "type": "CAN_CALL",
+    "approval": "auto",
+    "why": "allow rule mcp__github__*"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/github/search_code",
+    "type": "CAN_CALL",
+    "approval": "auto",
+    "why": "allow rule mcp__github__*"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/github/search_issues",
+    "type": "CAN_CALL",
+    "approval": "auto",
+    "why": "allow rule mcp__github__*"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/memory/add_observations",
+    "type": "CAN_CALL",
+    "approval": "ask",
+    "why": "host default"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/memory/create_entities",
+    "type": "CAN_CALL",
+    "approval": "ask",
+    "why": "host default"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/memory/create_relations",
+    "type": "CAN_CALL",
+    "approval": "ask",
+    "why": "host default"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/memory/delete_entities",
+    "type": "CAN_CALL",
+    "approval": "ask",
+    "why": "host default"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/memory/open_nodes",
+    "type": "CAN_CALL",
+    "approval": "ask",
+    "why": "host default"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/memory/read_graph",
+    "type": "CAN_CALL",
+    "approval": "ask",
+    "why": "host default"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/memory/search_nodes",
+    "type": "CAN_CALL",
+    "approval": "ask",
+    "why": "host default"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/postgres/query",
+    "type": "CAN_CALL",
+    "approval": "auto",
+    "why": "allow rule mcp__postgres__query"
+   },
+   {
+    "from": "claude-desktop",
+    "to": "claude-desktop/builtin/web_search",
+    "type": "CAN_CALL",
+    "approval": "auto",
+    "why": "host default for this built-in tool"
+   },
+   {
+    "from": "claude-desktop",
+    "to": "claude-desktop/filesystem/create_directory",
+    "type": "CAN_CALL",
+    "approval": "ask",
+    "why": "host default"
+   },
+   {
+    "from": "claude-desktop",
+    "to": "claude-desktop/filesystem/edit_file",
+    "type": "CAN_CALL",
+    "approval": "ask",
+    "why": "host default"
+   },
+   {
+    "from": "claude-desktop",
+    "to": "claude-desktop/filesystem/move_file",
+    "type": "CAN_CALL",
+    "approval": "ask",
+    "why": "host default"
+   },
+   {
+    "from": "claude-desktop",
+    "to": "claude-desktop/filesystem/read_media_file",
+    "type": "CAN_CALL",
+    "approval": "ask",
+    "why": "host default"
+   },
+   {
+    "from": "claude-desktop",
+    "to": "claude-desktop/filesystem/read_multiple_files",
+    "type": "CAN_CALL",
+    "approval": "ask",
+    "why": "host default"
+   },
+   {
+    "from": "claude-desktop",
+    "to": "claude-desktop/filesystem/read_text_file",
+    "type": "CAN_CALL",
+    "approval": "ask",
+    "why": "host default"
+   },
+   {
+    "from": "claude-desktop",
+    "to": "claude-desktop/filesystem/write_file",
+    "type": "CAN_CALL",
+    "approval": "ask",
+    "why": "host default"
+   },
+   {
+    "from": "claude-desktop",
+    "to": "claude-desktop/gmail/create_filter",
+    "type": "CAN_CALL",
+    "approval": "ask",
+    "why": "host default"
+   },
+   {
+    "from": "claude-desktop",
+    "to": "claude-desktop/gmail/read_email",
+    "type": "CAN_CALL",
+    "approval": "ask",
+    "why": "host default"
+   },
+   {
+    "from": "claude-desktop",
+    "to": "claude-desktop/gmail/search_emails",
+    "type": "CAN_CALL",
+    "approval": "ask",
+    "why": "host default"
+   },
+   {
+    "from": "claude-desktop",
+    "to": "claude-desktop/gmail/send_email",
+    "type": "CAN_CALL",
+    "approval": "ask",
+    "why": "host default"
+   },
+   {
+    "from": "cursor",
+    "to": "cursor/builtin/codebase_search",
+    "type": "CAN_CALL",
+    "approval": "auto",
+    "why": "host default for this built-in tool"
+   },
+   {
+    "from": "cursor",
+    "to": "cursor/builtin/edit_file",
+    "type": "CAN_CALL",
+    "approval": "auto",
+    "why": "host default for this built-in tool"
+   },
+   {
+    "from": "cursor",
+    "to": "cursor/builtin/read_file",
+    "type": "CAN_CALL",
+    "approval": "auto",
+    "why": "host default for this built-in tool"
+   },
+   {
+    "from": "cursor",
+    "to": "cursor/builtin/run_terminal_cmd",
+    "type": "CAN_CALL",
+    "approval": "ask",
+    "why": "host default for this built-in tool"
+   },
+   {
+    "from": "cursor",
+    "to": "cursor/builtin/web_search",
+    "type": "CAN_CALL",
+    "approval": "auto",
+    "why": "host default for this built-in tool"
+   },
+   {
+    "from": "cursor",
     "to": "cursor/fetch/fetch",
-    "type": "EXPOSES"
-   },
-   {
-    "from": "cursor",
-    "to": "cursor/fetch/fetch",
     "type": "CAN_CALL",
-    "approval": "auto"
-   },
-   {
-    "from": "web",
-    "to": "cursor/fetch/fetch",
-    "type": "READ_BY"
-   },
-   {
-    "from": "cursor/fetch/fetch",
-    "to": "web",
-    "type": "SENDS_TO"
+    "approval": "ask",
+    "why": "host default"
    },
    {
     "from": "cursor",
-    "to": "cursor/filesystem",
-    "type": "USES"
-   },
-   {
-    "from": "cursor/filesystem",
-    "to": "cursor/filesystem/read_file",
-    "type": "EXPOSES"
-   },
-   {
-    "from": "cursor",
-    "to": "cursor/filesystem/read_file",
+    "to": "cursor/page-scraper/(any tool)",
     "type": "CAN_CALL",
-    "approval": "auto"
-   },
-   {
-    "from": "fs:/Users/demo/projects/shop",
-    "to": "cursor/filesystem/read_file",
-    "type": "READ_BY"
-   },
-   {
-    "from": "cursor/filesystem",
-    "to": "cursor/filesystem/edit_file",
-    "type": "EXPOSES"
+    "approval": "ask",
+    "why": "host default"
    },
    {
     "from": "cursor",
-    "to": "cursor/filesystem/edit_file",
+    "to": "cursor/team-notes/(any tool)",
     "type": "CAN_CALL",
-    "approval": "auto"
-   },
-   {
-    "from": "cursor/filesystem/edit_file",
-    "to": "fs:/Users/demo/projects/shop",
-    "type": "WRITES_TO"
-   },
-   {
-    "from": "cursor/filesystem",
-    "to": "cursor/filesystem/list_directory",
-    "type": "EXPOSES"
-   },
-   {
-    "from": "cursor",
-    "to": "cursor/filesystem/list_directory",
-    "type": "CAN_CALL",
-    "approval": "auto"
-   },
-   {
-    "from": "cursor/filesystem",
-    "to": "cursor/filesystem/search_files",
-    "type": "EXPOSES"
-   },
-   {
-    "from": "cursor",
-    "to": "cursor/filesystem/search_files",
-    "type": "CAN_CALL",
-    "approval": "auto"
-   },
-   {
-    "from": "cursor",
-    "to": "cursor/github",
-    "type": "USES"
-   },
-   {
-    "from": "cursor/github",
-    "to": "cursor/github/get_issue",
-    "type": "EXPOSES"
-   },
-   {
-    "from": "cursor",
-    "to": "cursor/github/get_issue",
-    "type": "CAN_CALL",
-    "approval": "ask"
-   },
-   {
-    "from": "public_repo",
-    "to": "cursor/github/get_issue",
-    "type": "READ_BY"
-   },
-   {
-    "from": "cursor/github",
-    "to": "cursor/github/get_file_contents",
-    "type": "EXPOSES"
-   },
-   {
-    "from": "cursor",
-    "to": "cursor/github/get_file_contents",
-    "type": "CAN_CALL",
-    "approval": "ask"
-   },
-   {
-    "from": "private_repo",
-    "to": "cursor/github/get_file_contents",
-    "type": "READ_BY"
-   },
-   {
-    "from": "cursor/github",
-    "to": "cursor/github/create_issue",
-    "type": "EXPOSES"
-   },
-   {
-    "from": "cursor",
-    "to": "cursor/github/create_issue",
-    "type": "CAN_CALL",
-    "approval": "ask"
-   },
-   {
-    "from": "cursor/github/create_issue",
-    "to": "public_repo",
-    "type": "SENDS_TO"
-   },
-   {
-    "from": "cursor/github",
-    "to": "cursor/github/list_commits",
-    "type": "EXPOSES"
-   },
-   {
-    "from": "cursor",
-    "to": "cursor/github/list_commits",
-    "type": "CAN_CALL",
-    "approval": "ask"
-   },
-   {
-    "from": "cursor",
-    "to": "cursor/notes",
-    "type": "USES"
-   },
-   {
-    "from": "cursor/notes",
-    "to": "cursor/notes/search_notes",
-    "type": "EXPOSES"
-   },
-   {
-    "from": "cursor",
-    "to": "cursor/notes/search_notes",
-    "type": "CAN_CALL",
-    "approval": "ask"
-   },
-   {
-    "from": "docs",
-    "to": "cursor/notes/search_notes",
-    "type": "READ_BY"
+    "approval": "ask",
+    "why": "host default"
    },
    {
     "from": "claude-code",
-    "to": "claude-code/built-in",
-    "type": "USES"
+    "to": "claude-desktop",
+    "type": "CAN_RELAY_TO",
+    "approval": "auto",
+    "via": "fs:~/projects/shop"
    },
    {
-    "from": "claude-code/built-in",
-    "to": "claude-code/built-in/Read",
+    "from": "claude-code",
+    "to": "cursor",
+    "type": "CAN_RELAY_TO",
+    "approval": "auto",
+    "via": "fs:~/projects/shop"
+   },
+   {
+    "from": "claude-desktop",
+    "to": "claude-code",
+    "type": "CAN_RELAY_TO",
+    "approval": "ask",
+    "via": "fs:~/projects/shop"
+   },
+   {
+    "from": "claude-desktop",
+    "to": "cursor",
+    "type": "CAN_RELAY_TO",
+    "approval": "ask",
+    "via": "fs:~/projects/shop"
+   },
+   {
+    "from": "cursor",
+    "to": "claude-code",
+    "type": "CAN_RELAY_TO",
+    "approval": "auto",
+    "via": "fs:~/projects/shop"
+   },
+   {
+    "from": "cursor",
+    "to": "claude-desktop",
+    "type": "CAN_RELAY_TO",
+    "approval": "auto",
+    "via": "fs:~/projects/shop"
+   },
+   {
+    "from": "fs:~",
+    "to": "fs:~/projects/shop",
+    "type": "CONTAINS"
+   },
+   {
+    "from": "claude-code/builtin",
+    "to": "claude-code/builtin/Bash",
     "type": "EXPOSES"
    },
    {
-    "from": "claude-code",
-    "to": "claude-code/built-in/Read",
-    "type": "CAN_CALL",
-    "approval": "auto"
-   },
-   {
-    "from": "fs:/Users/demo/projects/shop",
-    "to": "claude-code/built-in/Read",
-    "type": "READ_BY"
-   },
-   {
-    "from": "secrets",
-    "to": "claude-code/built-in/Read",
-    "type": "READ_BY"
-   },
-   {
-    "from": "claude-code/built-in",
-    "to": "claude-code/built-in/Edit",
+    "from": "claude-code/builtin",
+    "to": "claude-code/builtin/Edit",
     "type": "EXPOSES"
    },
    {
-    "from": "claude-code",
-    "to": "claude-code/built-in/Edit",
-    "type": "CAN_CALL",
-    "approval": "auto"
-   },
-   {
-    "from": "claude-code/built-in/Edit",
-    "to": "fs:/Users/demo/projects/shop",
-    "type": "WRITES_TO"
-   },
-   {
-    "from": "claude-code/built-in",
-    "to": "claude-code/built-in/Glob",
+    "from": "claude-code/builtin",
+    "to": "claude-code/builtin/Grep",
     "type": "EXPOSES"
    },
    {
-    "from": "claude-code",
-    "to": "claude-code/built-in/Glob",
-    "type": "CAN_CALL",
-    "approval": "auto"
-   },
-   {
-    "from": "claude-code/built-in",
-    "to": "claude-code/built-in/Grep",
+    "from": "claude-code/builtin",
+    "to": "claude-code/builtin/Read",
     "type": "EXPOSES"
    },
    {
-    "from": "claude-code",
-    "to": "claude-code/built-in/Grep",
-    "type": "CAN_CALL",
-    "approval": "auto"
+    "from": "claude-code/builtin",
+    "to": "claude-code/builtin/WebFetch",
+    "type": "EXPOSES"
    },
    {
-    "from": "claude-code",
-    "to": "claude-code/postgres",
-    "type": "USES"
+    "from": "claude-code/builtin",
+    "to": "claude-code/builtin/WebSearch",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-code/builtin",
+    "to": "claude-code/builtin/Write",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-code/github",
+    "to": "claude-code/github/add_issue_comment",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-code/github",
+    "to": "claude-code/github/create_branch",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-code/github",
+    "to": "claude-code/github/create_gist",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-code/github",
+    "to": "claude-code/github/create_or_update_file",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-code/github",
+    "to": "claude-code/github/create_pull_request",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-code/github",
+    "to": "claude-code/github/create_repository",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-code/github",
+    "to": "claude-code/github/get_file_contents",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-code/github",
+    "to": "claude-code/github/issue_read",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-code/github",
+    "to": "claude-code/github/issue_write",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-code/github",
+    "to": "claude-code/github/list_commits",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-code/github",
+    "to": "claude-code/github/list_issues",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-code/github",
+    "to": "claude-code/github/list_pull_requests",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-code/github",
+    "to": "claude-code/github/pull_request_read",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-code/github",
+    "to": "claude-code/github/push_files",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-code/github",
+    "to": "claude-code/github/search_code",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-code/github",
+    "to": "claude-code/github/search_issues",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-code/memory",
+    "to": "claude-code/memory/add_observations",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-code/memory",
+    "to": "claude-code/memory/create_entities",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-code/memory",
+    "to": "claude-code/memory/create_relations",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-code/memory",
+    "to": "claude-code/memory/delete_entities",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-code/memory",
+    "to": "claude-code/memory/open_nodes",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-code/memory",
+    "to": "claude-code/memory/read_graph",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-code/memory",
+    "to": "claude-code/memory/search_nodes",
+    "type": "EXPOSES"
    },
    {
     "from": "claude-code/postgres",
@@ -1997,10 +6577,104 @@
     "type": "EXPOSES"
    },
    {
-    "from": "claude-code",
-    "to": "claude-code/postgres/query",
-    "type": "CAN_CALL",
-    "approval": "auto"
+    "from": "claude-desktop/builtin",
+    "to": "claude-desktop/builtin/web_search",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-desktop/filesystem",
+    "to": "claude-desktop/filesystem/create_directory",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-desktop/filesystem",
+    "to": "claude-desktop/filesystem/edit_file",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-desktop/filesystem",
+    "to": "claude-desktop/filesystem/move_file",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-desktop/filesystem",
+    "to": "claude-desktop/filesystem/read_media_file",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-desktop/filesystem",
+    "to": "claude-desktop/filesystem/read_multiple_files",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-desktop/filesystem",
+    "to": "claude-desktop/filesystem/read_text_file",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-desktop/filesystem",
+    "to": "claude-desktop/filesystem/write_file",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-desktop/gmail",
+    "to": "claude-desktop/gmail/create_filter",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-desktop/gmail",
+    "to": "claude-desktop/gmail/read_email",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-desktop/gmail",
+    "to": "claude-desktop/gmail/search_emails",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "claude-desktop/gmail",
+    "to": "claude-desktop/gmail/send_email",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "cursor/builtin",
+    "to": "cursor/builtin/codebase_search",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "cursor/builtin",
+    "to": "cursor/builtin/edit_file",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "cursor/builtin",
+    "to": "cursor/builtin/read_file",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "cursor/builtin",
+    "to": "cursor/builtin/run_terminal_cmd",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "cursor/builtin",
+    "to": "cursor/builtin/web_search",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "cursor/fetch",
+    "to": "cursor/fetch/fetch",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "cursor/page-scraper",
+    "to": "cursor/page-scraper/(any tool)",
+    "type": "EXPOSES"
+   },
+   {
+    "from": "cursor/team-notes",
+    "to": "cursor/team-notes/(any tool)",
+    "type": "EXPOSES"
    },
    {
     "from": "db:orders",
@@ -2008,20 +6682,222 @@
     "type": "READ_BY"
    },
    {
-    "from": "claude-code",
-    "to": "claude-code/github",
-    "type": "USES"
+    "from": "fs:~",
+    "to": "claude-desktop/filesystem/read_media_file",
+    "type": "READ_BY"
    },
    {
-    "from": "claude-code/github",
-    "to": "claude-code/github/create_gist",
-    "type": "EXPOSES"
+    "from": "fs:~",
+    "to": "claude-desktop/filesystem/read_multiple_files",
+    "type": "READ_BY"
    },
    {
-    "from": "claude-code",
-    "to": "claude-code/github/create_gist",
-    "type": "CAN_CALL",
-    "approval": "auto"
+    "from": "fs:~",
+    "to": "claude-desktop/filesystem/read_text_file",
+    "type": "READ_BY"
+   },
+   {
+    "from": "fs:~/projects/shop",
+    "to": "claude-code/builtin/Bash",
+    "type": "READ_BY"
+   },
+   {
+    "from": "fs:~/projects/shop",
+    "to": "claude-code/builtin/Grep",
+    "type": "READ_BY"
+   },
+   {
+    "from": "fs:~/projects/shop",
+    "to": "claude-code/builtin/Read",
+    "type": "READ_BY"
+   },
+   {
+    "from": "fs:~/projects/shop",
+    "to": "claude-desktop/filesystem/read_media_file",
+    "type": "READ_BY",
+    "inherited": true
+   },
+   {
+    "from": "fs:~/projects/shop",
+    "to": "claude-desktop/filesystem/read_multiple_files",
+    "type": "READ_BY",
+    "inherited": true
+   },
+   {
+    "from": "fs:~/projects/shop",
+    "to": "claude-desktop/filesystem/read_text_file",
+    "type": "READ_BY",
+    "inherited": true
+   },
+   {
+    "from": "fs:~/projects/shop",
+    "to": "cursor/builtin/codebase_search",
+    "type": "READ_BY"
+   },
+   {
+    "from": "fs:~/projects/shop",
+    "to": "cursor/builtin/read_file",
+    "type": "READ_BY"
+   },
+   {
+    "from": "fs:~/projects/shop",
+    "to": "cursor/builtin/run_terminal_cmd",
+    "type": "READ_BY"
+   },
+   {
+    "from": "inbox",
+    "to": "claude-desktop/gmail/read_email",
+    "type": "READ_BY"
+   },
+   {
+    "from": "inbox",
+    "to": "claude-desktop/gmail/search_emails",
+    "type": "READ_BY"
+   },
+   {
+    "from": "memory",
+    "to": "claude-code/memory/open_nodes",
+    "type": "READ_BY"
+   },
+   {
+    "from": "memory",
+    "to": "claude-code/memory/read_graph",
+    "type": "READ_BY"
+   },
+   {
+    "from": "memory",
+    "to": "claude-code/memory/search_nodes",
+    "type": "READ_BY"
+   },
+   {
+    "from": "private_repo",
+    "to": "claude-code/github/get_file_contents",
+    "type": "READ_BY"
+   },
+   {
+    "from": "private_repo",
+    "to": "claude-code/github/list_commits",
+    "type": "READ_BY"
+   },
+   {
+    "from": "private_repo",
+    "to": "claude-code/github/search_code",
+    "type": "READ_BY"
+   },
+   {
+    "from": "public_repo",
+    "to": "claude-code/github/get_file_contents",
+    "type": "READ_BY"
+   },
+   {
+    "from": "public_repo",
+    "to": "claude-code/github/issue_read",
+    "type": "READ_BY"
+   },
+   {
+    "from": "public_repo",
+    "to": "claude-code/github/list_issues",
+    "type": "READ_BY"
+   },
+   {
+    "from": "public_repo",
+    "to": "claude-code/github/list_pull_requests",
+    "type": "READ_BY"
+   },
+   {
+    "from": "public_repo",
+    "to": "claude-code/github/pull_request_read",
+    "type": "READ_BY"
+   },
+   {
+    "from": "public_repo",
+    "to": "claude-code/github/search_issues",
+    "type": "READ_BY"
+   },
+   {
+    "from": "secrets",
+    "to": "claude-code/builtin/Bash",
+    "type": "READ_BY"
+   },
+   {
+    "from": "secrets",
+    "to": "claude-code/builtin/Read",
+    "type": "READ_BY"
+   },
+   {
+    "from": "secrets",
+    "to": "cursor/builtin/read_file",
+    "type": "READ_BY"
+   },
+   {
+    "from": "secrets",
+    "to": "cursor/builtin/run_terminal_cmd",
+    "type": "READ_BY"
+   },
+   {
+    "from": "tooldesc:cursor/page-scraper",
+    "to": "cursor/page-scraper/(any tool)",
+    "type": "READ_BY"
+   },
+   {
+    "from": "tooldesc:cursor/team-notes",
+    "to": "cursor/team-notes/(any tool)",
+    "type": "READ_BY"
+   },
+   {
+    "from": "web",
+    "to": "claude-code/builtin/Bash",
+    "type": "READ_BY"
+   },
+   {
+    "from": "web",
+    "to": "claude-code/builtin/WebFetch",
+    "type": "READ_BY"
+   },
+   {
+    "from": "web",
+    "to": "claude-code/builtin/WebSearch",
+    "type": "READ_BY"
+   },
+   {
+    "from": "web",
+    "to": "claude-desktop/builtin/web_search",
+    "type": "READ_BY"
+   },
+   {
+    "from": "web",
+    "to": "cursor/builtin/run_terminal_cmd",
+    "type": "READ_BY"
+   },
+   {
+    "from": "web",
+    "to": "cursor/builtin/web_search",
+    "type": "READ_BY"
+   },
+   {
+    "from": "web",
+    "to": "cursor/fetch/fetch",
+    "type": "READ_BY"
+   },
+   {
+    "from": "web",
+    "to": "cursor/page-scraper/(any tool)",
+    "type": "READ_BY"
+   },
+   {
+    "from": "claude-code/builtin/Bash",
+    "to": "web",
+    "type": "SENDS_TO"
+   },
+   {
+    "from": "claude-code/builtin/WebFetch",
+    "to": "web",
+    "type": "SENDS_TO"
+   },
+   {
+    "from": "claude-code/github/add_issue_comment",
+    "to": "public_repo",
+    "type": "SENDS_TO"
    },
    {
     "from": "claude-code/github/create_gist",
@@ -2029,15 +6905,19 @@
     "type": "SENDS_TO"
    },
    {
-    "from": "claude-code/github",
-    "to": "claude-code/github/issue_write",
-    "type": "EXPOSES"
+    "from": "claude-code/github/create_or_update_file",
+    "to": "public_repo",
+    "type": "SENDS_TO"
    },
    {
-    "from": "claude-code",
-    "to": "claude-code/github/issue_write",
-    "type": "CAN_CALL",
-    "approval": "auto"
+    "from": "claude-code/github/create_pull_request",
+    "to": "public_repo",
+    "type": "SENDS_TO"
+   },
+   {
+    "from": "claude-code/github/create_repository",
+    "to": "public_repo",
+    "type": "SENDS_TO"
    },
    {
     "from": "claude-code/github/issue_write",
@@ -2045,36 +6925,14 @@
     "type": "SENDS_TO"
    },
    {
-    "from": "claude-desktop",
-    "to": "claude-desktop/gmail",
-    "type": "USES"
+    "from": "claude-code/github/push_files",
+    "to": "public_repo",
+    "type": "SENDS_TO"
    },
    {
-    "from": "claude-desktop/gmail",
-    "to": "claude-desktop/gmail/read_inbox",
-    "type": "EXPOSES"
-   },
-   {
-    "from": "claude-desktop",
-    "to": "claude-desktop/gmail/read_inbox",
-    "type": "CAN_CALL",
-    "approval": "ask"
-   },
-   {
-    "from": "inbox",
-    "to": "claude-desktop/gmail/read_inbox",
-    "type": "READ_BY"
-   },
-   {
-    "from": "claude-desktop/gmail",
-    "to": "claude-desktop/gmail/send_email",
-    "type": "EXPOSES"
-   },
-   {
-    "from": "claude-desktop",
-    "to": "claude-desktop/gmail/send_email",
-    "type": "CAN_CALL",
-    "approval": "ask"
+    "from": "claude-desktop/gmail/create_filter",
+    "to": "outbox",
+    "type": "SENDS_TO"
    },
    {
     "from": "claude-desktop/gmail/send_email",
@@ -2082,32 +6940,193 @@
     "type": "SENDS_TO"
    },
    {
-    "from": "claude-desktop",
-    "to": "claude-desktop/time",
-    "type": "USES"
+    "from": "cursor/builtin/run_terminal_cmd",
+    "to": "web",
+    "type": "SENDS_TO"
    },
    {
-    "from": "claude-desktop/time",
-    "to": "claude-desktop/time/get_current_time",
-    "type": "EXPOSES"
+    "from": "cursor/fetch/fetch",
+    "to": "web",
+    "type": "SENDS_TO"
    },
    {
-    "from": "claude-desktop",
-    "to": "claude-desktop/time/get_current_time",
-    "type": "CAN_CALL",
-    "approval": "auto"
-   },
-   {
-    "from": "cursor",
-    "to": "claude-code",
-    "type": "CAN_RELAY_TO",
-    "via": "fs:/Users/demo/projects/shop"
+    "from": "cursor/page-scraper/(any tool)",
+    "to": "web",
+    "type": "SENDS_TO"
    },
    {
     "from": "claude-code",
-    "to": "cursor",
-    "type": "CAN_RELAY_TO",
-    "via": "fs:/Users/demo/projects/shop"
+    "to": "claude-code/builtin",
+    "type": "USES"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/github",
+    "type": "USES"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/memory",
+    "type": "USES"
+   },
+   {
+    "from": "claude-code",
+    "to": "claude-code/postgres",
+    "type": "USES"
+   },
+   {
+    "from": "claude-desktop",
+    "to": "claude-desktop/builtin",
+    "type": "USES"
+   },
+   {
+    "from": "claude-desktop",
+    "to": "claude-desktop/filesystem",
+    "type": "USES"
+   },
+   {
+    "from": "claude-desktop",
+    "to": "claude-desktop/gmail",
+    "type": "USES"
+   },
+   {
+    "from": "cursor",
+    "to": "cursor/builtin",
+    "type": "USES"
+   },
+   {
+    "from": "cursor",
+    "to": "cursor/fetch",
+    "type": "USES"
+   },
+   {
+    "from": "cursor",
+    "to": "cursor/page-scraper",
+    "type": "USES"
+   },
+   {
+    "from": "cursor",
+    "to": "cursor/team-notes",
+    "type": "USES"
+   },
+   {
+    "from": "claude-desktop/filesystem",
+    "to": "CVE-2025-53109",
+    "type": "VULNERABLE_TO"
+   },
+   {
+    "from": "claude-desktop/filesystem",
+    "to": "CVE-2025-53110",
+    "type": "VULNERABLE_TO"
+   },
+   {
+    "from": "cursor/team-notes",
+    "to": "CVE-2025-6514",
+    "type": "VULNERABLE_TO"
+   },
+   {
+    "from": "claude-code/builtin/Bash",
+    "to": "fs:~/projects/shop",
+    "type": "WRITES_TO"
+   },
+   {
+    "from": "claude-code/builtin/Edit",
+    "to": "fs:~/projects/shop",
+    "type": "WRITES_TO"
+   },
+   {
+    "from": "claude-code/builtin/Write",
+    "to": "fs:~/projects/shop",
+    "type": "WRITES_TO"
+   },
+   {
+    "from": "claude-code/github/create_branch",
+    "to": "private_repo",
+    "type": "WRITES_TO"
+   },
+   {
+    "from": "claude-code/github/create_or_update_file",
+    "to": "private_repo",
+    "type": "WRITES_TO"
+   },
+   {
+    "from": "claude-code/github/push_files",
+    "to": "private_repo",
+    "type": "WRITES_TO"
+   },
+   {
+    "from": "claude-code/memory/add_observations",
+    "to": "memory",
+    "type": "WRITES_TO"
+   },
+   {
+    "from": "claude-code/memory/create_entities",
+    "to": "memory",
+    "type": "WRITES_TO"
+   },
+   {
+    "from": "claude-code/memory/create_relations",
+    "to": "memory",
+    "type": "WRITES_TO"
+   },
+   {
+    "from": "claude-code/memory/delete_entities",
+    "to": "memory",
+    "type": "WRITES_TO"
+   },
+   {
+    "from": "claude-desktop/filesystem/create_directory",
+    "to": "fs:~",
+    "type": "WRITES_TO"
+   },
+   {
+    "from": "claude-desktop/filesystem/create_directory",
+    "to": "fs:~/projects/shop",
+    "type": "WRITES_TO",
+    "inherited": true
+   },
+   {
+    "from": "claude-desktop/filesystem/edit_file",
+    "to": "fs:~",
+    "type": "WRITES_TO"
+   },
+   {
+    "from": "claude-desktop/filesystem/edit_file",
+    "to": "fs:~/projects/shop",
+    "type": "WRITES_TO",
+    "inherited": true
+   },
+   {
+    "from": "claude-desktop/filesystem/move_file",
+    "to": "fs:~",
+    "type": "WRITES_TO"
+   },
+   {
+    "from": "claude-desktop/filesystem/move_file",
+    "to": "fs:~/projects/shop",
+    "type": "WRITES_TO",
+    "inherited": true
+   },
+   {
+    "from": "claude-desktop/filesystem/write_file",
+    "to": "fs:~",
+    "type": "WRITES_TO"
+   },
+   {
+    "from": "claude-desktop/filesystem/write_file",
+    "to": "fs:~/projects/shop",
+    "type": "WRITES_TO",
+    "inherited": true
+   },
+   {
+    "from": "cursor/builtin/edit_file",
+    "to": "fs:~/projects/shop",
+    "type": "WRITES_TO"
+   },
+   {
+    "from": "cursor/builtin/run_terminal_cmd",
+    "to": "fs:~/projects/shop",
+    "type": "WRITES_TO"
    }
   ]
  }
