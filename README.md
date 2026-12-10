@@ -285,7 +285,7 @@ These 47 cases were written while the detector was being built, so they are a de
 
 ### Held-out cases
 
-To check that the result is not just fitted to those cases, 15 more were written afterwards without running the engine on them (9 further published incidents, 6 controls), and measured once against a fixed engine commit (`f9addd9`). Nothing was tuned after that. Details: [`eval/heldout/RESULTS.md`](eval/heldout/RESULTS.md); reproduce with `python eval/heldout/run_heldout.py`.
+To check that the result is not just fitted to those cases, 15 more were written afterwards without running the engine on them (9 further published incidents, 6 controls), and measured once against a fixed engine commit (`f9addd9`). Nothing was tuned after that. Details: [`eval/heldout/RESULTS.md`](eval/heldout/RESULTS.md); reproduce with `python eval/heldout/run_heldout.py --engine-commit f9addd9`.
 
 | Detector, held-out set | Exposed setups found | False alarms on controls |
 |---|---|---|
