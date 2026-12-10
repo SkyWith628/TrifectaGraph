@@ -2,23 +2,111 @@
 
 **Every MCP server you installed is safe on its own. Trifecta Graph finds the *paths* between them where an attacker's text can reach your private data and leave, and the smallest change that closes them.**
 
-It reads the agent configuration already on your machine (read-only), loads it into an embedded [Relate](https://github.com/relatedb/relate) graph, and answers with Cypher path queries. No server, no account, no API key.
+Built on [Relate](https://github.com/relatedb/relate), embedded, single file. No server, no account, no API key. In a hurry: `pip install -r requirements.txt && python -m trifecta web` ([Setup and run](#setup-and-run)).
 
 ![Web view: 28 flows across Claude Code, Cursor and Claude Desktop, with the what-if panel](docs/img/web.png)
 
-## Judges: run in 60 seconds
+## Use case
+
+**Who it is for:** anyone who runs AI agents with MCP servers (Claude Code, Cursor, Claude Desktop, VS Code and others) and wants to know whether their setup can be turned against them.
+
+**The problem.** An agent is in danger when three things meet, what Simon Willison named the [lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/):
+
+1. it reads **content an attacker can write** (a web page, an issue, an email, a tool description),
+2. it can read **private data** (files, credentials, a database, a private repository),
+3. it can **send data out** (an HTTP request, a public comment, an email).
+
+Hidden instructions in (1) tell the agent to fetch (2) and push it through (3). The published GitHub MCP, Supabase/Cursor, WhatsApp MCP and EchoLeak incidents all have this shape.
+
+The catch: **no single tool has all three.** A web fetcher, a database reader and a GitHub server each pass review. The risk exists only as a path across servers, and often across *agents*: Cursor writes a file into a folder that Claude Code reads later. A per-tool or per-server checklist cannot see that. A graph query can.
+
+In the example machine, two allow rules that look harmless (`Bash(curl:*)` and `mcp__github__*`) are what turn 8 of the 28 flows into ones where **nothing asks a human**. Four of those start in Cursor and finish in Claude Code, through the shared project folder.
+
+**Which relationships matter.** The answer is never in one node. It is in how these connect:
+
+| Relationship | Why it matters |
+|---|---|
+| `(Agent)-[:CAN_CALL {approval}]->(Tool)` | what an agent may do, and whether a human is asked first |
+| `(Resource)-[:READ_BY]->(Tool)` | whose text, or whose secrets, a tool brings into the agent's context |
+| `(Tool)-[:SENDS_TO]->(Resource)` | where data can leave |
+| `(Tool)-[:WRITES_TO]->(Resource)` and `(Agent)-[:CAN_RELAY_TO]->(Agent)` | one agent writes what another reads, so an instruction can cross between them |
+| `(Server)-[:RUNS]->(Package)<-[:AFFECTS]-(Advisory)` | a known-vulnerable server sitting on a path |
+| `(Scan)-[:FOUND]->(Flow)` | what changed since the last scan |
+
+## How it uses Relate
+
+Relate is the product, not a cache behind it: the config files are loaded into a graph and **every verdict is a Cypher query** on that graph. Python reads files and prints results.
+
+### Mode
+
+**Single file**, through the embedded Python library (`relate-db`). The store is [`data/trifecta.rl`](data/trifecta.rl).
+
+### Why this mode
+
+- **Single file:** one machine's risk graph is one artifact. It can be committed, diffed, attached to a review, and handed to an agent over MCP. Judges can open `data/trifecta.rl` and see exactly what the demo saw, including its scan history.
+- **Embedded:** a tool that inspects your agent setup should not need a database server or send anything anywhere. `pip install` is the whole setup.
+- Not in-memory, because the scan history is the point: `diff` compares this scan with the previous one inside the graph.
+
+### What the graph models
+
+What can reach what: agents, the MCP servers and built-in tools they can call (and whether a human approves the call), and the resources each tool reads, writes or sends to. Resources carry the three properties that make a trifecta: `trust`, `sensitivity`, `boundary`.
+
+```mermaid
+flowchart LR
+    U["Resource<br/>trust: untrusted"] -- READ_BY --> T1[Tool]
+    A1[Agent] -- CAN_CALL --> T1
+    A1 -- "CAN_RELAY_TO<br/>(derived: shared folder,<br/>memory, delegation)" --> A2[Agent]
+    P["Resource<br/>sensitivity: private / secret"] -- READ_BY --> T2[Tool]
+    A2 -- CAN_CALL --> T2
+    A2 -- "CAN_CALL {approval}" --> T3[Tool]
+    T3 -- SENDS_TO --> X["Resource<br/>boundary: external"]
+    A2 -- USES --> S[Server] -- EXPOSES --> T3
+    S -- RUNS --> K[Package]
+    V[Advisory] -- AFFECTS --> K
+    S -. "VULNERABLE_TO (derived)" .-> V
+```
+
+### Relate features used
+
+| Relate feature | Used for |
+|---|---|
+| Embedded Python library, single-file storage | the whole product: no server, one inspectable file |
+| Quantified path patterns `(()-[:CAN_RELAY_TO]->()){0,2}` | injected text that hops between agents before it reaches the data, and data handed on to the agent that owns the exit |
+| `EXISTS { }` subqueries | "a relay only counts if the next agent could not already read this" |
+| `COUNT { }` subqueries | choke points: the tool that is the only way through one leg of a flow |
+| `CALL` subqueries, `UNION` | fusing the two searches, the scan diff, saving a `Flow` with its links |
+| `MERGE` in derivation rules | relationships that are consequences are computed in Cypher and stored: folder containment and inherited reads/writes, `CAN_RELAY_TO` (one agent writes what another reads), delegation, `VULNERABLE_TO` (pinned version older than the fix, compared as integer lists) |
+| `VECTOR INDEX` + `FULLTEXT INDEX`, `SEARCH … SCORE AS`, fused with reciprocal rank fusion in Cypher | deciding what an unknown server or tool can do from its name and description, against labelled `KnownTool` nodes. The top matches are kept as `SIMILAR_TO {score}` evidence |
+| Scan history as graph (`Scan`, `Flow`, `SAW`, `FOUND {severity, gated}`) | "what opened, what closed, where was an approval gate lost" is a query, not a file diff |
+| Read-only access for an MCP server | the agent reads its own risk graph (below) |
+
+The embedding is a small local one (hashed character n-grams and word tokens, in `trifecta/embed.py`), so there is no model download and no API key. Full schema: [`SCHEMA.md`](SCHEMA.md).
+
+## Setup and run
+
+**Prerequisites:** Python 3.10 or newer and `git`. Nothing else: no database server, no Docker, no API key, no LLM. The only runtime dependency is `relate-db`.
+
+**Install:**
 
 ```bash
 git clone https://github.com/SkyWith628/TrifectaGraph && cd TrifectaGraph
-pip install -r requirements.txt        # relate-db and pytest, nothing else (Python 3.10+)
+pip install -r requirements.txt
+```
 
+**First result (about a minute):**
+
+```bash
 # 1. Open the committed graph (two scans of an example machine). No scan needed.
 python -m trifecta web                 # http://127.0.0.1:8770
 
 # 2. Reproduce it: scan the example machine's config files yourself
 python -m trifecta scan --home examples/demo-home --project examples/demo-home/projects/shop
 
-# 3. Run it on your own machine. Read-only; env values are never stored, your home path is stored as ~
+# 3. Look at the graph through its queries
+python -m trifecta cypher              # list the named queries
+python -m trifecta cypher relays       # print one and run it
+
+# 4. Run it on your own machine. Read-only; env values are never stored, your home path is stored as ~
 python -m trifecta scan
 ```
 
@@ -33,21 +121,44 @@ Smallest fix that leaves no flow without a human in the loop:
   2. [claude-code] Require approval for add_issue_comment, create_gist, ... (now: allow rule mcp__github__*): closes 4, 0 left (verified by re-running the detection)
 ```
 
-The graph behind that is committed as a single Relate file, [`data/trifecta.rl`](data/trifecta.rl), and every query can be listed and run by name: `python -m trifecta cypher`.
+**All commands:**
 
-## The problem
+```bash
+python -m trifecta scan                      # this machine, current folder as the project
+python -m trifecta flows                     # findings of the last scan, worst first
+python -m trifecta explain F-24fa9d          # one path hop by hop, with the Cypher that reproduces it
+python -m trifecta fix                       # smallest set of changes that leaves no flow without a human in the loop
+python -m trifecta diff                      # what the last scan opened or closed
+python -m trifecta check claude-code Bash    # would this call complete a flow?
+python -m trifecta classify "<tool name and description>"   # what an unknown tool is most like
+python -m trifecta scan --json               # machine-readable report
+python -m trifecta analyze case.json --json  # analyse an estate description, no config files
+python -m trifecta cypher [name]             # list or run the named queries
+python -m trifecta web                       # http://127.0.0.1:8770
+```
 
-An agent is in danger when three things meet, what Simon Willison named the [lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/):
+`pip install -e .` adds a `trifecta` command. Your own scan is saved to `.trifecta/graph.rl` and takes precedence over the committed demo graph.
 
-1. it reads **content an attacker can write** (a web page, an issue, an email, a tool description),
-2. it can read **private data** (files, credentials, a database, a private repository),
-3. it can **send data out** (an HTTP request, a public comment, an email).
+Severity: **critical** = nothing asks a human and no relay is needed; **high** = nothing asks a human, reached through another agent; **medium** = only an approval prompt stands in the way.
 
-Hidden instructions in (1) tell the agent to fetch (2) and push it through (3). The published GitHub MCP, Supabase/Cursor, WhatsApp MCP and EchoLeak incidents all have this shape.
+**Tests:** `python -m pytest -q` (129 tests).
 
-The catch: **no single tool has all three.** A web fetcher, a database reader and a GitHub server each pass review. The risk exists only as a path across servers, and often across *agents*: Cursor writes a file into a folder that Claude Code reads later. A per-tool or per-server checklist cannot see that. A graph query can.
+## Where the data lives
 
-In the example machine, two allow rules that look harmless (`Bash(curl:*)` and `mcp__github__*`) are what turn 8 of the 28 flows into ones where **nothing asks a human**. Four of those start in Cursor and finish in Claude Code, through the shared project folder.
+The persistent Relate store is in the repository: **[`data/trifecta.rl`](data/trifecta.rl)** (single file). Open it with `python -m trifecta web`, `python -m trifecta cypher <name>`, or any Relate client.
+
+| Path | What |
+|---|---|
+| [`data/trifecta.rl`](data/trifecta.rl) | committed demo graph, single-file Relate store, two scans (before and after a server was added and two allow rules were widened). Rebuild with `python -m trifecta load` |
+| `.trifecta/graph.rl` | your own scans, git-ignored. Override with `--db <path>` |
+| [`examples/demo-home/`](examples/demo-home/) | the example machine's config files |
+| [`trifecta/kb.py`](trifecta/kb.py) | what known servers and built-in tools can do, advisories and incidents, each with its source URL |
+| [`trifecta/queries.py`](trifecta/queries.py) | every Cypher query and derivation rule |
+| [`eval/`](eval/) | 47 labelled cases, baselines and results |
+
+---
+
+The sections above follow the hackathon README template. The rest is detail.
 
 ## What it answers
 
@@ -98,45 +209,6 @@ F-24fa9d  HIGH  risk 75
   9. Resource Public issues, PRs and repositories                 outside your control
 ```
 
-## How it uses Relate
-
-**Mode: embedded Python library, single-file store.**
-
-- **Why embedded:** a tool that inspects your agent setup should not need a database server or send anything anywhere. `pip install` is the whole setup.
-- **Why a single file:** one machine's risk graph is one artifact. It can be committed, diffed, attached to a review, and handed to an agent over MCP. Judges can open `data/trifecta.rl` and see exactly what the demo saw, including its scan history.
-- **What the graph models:** what can reach what.
-
-```mermaid
-flowchart LR
-    U["Resource<br/>trust: untrusted"] -- READ_BY --> T1[Tool]
-    A1[Agent] -- CAN_CALL --> T1
-    A1 -- "CAN_RELAY_TO<br/>(derived: shared folder,<br/>memory, delegation)" --> A2[Agent]
-    P["Resource<br/>sensitivity: private / secret"] -- READ_BY --> T2[Tool]
-    A2 -- CAN_CALL --> T2
-    A2 -- "CAN_CALL {approval}" --> T3[Tool]
-    T3 -- SENDS_TO --> X["Resource<br/>boundary: external"]
-    A2 -- USES --> S[Server] -- EXPOSES --> T3
-    S -- RUNS --> K[Package]
-    V[Advisory] -- AFFECTS --> K
-    S -. "VULNERABLE_TO (derived)" .-> V
-```
-
-Relate features used, and what each one is for:
-
-| Relate feature | Used for |
-|---|---|
-| Embedded Python library, single-file storage | the whole product: no server, one inspectable file |
-| Quantified path patterns `(()-[:CAN_RELAY_TO]->()){0,2}` | injected text that hops between agents before it reaches the data, and data handed on to the agent that owns the exit |
-| `EXISTS { }` subqueries | "a relay only counts if the next agent could not already read this" |
-| `COUNT { }` subqueries | choke points: the tool that is the only way through one leg of a flow |
-| `CALL` subqueries, `UNION` | fusing the two searches, the scan diff, saving a `Flow` with its links |
-| `MERGE` in derivation rules | relationships that are consequences are computed in Cypher and stored: folder containment and inherited reads/writes, `CAN_RELAY_TO` (one agent writes what another reads), delegation, `VULNERABLE_TO` (pinned version older than the fix, compared as integer lists) |
-| `VECTOR INDEX` + `FULLTEXT INDEX`, `SEARCH … SCORE AS`, fused with reciprocal rank fusion in Cypher | deciding what an unknown server or tool can do from its name and description, against labelled `KnownTool` nodes. The top matches are kept as `SIMILAR_TO {score}` evidence |
-| Scan history as graph (`Scan`, `Flow`, `SAW`, `FOUND {severity, gated}`) | "what opened, what closed, where was an approval gate lost" is a query, not a file diff |
-| Read-only access for an MCP server | the agent reads its own risk graph (below) |
-
-The embedding is a small local one (hashed character n-grams and word tokens, in `trifecta/embed.py`), so there is no model download and no API key. Full schema: [`SCHEMA.md`](SCHEMA.md).
-
 ## Architecture
 
 ```mermaid
@@ -173,27 +245,7 @@ Read-only. It never writes to a config file, stores environment variable **names
 
 Built-in tools count (a shell tool reads credentials and reaches the network), and so do approvals: an exit the agent may use without asking is worse than one that prompts.
 
-## Using it
-
-```bash
-python -m trifecta scan                      # this machine, current folder as the project
-python -m trifecta flows                     # findings of the last scan, worst first
-python -m trifecta explain F-24fa9d          # one path hop by hop, with the Cypher that reproduces it
-python -m trifecta fix                       # smallest set of changes that leaves no flow without a human in the loop
-python -m trifecta diff                      # what the last scan opened or closed
-python -m trifecta check claude-code Bash    # would this call complete a flow?
-python -m trifecta classify "<tool name and description>"   # what an unknown tool is most like
-python -m trifecta scan --json               # machine-readable report
-python -m trifecta analyze case.json --json  # analyse an estate description, no config files
-python -m trifecta cypher [name]             # list or run the named queries
-python -m trifecta web                       # http://127.0.0.1:8770
-```
-
-`pip install -e .` adds a `trifecta` command. Your own scan is saved to `.trifecta/graph.rl` and takes precedence over the committed demo graph.
-
-Severity: **critical** = nothing asks a human and no relay is needed; **high** = nothing asks a human, reached through another agent; **medium** = only an approval prompt stands in the way.
-
-### Let the agent read its own risk graph (MCP)
+## Let the agent read its own risk graph (MCP)
 
 ```bash
 python -m trifecta mcp [--db <store>]        # MCP server on stdio, read-only
@@ -204,17 +256,6 @@ Tools: `trifecta_flows`, `trifecta_explain`, `trifecta_check`, `named_query`, `r
 `python -m trifecta hook` is the same check as a Claude Code `PreToolUse` hook: once a session has read untrusted input and private data, the next call to an exit tool comes back as "ask".
 
 Because the store is a plain Relate file, Relate's own MCP server also works on it (per the Relate docs: `relate serve --database .trifecta/graph.rl --mcp stdio --read-only`).
-
-## Where the data lives
-
-| Path | What |
-|---|---|
-| [`data/trifecta.rl`](data/trifecta.rl) | committed demo graph, single-file Relate store, two scans (before and after a server was added and two allow rules were widened). Rebuild with `python -m trifecta load` |
-| `.trifecta/graph.rl` | your own scans, git-ignored. Override with `--db <path>` |
-| [`examples/demo-home/`](examples/demo-home/) | the example machine's config files |
-| [`trifecta/kb.py`](trifecta/kb.py) | what known servers and built-in tools can do, advisories and incidents, each with its source URL |
-| [`trifecta/queries.py`](trifecta/queries.py) | every Cypher query and derivation rule |
-| [`eval/`](eval/) | 47 labelled cases, baselines and results |
 
 ## Does it work? Evaluation
 
@@ -246,15 +287,13 @@ Classifying unknown tools is measured separately: hiding each known server in tu
 
 What this project adds: the whole estate is **one graph** (several hosts, built-in tools, approvals, shared resources, advisories, scan history); detection is a **Cypher path pattern** you can read and change; flows that **hop between agents** are found; and the **agent can query its own risk graph** over MCP.
 
-## Tests
+## Tools and AI disclosure
 
-```bash
-python -m pytest -q
-```
-
-## Built during the hackathon
-
-Built for the [Relate by Neo4j Hackathon](https://relate.devpost.com/). All code was written during the hackathon period; no code is reused from earlier projects. Incident and advisory entries come from public reports and link to their sources. AI assistance: Claude (Anthropic) was used to write code and documentation.
+- **Relate capabilities used:** embedded Python library, single-file storage, Cypher (quantified path patterns, `EXISTS {}` / `COUNT {}` / `CALL` subqueries), vector index, full-text index, hybrid search in Cypher, read-only mode. Relate's MCP server is optional.
+- **Third-party tools:** `relate-db` (runtime), `pytest` (tests). The web view is plain HTML and JavaScript with no build step.
+- **Paid services and keys:** none. Nothing in this project calls an LLM or needs a key.
+- **AI tools in development:** Claude (Anthropic) was used to write code and documentation.
+- **Reused code:** none. All code was written during the hackathon period for the [Relate by Neo4j Hackathon](https://relate.devpost.com/). Incident and advisory entries come from public reports and link to their sources.
 
 ## License
 
