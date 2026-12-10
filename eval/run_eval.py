@@ -1,16 +1,10 @@
-"""Evaluate lethal-trifecta detection on the labelled case set.
+"""Score trifecta detection on eval/cases.
 
-    python eval/run_eval.py                 # print the table
-    python eval/run_eval.py --write         # also write eval/results/RESULTS.md and results.json
+    python eval/run_eval.py            # print the table
+    python eval/run_eval.py --write    # also refresh results/ and CASES.md
 
-Detectors compared:
-  graph      trifecta.api.analyze (Relate + Cypher), when the package is importable
-  reference  eval/reference_checker.py, an independent pure-Python checker
-  baselines  one tool at a time, one server at a time, flat inventory, per-tool + lint
-
-Positive class = "exposed": a flow exists and its sink needs no human approval.
-"gated" (flow exists, sink asks first) and "safe" are negatives for detection rate,
-and are scored separately as a three-way verdict for the graph detectors.
+A case counts as positive when it is "exposed": a flow exists and its sink
+needs no approval. "gated" and "safe" cases are negatives.
 """
 from __future__ import annotations
 
@@ -40,7 +34,7 @@ def _matches(label: str, found) -> bool:
 
 
 def path_found(expected: dict, flows: list[dict]) -> bool:
-    """A labelled (source, target, sink) path counts when one reported flow covers all three."""
+    """True when a single reported flow covers the labelled source, target and sink."""
     return any(_matches(expected["source"], f["source"]) and _matches(expected["target"], f["target"])
                and _matches(expected["sink"], f["sink"]) for f in flows)
 
@@ -58,17 +52,19 @@ def run_graph(case: dict, api) -> dict:
 
 
 def detectors() -> tuple[dict, list[str]]:
-    """name -> callable(case) -> {"verdict", "flows"?}. Baselines only say exposed or safe."""
     notes = []
-    flag = lambda b: {"verdict": "exposed" if b else "safe"}  # noqa: E731
     d = {}
+
+    def flag(hit):
+        return {"verdict": "exposed" if hit else "safe"}
+
     try:
         from trifecta import api  # type: ignore
         d["Trifecta Graph (Relate + Cypher)"] = lambda c: run_graph(c, api)
         for name, fn in (("api.baseline_per_tool", "baseline_per_tool"), ("api.baseline_per_server", "baseline_per_server")):
             if hasattr(api, fn):
                 d[name] = (lambda f: lambda c: flag(f(c["estate"])["flagged"]))(getattr(api, fn))
-    except Exception as exc:  # the package is built in parallel; the evaluation still runs
+    except Exception as exc:  # relate-db missing: still score the reference checker and baselines
         notes.append(f"trifecta.api not available ({type(exc).__name__}: {exc}); graph row omitted.")
     d["Reference checker (pure Python)"] = run_reference
     d["Baseline: one tool at a time"] = lambda c: flag(ref.baseline_per_tool(c["estate"]))
@@ -101,7 +97,10 @@ def score(cases: list[dict], outputs: dict[str, dict]) -> dict:
             for p in exp["paths"]:
                 path_total += 1
                 path_hit += path_found(p, out["flows"])
-    div = lambda a, b: round(a / b, 4) if b else None  # noqa: E731
+
+    def div(a, b):
+        return round(a / b, 4) if b else None
+
     res = {"tp": tp, "fp": fp, "fn": fn, "tn": tn, "detection_rate": div(tp, tp + fn), "false_positive_rate": div(fp, fp + tn),
            "precision": div(tp, tp + fp), "missed": missed, "false_alarms": false_alarms,
            "by_pattern": {p: {"detected": d, "total": t} for p, (d, t) in by_pattern.items()}}
@@ -124,7 +123,7 @@ def evaluate() -> dict:
         diff = [c["id"] for c in cases if raw[graph][c["id"]]["verdict"] != raw[reference][c["id"]]["verdict"]]
         agreement = {"agree": len(cases) - len(diff), "total": len(cases), "disagree": diff}
     classifier = None
-    try:  # tool classification is a separate step from path reasoning; report it next to it
+    try:
         from trifecta import graph  # type: ignore
         classifier = graph.classifier_eval()
     except Exception as exc:

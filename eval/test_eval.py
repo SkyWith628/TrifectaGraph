@@ -1,4 +1,4 @@
-"""Checks on the evaluation set itself: case format, labels, and the scoring code."""
+"""Case format, label consistency and the scoring code."""
 import json
 import sys
 from pathlib import Path
@@ -42,7 +42,7 @@ def test_case_format(case):
         assert exp["verdict"] == "exposed" or exp.get("why")
     agents = case["estate"]["agents"]
     assert agents and all(a["id"] and a["servers"] for a in agents)
-    for a in agents:  # deterministic: nothing depends on host defaults
+    for a in agents:  # cases must not depend on host defaults
         assert a["host"] == "custom" and a["builtins"] is False and a["default_approval"] in ("auto", "ask")
         for s in a["servers"]:
             assert "tools" in s or s.get("kind") in ref.KB_TOOLS
@@ -121,7 +121,7 @@ def test_evaluation_runs_and_graph_beats_per_tool_baseline():
     assert d["Baseline: flat capability inventory"]["false_positive_rate"] > 0.3
     assert json.dumps(r) and run_eval.to_markdown(r)
     graph = d.get("Trifecta Graph (Relate + Cypher)")
-    if graph:  # the product under test (skipped only when relate-db is not installed)
+    if graph:  # absent only when relate-db is not installed
         assert graph["detection_rate"] == 1.0 and graph["false_positive_rate"] == 0.0, (graph["missed"], graph["false_alarms"])
         assert graph["three_way_accuracy"] == 1.0
         assert graph["paths_found"]["found"] == graph["paths_found"]["total"]

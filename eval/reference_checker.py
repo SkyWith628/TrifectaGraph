@@ -1,14 +1,7 @@
-"""Independent reference checker for the evaluation set.
+"""Second opinion for the eval set: a plain-Python trifecta check plus the naive baselines.
 
-Pure Python, no graph database. It reads the same estate JSON as
-`trifecta.api.analyze` (see SCHEMA.md) and decides whether a lethal-trifecta
-flow exists by fixed-point propagation. It exists for two reasons:
-
-1. the case labels can be verified without the product under test;
-2. the evaluation can report how often the Relate/Cypher detector and an
-   independently written checker agree.
-
-It also holds the naive baselines the graph detector is compared with.
+Reads the same estate JSON as trifecta.api.analyze but shares no code with it,
+so the labels can be checked without the thing being evaluated.
 """
 from __future__ import annotations
 
@@ -20,18 +13,18 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from trifecta.kb import RESOURCE_KINDS, SERVERS  # noqa: E402  (shared contract, data only)
+from trifecta.kb import RESOURCE_KINDS, SERVERS  # noqa: E402
 
 KB_TOOLS = {s["key"]: s["tools"] for s in SERVERS}
 DEFAULT_ATTRS = {"trust": "trusted", "sensitivity": "internal", "boundary": "internal"}
 
 
 class Estate:
-    """Flattened view of an estate: per agent, the tools it can call and their effects."""
+    """An estate flattened to (agent, server, tool, effects, approval) rows."""
 
     def __init__(self, estate: dict, honour_permissions: bool = True):
         self.overrides = {r["id"]: r for r in estate.get("resources", [])}
-        self.tools = []  # dicts: agent, server, tool, effects [(verb, resource)], approval
+        self.tools = []
         for agent in estate.get("agents", []):
             for server in agent.get("servers", []):
                 server_id = f"{agent['id']}/{server['name']}"
@@ -77,7 +70,7 @@ class Estate:
 
 
 def analyze(estate: dict) -> dict:
-    """Return {"verdict": exposed|gated|safe, "flows": [{agent, source, target, sink, gated, relayed}]}."""
+    """Verdict (exposed, gated or safe) and one flow per (agent, source, target, sink tool)."""
     e = Estate(estate)
     reads = {a: {f"subagent:{a}"} for a in e.agents}
     writes = {a: set() for a in e.agents}
@@ -88,7 +81,7 @@ def analyze(estate: dict) -> dict:
             elif verb == "write":
                 writes[t["agent"]].add(res)
     resources = {r for t in e.tools for _, r in t["effects"]} | {r for s in reads.values() for r in s}
-    # For every resource: which attacker-writable sources can reach it, which private data can end up in it.
+    # taint[r]: untrusted sources whose text can end up in r. secret[r]: private data that can.
     taint = {r: ({r} if e.untrusted(r) else set()) for r in resources}
     secret = {r: ({r} if e.private(r) else set()) for r in resources}
     changed = True
@@ -125,10 +118,8 @@ def analyze(estate: dict) -> dict:
     return {"verdict": verdict, "flows": flows}
 
 
-# ---------------------------------------------------------------------------
-# Baselines: what a checker sees when it looks at one tool, one server, or a
-# flat inventory. They ignore agents, approvals and deny lists on purpose.
-# ---------------------------------------------------------------------------
+# Baselines ignore agents, approvals and deny lists on purpose: that is the
+# information a per-tool or per-server scanner does not have.
 def _legs(e: Estate, effects) -> tuple[bool, bool, bool]:
     return (any(v == "read" and e.untrusted(r) for v, r in effects),
             any(v == "read" and e.private(r) for v, r in effects),
@@ -154,7 +145,7 @@ def baseline_inventory(estate: dict) -> bool:
 
 
 def baseline_lint(case: dict) -> bool:
-    """Per-tool check plus the two lints single-tool scanners add: known advisory, unvetted server."""
+    """Per-tool check, plus flagging any known advisory or unvetted server."""
     estate = case["estate"]
     e = Estate(estate, honour_permissions=False)
     unvetted = any(r.startswith("tooldesc") for t in e.tools for v, r in t["effects"] if v == "read")
