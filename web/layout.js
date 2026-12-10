@@ -1,6 +1,5 @@
-// Deterministic force layout with three bands. Resources outside your control sit along
-// the top, private data along the bottom, agents in a row between them. Every flow then
-// reads the same way: down from the outside, through an agent to the data, and back out.
+// Force layout with a fixed seed, so the picture is the same on every load.
+// Outside resources are pinned to the top band, private data to the bottom, agents in between.
 (function (root) {
   "use strict";
 
@@ -20,7 +19,6 @@
     };
   }
 
-  // Where a resource belongs: "outside", "private" or "inside".
   function zoneOf(node) {
     const r = node.roles;
     if (r.has("external") || (r.has("untrusted") && !r.has("private"))) return "outside";

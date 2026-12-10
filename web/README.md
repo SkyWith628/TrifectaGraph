@@ -1,57 +1,43 @@
-# web/ : the TrifectaGraph screen
+# web/
 
-One static page that reads the report JSON described in [`SCHEMA.md`](../SCHEMA.md) and
-shows three things:
-
-1. **Flows, worst first.** Every way untrusted content can reach private data and leave.
-2. **The path.** Pick a flow and the graph lights up its legs: amber for untrusted input,
-   violet for private data, red for the way out. The panel on the right says which tool
-   makes each leg possible, on which server, and whether a human has to approve the call.
-3. **What if.** Set any tool or server to "Ask first" or "Off" and watch what happens:
-   flows that lose a leg are cut, flows whose exit now asks a human count as gated.
-   "Apply the smallest fix" plays the report's `fix_plan` one step at a time.
-
-The header counts open flows and, separately, the ones that run with no approval at all.
-The overview also says what changed since the previous scan.
-
-"Browse the Cypher" shows the query behind the answer.
-
-## Run it
+The TrifectaGraph screen: one static page that reads the report JSON from
+[`SCHEMA.md`](../SCHEMA.md). No build step, no CDN, no keys.
 
 ```bash
-python -m trifecta web        # http://127.0.0.1:8770, live report and what-if from the engine
+python -m trifecta web              # http://127.0.0.1:8770, live report
+python -m http.server -d web 8770   # without the engine: committed sample report
 ```
 
-No build step, no CDN, no keys. Without the engine the page still works:
+Opening `web/index.html` from disk works too, and you can drop any report JSON on the page.
 
-```bash
-python -m http.server -d web 8770   # serves the committed sample report
-```
+## What you get
 
-or open `web/index.html` straight from disk, or drop any report JSON on the page.
+- **Flows, worst first.** Pick one and the graph lights up its legs: amber for untrusted
+  input, violet for private data, red for the way out. The right panel names the tool,
+  the server and whether a human has to approve the call.
+- **What if.** Set a tool or server to "Ask first" or "Off". Flows that lose a leg are
+  cut; flows whose exit now asks a human count as gated. "Apply the smallest fix" plays
+  the report's `fix_plan` step by step.
+- **Since the last scan.** New servers, new flows, flows that lost their approval gate.
+- **Cypher.** The query behind each answer, with result rows when the engine is running.
 
-## Where the data comes from
+## Data sources
 
-The page tries, in order: `?report=<url>`, `GET api/report`, `sample-report.json`, and
-finally the copy embedded in `sample-report.js` (browsers will not fetch JSON from
-`file://`). After changing `sample-report.json`, refresh the embedded copy:
+Tried in order: `?report=<url>`, `GET api/report`, `sample-report.json`, then the copy in
+`sample-report.js` (browsers will not fetch JSON from `file://`). After changing
+`sample-report.json`, run `node web/tools/build-sample.mjs`.
 
-```bash
-node web/tools/build-sample.mjs
-```
-
-What-if is computed in the page (a flow is cut when the server of its entry or exit leg
-is off, when every tool listed for that leg is off, or when every server it can read
-private data through is off; it is gated when its exit asks first). When
-`api/report?exclude=<id>,<id>&ask=<id>` is available the page asks the engine as well and
-shows its answer.
+What-if is computed in the page so it stays instant. A flow is cut when its entry or exit
+server is off, when every tool listed for that leg is off, or when every server it can
+read private data through is off. It is gated when its exit asks first. If
+`api/report?exclude=...&ask=...` is reachable, the engine's answer replaces the local one.
 
 ## Files
 
-| File | What it holds |
+| File | |
 |---|---|
-| `index.html`, `styles.css` | Markup and look. Fonts are IBM Plex (OFL), vendored in `fonts/`. |
+| `index.html`, `styles.css` | Markup and styles. IBM Plex (OFL) is vendored in `fonts/`. |
 | `logic.js` | Report parsing, what-if, cut-point ranking. No DOM. |
-| `layout.js` | Deterministic force layout: outside world on top, agents in the middle, private data at the bottom. |
+| `layout.js` | Force layout with a fixed seed. |
 | `app.js` | Rendering and interaction. Report text is never inserted as HTML. |
 | `test/logic.test.mjs` | `node --test web/test/*.mjs` |

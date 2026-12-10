@@ -1,11 +1,8 @@
-// Pure data logic for the TrifectaGraph UI: reading the report JSON (see SCHEMA.md,
-// "Output: the report JSON"), working out which flows survive when tools or servers
-// are turned off, and turning a flow's path into drawable, coloured segments.
-// No DOM here, so it runs under `node --test` as well as in the browser.
+// Report parsing and what-if rules (report shape: SCHEMA.md). No DOM in here, so the
+// same file runs in the browser and under `node --test`.
 (function (root) {
   "use strict";
 
-  // The three legs of the trifecta, plus the hop between agents.
   const LEGS = ["untrusted", "relay", "private", "exfil"];
   const SEVERITY_ORDER = { critical: 0, high: 1, medium: 2, low: 3 };
 
@@ -47,7 +44,6 @@
       pair.set(key(from, to, edge.type), edge);
     });
 
-    // Who owns what: server -> agent, tool -> server.
     const parent = new Map();
     for (const e of edges) if (e.type === "USES" || e.type === "EXPOSES") parent.set(e.to, e.from);
     for (const n of nodes) {
@@ -56,7 +52,7 @@
       if ((n.kind === "tool" || n.kind === "server") && cut > 0 && byId.has(n.id.slice(0, cut))) parent.set(n.id, n.id.slice(0, cut));
     }
 
-    // What a resource is in the story. Read from its properties, topped up from flow paths.
+    // Older reports leave these properties out; normalizeFlow fills the gaps from path roles.
     for (const n of nodes) {
       if (n.kind !== "resource") continue;
       if (n.props.trust === "untrusted") n.roles.add("untrusted");
@@ -144,7 +140,6 @@
     return flow;
   }
 
-  // Which leg(s) a path edge belongs to, and which way the information moves along it.
   function classify(edge, roles) {
     const ra = roles.get(edge.from) || new Set();
     const rb = roles.get(edge.to) || new Set();
@@ -231,7 +226,6 @@
     for (let i = 0; i + 1 < list.length; i++) push(leg, list[i], list[i + 1]);
   }
 
-  // The tool of `agent` that writes to / reads from the shared resource, if the graph shows it.
   function relayTool(model, agent, via, names, type) {
     for (const e of model.edges) {
       if (e.type !== type) continue;
@@ -269,9 +263,8 @@
     return null;
   }
 
-  // Local what-if. `what` is { off: Set, ask: Set }. When the page is served by
-  // `python -m trifecta web`, the app asks /api/report?exclude=&ask= as well and passes
-  // the engine's answer as `remote` (flow id -> { gated }); flows missing from it are cut.
+  // `remote` is the engine's answer from /api/report?exclude=&ask= (flow id -> { gated }).
+  // When present it wins over the local rule; flows missing from it count as cut.
   function evaluate(model, what, remote) {
     const off = (what && what.off) || new Set();
     const ask = (what && what.ask) || new Set();
@@ -306,7 +299,6 @@
         breaks: Number(c.breaks) || 0,
       }));
     const one = (id) => ({ off: new Set([id]) });
-    // No list in the report: every tool and server that some flow depends on.
     const rows = [];
     for (const n of model.nodes) {
       if (n.kind !== "tool" && n.kind !== "server") continue;
@@ -318,7 +310,7 @@
     return rows;
   }
 
-  // Ranked cut points: `breaks` as the report counts it, `removes` among flows open right now.
+  // `breaks` is the report's count on the untouched estate, `removes` is against what is open now.
   function cutPoints(model, what, remote) {
     const off = (what && what.off) || new Set();
     const ask = (what && what.ask) || new Set();
@@ -358,14 +350,13 @@
     }
   }
 
-  // Everything switched off by `off`: the ids themselves plus the tools of an off server.
   function offNodes(model, off) {
     const out = new Set(off);
     for (const n of model.nodes) if (n.kind === "tool" && off.has(model.parent.get(n.id))) out.add(n.id);
     return out;
   }
 
-  // Nodes worth drawing by default: everything except tools and resources no flow touches.
+  // Default view: skip tools and resources that no flow touches.
   function relevantNodes(model) {
     const keep = new Set();
     for (const f of model.flows) {

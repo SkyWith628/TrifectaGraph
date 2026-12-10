@@ -40,7 +40,6 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 a { color: var(--text); text-underline-offset: 3px; }
 code, .mono { font-family: var(--mono); font-size: 0.93em; }
 
-/* Top bar ------------------------------------------------------------------ */
 .top {
   display: grid;
   grid-template-columns: minmax(250px, 1fr) auto minmax(250px, 1fr);
@@ -74,7 +73,6 @@ code, .mono { font-family: var(--mono); font-size: 0.93em; }
 #tally-fill-gated { background: var(--muted); }
 .top-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
-/* Buttons ------------------------------------------------------------------- */
 .ghost, .solid {
   border: 1px solid var(--line); background: transparent; border-radius: 6px;
   padding: 7px 12px; font-size: 13px; font-weight: 500; white-space: nowrap;
@@ -87,7 +85,6 @@ button:disabled { opacity: 0.4; cursor: default; }
 .link { border: 0; background: none; padding: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; font-size: 12.5px; }
 .link:hover { color: var(--text); }
 
-/* Shell --------------------------------------------------------------------- */
 .layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 296px minmax(0, 1fr) 348px; }
 .rail { background: var(--panel); min-height: 0; display: flex; flex-direction: column; }
 .rail-left { border-right: 1px solid var(--line-soft); }
@@ -102,7 +99,6 @@ button:disabled { opacity: 0.4; cursor: default; }
 }
 .filters button[aria-pressed="true"] { background: var(--text); color: var(--ink); border-color: var(--text); font-weight: 500; }
 
-/* Flow list ----------------------------------------------------------------- */
 .flows { overflow-y: auto; flex: 1; padding: 0 8px 12px; }
 .flow {
   display: block; width: 100%; text-align: left; border: 1px solid transparent; background: none;
@@ -127,7 +123,6 @@ button:disabled { opacity: 0.4; cursor: default; }
 .flow.is-cut .cut-note, .flow.is-gated .cut-note { display: block; }
 .warn-tag { color: var(--out); border-color: var(--out); }
 
-/* Stage --------------------------------------------------------------------- */
 .stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--ink); }
 #graph { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; user-select: none; }
 #graph.panning { cursor: grabbing; }
@@ -228,7 +223,6 @@ button:disabled { opacity: 0.4; cursor: default; }
 .drop { border: 2px dashed var(--text); background: rgba(13, 23, 39, 0.9); z-index: 5; }
 .error { background: var(--ink); color: var(--muted); z-index: 4; white-space: pre-line; }
 
-/* Right rail ---------------------------------------------------------------- */
 .detail { flex: 1 1 44%; min-height: 0; overflow-y: auto; padding: 14px 16px 16px; border-bottom: 1px solid var(--line-soft); }
 .detail .back { margin-bottom: 10px; }
 .detail .meta { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
@@ -317,7 +311,6 @@ button:disabled { opacity: 0.4; cursor: default; }
 .diff .scan b { font-weight: 500; color: #c3cfe2; }
 .diff .link { margin-top: 6px; }
 
-/* Cypher dialog ------------------------------------------------------------- */
 dialog {
   width: min(860px, 92vw); max-height: 86vh; background: var(--panel); color: var(--text); border: 1px solid var(--faint);
   border-radius: 10px; padding: 18px 20px 20px; box-shadow: 0 30px 80px rgba(2, 6, 14, 0.7);
@@ -339,7 +332,6 @@ dialog::backdrop { background: rgba(5, 10, 20, 0.62); }
 .rows th, .rows td { text-align: left; padding: 4px 10px 4px 0; border-bottom: 1px solid var(--line-soft); white-space: nowrap; max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
 .rows th { color: var(--muted); font-weight: 500; }
 
-/* Narrow screens ------------------------------------------------------------ */
 @media (max-width: 1080px) {
   body { overflow: auto; }
   .top { grid-template-columns: 1fr; gap: 12px; }
