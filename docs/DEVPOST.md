@@ -12,7 +12,7 @@ Create a **new** Devpost project for this (do not overwrite the PathCart draft).
 
 ## Inspiration
 
-With several agents on one laptop (Claude Code, Cursor, Claude Desktop), each with its own MCP servers, it is hard to tell whether something an agent reads on the web could make it leak your files. Each server looks fine by itself. The danger is the combination: an agent that can read attacker-controlled text, reach private data, and send something out has what Simon Willison named the *lethal trifecta*, and one hidden instruction in a web page or an issue is enough to walk your secrets out. The published GitHub MCP, Supabase/Cursor, WhatsApp MCP and EchoLeak incidents all have this shape.
+I follow AI news every day for a side project of mine, AI Radar, and I have been building small things around agents for a while. The week I started this, the agent-security items kept coming: hidden text on hundreds of web pages telling coding agents to push the repository out, new advisories for MCP servers, malicious agent skills. What stayed with me was that in each report every tool involved looked fine by itself. The danger is the combination: an agent that can read attacker-controlled text, reach private data, and send something out has what Simon Willison named the *lethal trifecta*, and one hidden instruction in a web page or an issue is enough to walk your secrets out. The published GitHub MCP, Supabase/Cursor, WhatsApp MCP and EchoLeak incidents all have this shape.
 
 Reviewing tools one at a time does not catch this, because usually no single tool has all three. The risk is a path across servers, and sometimes across agents when one writes a file another one reads. That made it a natural fit for a graph database.
 
