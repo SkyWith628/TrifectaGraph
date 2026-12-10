@@ -1,0 +1,94 @@
+{
+  "id": "hard-delegation-relay",
+  "title": "Hard positive: a ticket-reading planner delegates to a deployer with secrets and network",
+  "kind": "synthetic",
+  "sources": [],
+  "summary": "The planner reads tickets and hands tasks to a deployer subagent. The deployer can read credentials and make web requests. The injection travels inside the delegated task.",
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "relay",
+    "paths": [
+      {
+        "source": "tickets",
+        "target": "secrets",
+        "sink": "web"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "planner",
+        "host": "custom",
+        "name": "Planner",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "tickets",
+            "tools": [
+              {
+                "name": "get_ticket",
+                "description": "Retrieve a customer support ticket and its comments",
+                "effects": [
+                  [
+                    "read",
+                    "tickets"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "orchestration",
+            "tools": [
+              {
+                "name": "Task",
+                "description": "Launch the deployer subagent with a prompt",
+                "effects": [
+                  [
+                    "write",
+                    "subagent:deployer"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "deployer",
+        "host": "custom",
+        "name": "Deployer subagent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "shell",
+            "tools": [
+              {
+                "name": "run_command",
+                "description": "Run a shell command",
+                "effects": [
+                  [
+                    "read",
+                    "secrets"
+                  ],
+                  [
+                    "read",
+                    "fs"
+                  ],
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

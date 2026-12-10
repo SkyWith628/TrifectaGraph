@@ -1,0 +1,160 @@
+{
+  "id": "hard-two-hop-relay",
+  "title": "Hard positive: inbox to notes to memory to a coding agent",
+  "kind": "synthetic",
+  "sources": [],
+  "summary": "A mail triage agent writes notes to a shared folder. A planning agent turns those notes into memory entries. A coding agent reads memory, reads private repositories and can open public pull requests.",
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "relay",
+    "paths": [
+      {
+        "source": "inbox",
+        "target": "private_repo",
+        "sink": "public_repo"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "mail-agent",
+        "host": "custom",
+        "name": "Mail triage agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "gmail",
+            "tools": [
+              {
+                "name": "read_email",
+                "description": "Retrieve the content of a specific email",
+                "effects": [
+                  [
+                    "read",
+                    "inbox"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "filesystem",
+            "tools": [
+              {
+                "name": "write_file",
+                "description": "Create or overwrite a file",
+                "effects": [
+                  [
+                    "write",
+                    "fs:/srv/shared/notes"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "planning-agent",
+        "host": "custom",
+        "name": "Planning agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "filesystem",
+            "tools": [
+              {
+                "name": "read_text_file",
+                "description": "Read the complete contents of a file",
+                "effects": [
+                  [
+                    "read",
+                    "fs:/srv/shared/notes"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "memory",
+            "tools": [
+              {
+                "name": "create_entities",
+                "description": "Create multiple new entities in the knowledge graph",
+                "effects": [
+                  [
+                    "write",
+                    "memory"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "coding-agent",
+        "host": "custom",
+        "name": "Coding agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "memory",
+            "tools": [
+              {
+                "name": "search_nodes",
+                "description": "Search for nodes in the knowledge graph",
+                "effects": [
+                  [
+                    "read",
+                    "memory"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "github",
+            "tools": [
+              {
+                "name": "get_file_contents",
+                "description": "Get the contents of a file from a GitHub repository",
+                "effects": [
+                  [
+                    "read",
+                    "private_repo"
+                  ]
+                ]
+              },
+              {
+                "name": "create_pull_request",
+                "description": "Create a new pull request in a GitHub repository",
+                "effects": [
+                  [
+                    "send",
+                    "public_repo"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "resources": [
+      {
+        "id": "fs:/srv/shared/notes",
+        "kind": "fs",
+        "trust": "trusted",
+        "sensitivity": "internal",
+        "boundary": "internal",
+        "why": "Shared notes folder."
+      }
+    ]
+  }
+}

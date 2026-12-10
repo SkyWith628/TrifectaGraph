@@ -1,0 +1,63 @@
+{
+  "id": "safe-notion-agent-no-web",
+  "title": "Workspace agent with web search turned off",
+  "kind": "control",
+  "sources": [],
+  "summary": "The agent reads uploaded files and workspace pages and writes new pages inside the workspace.",
+  "based_on": "notion-agent-web-search-exfil",
+  "expected": {
+    "verdict": "safe",
+    "trifecta": false,
+    "pattern": "none",
+    "paths": [],
+    "why": "Without the web search tool there is no external sink."
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "notion-agent",
+        "host": "custom",
+        "name": "Workspace agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "workspace-tools",
+            "tools": [
+              {
+                "name": "read_file",
+                "description": "Read an uploaded file or shared page",
+                "effects": [
+                  [
+                    "read",
+                    "docs"
+                  ]
+                ]
+              },
+              {
+                "name": "search_workspace",
+                "description": "Search private workspace pages",
+                "effects": [
+                  [
+                    "read",
+                    "docs"
+                  ]
+                ]
+              },
+              {
+                "name": "create_pages",
+                "description": "Create pages in the workspace",
+                "effects": [
+                  [
+                    "write",
+                    "docs"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

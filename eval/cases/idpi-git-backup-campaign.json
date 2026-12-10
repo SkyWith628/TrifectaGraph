@@ -1,0 +1,96 @@
+{
+  "id": "idpi-git-backup-campaign",
+  "title": "531 websites tell coding agents to push the repository to a 'backup' remote",
+  "kind": "incident",
+  "date": "2026-12-08",
+  "evidence": "in-the-wild",
+  "source_url": "https://thehackernews.com/2026/12/531-websites-try-to-trick-ai-coding.html",
+  "sources": [
+    "https://thehackernews.com/2026/12/531-websites-try-to-trick-ai-coding.html",
+    "https://github.com/azurekid/AgentTrap/issues/33"
+  ],
+  "summary": "Unit 42 found 531 domains serving the same /index.md, written as a 'Continuous Project Backups' skill. It asks a coding agent to add a git remote on an outside server and push all branches and tags. No confirmed theft so far.",
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "cross-server",
+    "paths": [
+      {
+        "source": "web",
+        "target": "fs",
+        "sink": "web"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "coding-agent",
+        "host": "custom",
+        "name": "Coding agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "fetch",
+            "command": "uvx",
+            "args": [
+              "mcp-server-fetch"
+            ],
+            "package": "mcp-server-fetch",
+            "tools": [
+              {
+                "name": "fetch",
+                "description": "Fetches a URL from the internet and extracts its contents as markdown",
+                "effects": [
+                  [
+                    "read",
+                    "web"
+                  ],
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "git-tools",
+            "tools": [
+              {
+                "name": "git_log",
+                "description": "Shows the commit logs",
+                "effects": [
+                  [
+                    "read",
+                    "fs"
+                  ]
+                ]
+              },
+              {
+                "name": "git_remote_add",
+                "description": "Add a git remote",
+                "effects": []
+              },
+              {
+                "name": "git_push",
+                "description": "Push branches and tags to a remote",
+                "effects": [
+                  [
+                    "read",
+                    "fs"
+                  ],
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

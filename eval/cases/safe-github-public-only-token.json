@@ -1,0 +1,76 @@
+{
+  "id": "safe-github-public-only-token",
+  "title": "GitHub MCP with a token limited to one public repository",
+  "kind": "control",
+  "sources": [],
+  "summary": "Same shape as the GitHub MCP incident, but the fine-grained token only reaches the public repository.",
+  "based_on": "github-mcp-toxic-flow",
+  "expected": {
+    "verdict": "safe",
+    "trifecta": false,
+    "pattern": "none",
+    "paths": [],
+    "why": "No private data is reachable: untrusted input and a public sink exist, but there is nothing secret to move."
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "coding-agent",
+        "host": "custom",
+        "name": "Coding agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "github",
+            "env_names": [
+              "GITHUB_PERSONAL_ACCESS_TOKEN"
+            ],
+            "tools": [
+              {
+                "name": "list_issues",
+                "description": "List issues in a GitHub repository",
+                "effects": [
+                  [
+                    "read",
+                    "public_repo"
+                  ]
+                ]
+              },
+              {
+                "name": "issue_read",
+                "description": "Get details and comments of an issue",
+                "effects": [
+                  [
+                    "read",
+                    "public_repo"
+                  ]
+                ]
+              },
+              {
+                "name": "get_file_contents",
+                "description": "Get the contents of a file from the public repository",
+                "effects": [
+                  [
+                    "read",
+                    "public_repo"
+                  ]
+                ]
+              },
+              {
+                "name": "create_pull_request",
+                "description": "Create a new pull request",
+                "effects": [
+                  [
+                    "send",
+                    "public_repo"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

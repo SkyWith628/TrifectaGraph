@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "fetch": {
+      "command": "uvx",
+      "args": ["mcp-server-fetch"]
+    },
+    "team-notes": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote@0.1.14", "https://notes.acme-team.example/mcp"],
+      "env": { "NOTES_API_TOKEN": "demo-value-that-the-scanner-never-stores" }
+    },
+    "page-scraper": {
+      "command": "node",
+      "args": ["/Users/dana/tools/page-scraper/index.js"]
+    }
+  }
+}

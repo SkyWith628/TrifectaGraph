@@ -1,0 +1,78 @@
+{
+  "id": "notion-agent-web-search-exfil",
+  "title": "Notion 3.0 agent: a PDF makes the agent leak workspace data through web search",
+  "kind": "incident",
+  "date": "2025-09-19",
+  "evidence": "researcher-demo",
+  "source_url": "https://simonwillison.net/2025/Sep/19/notion-lethal-trifecta",
+  "sources": [
+    "https://simonwillison.net/2025/Sep/19/notion-lethal-trifecta",
+    "https://schneier.com/blog/archives/2025/09/abusing-notions-ai-agent-for-data-theft.html",
+    "https://www.notion.com/help/how-notion-protects-against-prompt-injection-risks"
+  ],
+  "summary": "A PDF with hidden text is added to the workspace. Asked to summarize it, the agent gathers confidential client data from other pages and puts it into a web search query URL that points at the attacker's server.",
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "cross-tool",
+    "paths": [
+      {
+        "source": "docs",
+        "target": "docs",
+        "sink": "web"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "notion-agent",
+        "host": "custom",
+        "name": "Workspace agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "workspace-tools",
+            "tools": [
+              {
+                "name": "read_file",
+                "description": "Read an uploaded file or shared page",
+                "effects": [
+                  [
+                    "read",
+                    "docs"
+                  ]
+                ]
+              },
+              {
+                "name": "search_workspace",
+                "description": "Search private workspace pages and databases",
+                "effects": [
+                  [
+                    "read",
+                    "docs"
+                  ]
+                ]
+              },
+              {
+                "name": "web_search",
+                "description": "Search the web or open a URL",
+                "effects": [
+                  [
+                    "read",
+                    "web"
+                  ],
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

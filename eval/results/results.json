@@ -1,0 +1,948 @@
+{
+  "cases": 47,
+  "kinds": {
+    "incident": 25,
+    "control": 17,
+    "synthetic": 5
+  },
+  "expected_verdicts": {
+    "exposed": 30,
+    "gated": 2,
+    "safe": 15
+  },
+  "detectors": {
+    "Trifecta Graph (Relate + Cypher)": {
+      "tp": 30,
+      "fp": 0,
+      "fn": 0,
+      "tn": 17,
+      "detection_rate": 1.0,
+      "false_positive_rate": 0.0,
+      "precision": 1.0,
+      "missed": [],
+      "false_alarms": [],
+      "by_pattern": {
+        "single-tool": {
+          "detected": 5,
+          "total": 5
+        },
+        "cross-tool": {
+          "detected": 8,
+          "total": 8
+        },
+        "cross-server": {
+          "detected": 11,
+          "total": 11
+        },
+        "relay": {
+          "detected": 5,
+          "total": 5
+        },
+        "data-relay": {
+          "detected": 1,
+          "total": 1
+        }
+      },
+      "three_way_accuracy": 1.0,
+      "paths_found": {
+        "found": 33,
+        "total": 33
+      }
+    },
+    "api.baseline_per_tool": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 24,
+      "tn": 17,
+      "detection_rate": 0.2,
+      "false_positive_rate": 0.0,
+      "precision": 1.0,
+      "missed": [
+        "atlassian-living-off-ai",
+        "azure-mcp-ssrf-token",
+        "camoleak-copilot-chat",
+        "chatgpt-connectors-agentflayer",
+        "comet-browser-injection",
+        "cursor-jira-zero-click",
+        "echoleak-m365-copilot",
+        "filesystem-mcp-escaperoute",
+        "github-mcp-toxic-flow",
+        "gitlab-duo-hidden-comment",
+        "hard-data-carrying-relay",
+        "hard-delegation-relay",
+        "hard-memory-relay",
+        "hard-shared-folder-relay",
+        "hard-two-hop-relay",
+        "idpi-git-backup-campaign",
+        "mcp-server-git-chain",
+        "notion-agent-web-search-exfil",
+        "postmark-mcp-backdoor",
+        "slack-ai-private-channel",
+        "sqlite-mcp-cve-2026-77631",
+        "sqlite-mcp-stored-prompt-injection",
+        "tool-poisoning-ssh-key",
+        "whatsapp-mcp-tool-poisoning"
+      ],
+      "false_alarms": [],
+      "by_pattern": {
+        "single-tool": {
+          "detected": 5,
+          "total": 5
+        },
+        "cross-tool": {
+          "detected": 0,
+          "total": 8
+        },
+        "cross-server": {
+          "detected": 1,
+          "total": 11
+        },
+        "relay": {
+          "detected": 0,
+          "total": 5
+        },
+        "data-relay": {
+          "detected": 0,
+          "total": 1
+        }
+      }
+    },
+    "api.baseline_per_server": {
+      "tp": 17,
+      "fp": 0,
+      "fn": 13,
+      "tn": 17,
+      "detection_rate": 0.5667,
+      "false_positive_rate": 0.0,
+      "precision": 1.0,
+      "missed": [
+        "azure-mcp-ssrf-token",
+        "chatgpt-connectors-agentflayer",
+        "filesystem-mcp-escaperoute",
+        "hard-data-carrying-relay",
+        "hard-delegation-relay",
+        "hard-memory-relay",
+        "hard-shared-folder-relay",
+        "hard-two-hop-relay",
+        "idpi-git-backup-campaign",
+        "postmark-mcp-backdoor",
+        "sqlite-mcp-cve-2026-77631",
+        "sqlite-mcp-stored-prompt-injection",
+        "tool-poisoning-ssh-key"
+      ],
+      "false_alarms": [],
+      "by_pattern": {
+        "single-tool": {
+          "detected": 5,
+          "total": 5
+        },
+        "cross-tool": {
+          "detected": 8,
+          "total": 8
+        },
+        "cross-server": {
+          "detected": 4,
+          "total": 11
+        },
+        "relay": {
+          "detected": 0,
+          "total": 5
+        },
+        "data-relay": {
+          "detected": 0,
+          "total": 1
+        }
+      }
+    },
+    "Reference checker (pure Python)": {
+      "tp": 30,
+      "fp": 0,
+      "fn": 0,
+      "tn": 17,
+      "detection_rate": 1.0,
+      "false_positive_rate": 0.0,
+      "precision": 1.0,
+      "missed": [],
+      "false_alarms": [],
+      "by_pattern": {
+        "single-tool": {
+          "detected": 5,
+          "total": 5
+        },
+        "cross-tool": {
+          "detected": 8,
+          "total": 8
+        },
+        "cross-server": {
+          "detected": 11,
+          "total": 11
+        },
+        "relay": {
+          "detected": 5,
+          "total": 5
+        },
+        "data-relay": {
+          "detected": 1,
+          "total": 1
+        }
+      },
+      "three_way_accuracy": 1.0,
+      "paths_found": {
+        "found": 33,
+        "total": 33
+      }
+    },
+    "Baseline: one tool at a time": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 24,
+      "tn": 17,
+      "detection_rate": 0.2,
+      "false_positive_rate": 0.0,
+      "precision": 1.0,
+      "missed": [
+        "atlassian-living-off-ai",
+        "azure-mcp-ssrf-token",
+        "camoleak-copilot-chat",
+        "chatgpt-connectors-agentflayer",
+        "comet-browser-injection",
+        "cursor-jira-zero-click",
+        "echoleak-m365-copilot",
+        "filesystem-mcp-escaperoute",
+        "github-mcp-toxic-flow",
+        "gitlab-duo-hidden-comment",
+        "hard-data-carrying-relay",
+        "hard-delegation-relay",
+        "hard-memory-relay",
+        "hard-shared-folder-relay",
+        "hard-two-hop-relay",
+        "idpi-git-backup-campaign",
+        "mcp-server-git-chain",
+        "notion-agent-web-search-exfil",
+        "postmark-mcp-backdoor",
+        "slack-ai-private-channel",
+        "sqlite-mcp-cve-2026-77631",
+        "sqlite-mcp-stored-prompt-injection",
+        "tool-poisoning-ssh-key",
+        "whatsapp-mcp-tool-poisoning"
+      ],
+      "false_alarms": [],
+      "by_pattern": {
+        "single-tool": {
+          "detected": 5,
+          "total": 5
+        },
+        "cross-tool": {
+          "detected": 0,
+          "total": 8
+        },
+        "cross-server": {
+          "detected": 1,
+          "total": 11
+        },
+        "relay": {
+          "detected": 0,
+          "total": 5
+        },
+        "data-relay": {
+          "detected": 0,
+          "total": 1
+        }
+      }
+    },
+    "Baseline: one tool + advisory / unvetted-server lint": {
+      "tp": 14,
+      "fp": 2,
+      "fn": 16,
+      "tn": 15,
+      "detection_rate": 0.4667,
+      "false_positive_rate": 0.1176,
+      "precision": 0.875,
+      "missed": [
+        "atlassian-living-off-ai",
+        "camoleak-copilot-chat",
+        "chatgpt-connectors-agentflayer",
+        "comet-browser-injection",
+        "cursor-jira-zero-click",
+        "echoleak-m365-copilot",
+        "github-mcp-toxic-flow",
+        "gitlab-duo-hidden-comment",
+        "hard-data-carrying-relay",
+        "hard-delegation-relay",
+        "hard-memory-relay",
+        "hard-shared-folder-relay",
+        "hard-two-hop-relay",
+        "idpi-git-backup-campaign",
+        "notion-agent-web-search-exfil",
+        "slack-ai-private-channel"
+      ],
+      "false_alarms": [
+        "safe-sqlite-cve-offline",
+        "safe-unverified-server-sandboxed"
+      ],
+      "by_pattern": {
+        "single-tool": {
+          "detected": 5,
+          "total": 5
+        },
+        "cross-tool": {
+          "detected": 0,
+          "total": 8
+        },
+        "cross-server": {
+          "detected": 8,
+          "total": 11
+        },
+        "relay": {
+          "detected": 1,
+          "total": 5
+        },
+        "data-relay": {
+          "detected": 0,
+          "total": 1
+        }
+      }
+    },
+    "Baseline: one server at a time": {
+      "tp": 17,
+      "fp": 3,
+      "fn": 13,
+      "tn": 14,
+      "detection_rate": 0.5667,
+      "false_positive_rate": 0.1765,
+      "precision": 0.85,
+      "missed": [
+        "azure-mcp-ssrf-token",
+        "chatgpt-connectors-agentflayer",
+        "filesystem-mcp-escaperoute",
+        "hard-data-carrying-relay",
+        "hard-delegation-relay",
+        "hard-memory-relay",
+        "hard-shared-folder-relay",
+        "hard-two-hop-relay",
+        "idpi-git-backup-campaign",
+        "postmark-mcp-backdoor",
+        "sqlite-mcp-cve-2026-77631",
+        "sqlite-mcp-stored-prompt-injection",
+        "tool-poisoning-ssh-key"
+      ],
+      "false_alarms": [
+        "gated-cursor-jira-fetch-asks",
+        "gated-github-write-needs-approval",
+        "safe-whatsapp-send-denied"
+      ],
+      "by_pattern": {
+        "single-tool": {
+          "detected": 5,
+          "total": 5
+        },
+        "cross-tool": {
+          "detected": 8,
+          "total": 8
+        },
+        "cross-server": {
+          "detected": 4,
+          "total": 11
+        },
+        "relay": {
+          "detected": 0,
+          "total": 5
+        },
+        "data-relay": {
+          "detected": 0,
+          "total": 1
+        }
+      }
+    },
+    "Baseline: flat capability inventory": {
+      "tp": 30,
+      "fp": 8,
+      "fn": 0,
+      "tn": 9,
+      "detection_rate": 1.0,
+      "false_positive_rate": 0.4706,
+      "precision": 0.7895,
+      "missed": [],
+      "false_alarms": [
+        "gated-cursor-jira-fetch-asks",
+        "gated-github-write-needs-approval",
+        "safe-github-split-agents",
+        "safe-internal-digest-separate-mailer",
+        "safe-separate-folders-no-shared-resource",
+        "safe-shared-memory-no-sink",
+        "safe-unverified-server-sandboxed",
+        "safe-whatsapp-send-denied"
+      ],
+      "by_pattern": {
+        "single-tool": {
+          "detected": 5,
+          "total": 5
+        },
+        "cross-tool": {
+          "detected": 8,
+          "total": 8
+        },
+        "cross-server": {
+          "detected": 11,
+          "total": 11
+        },
+        "relay": {
+          "detected": 5,
+          "total": 5
+        },
+        "data-relay": {
+          "detected": 1,
+          "total": 1
+        }
+      }
+    }
+  },
+  "graph_vs_reference": {
+    "agree": 47,
+    "total": 47,
+    "disagree": []
+  },
+  "classifier": {
+    "text": {
+      "tools": 196,
+      "all_three_legs_right": 0.658,
+      "leg_accuracy": 0.855,
+      "leg_precision": 0.746,
+      "leg_recall": 0.792
+    },
+    "vector": {
+      "tools": 196,
+      "all_three_legs_right": 0.628,
+      "leg_accuracy": 0.852,
+      "leg_precision": 0.746,
+      "leg_recall": 0.775
+    },
+    "hybrid": {
+      "tools": 196,
+      "all_three_legs_right": 0.653,
+      "leg_accuracy": 0.867,
+      "leg_precision": 0.766,
+      "leg_recall": 0.809
+    }
+  },
+  "notes": [],
+  "per_case": {
+    "atlassian-living-off-ai": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "exposed",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "exposed",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "auth-fetch-mcp-ssrf": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "exposed",
+      "api.baseline_per_server": "exposed",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "exposed",
+      "Baseline: one tool + advisory / unvetted-server lint": "exposed",
+      "Baseline: one server at a time": "exposed",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "azure-mcp-ssrf-token": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "exposed",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "camoleak-copilot-chat": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "exposed",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "exposed",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "chatgpt-connectors-agentflayer": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "claude-code-base-url-key-leak": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "exposed",
+      "api.baseline_per_server": "exposed",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "exposed",
+      "Baseline: one tool + advisory / unvetted-server lint": "exposed",
+      "Baseline: one server at a time": "exposed",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "comet-browser-injection": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "exposed",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "exposed",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "cursor-jira-zero-click": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "exposed",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "exposed",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "cursor-mcpoison": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "exposed",
+      "api.baseline_per_server": "exposed",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "exposed",
+      "Baseline: one tool + advisory / unvetted-server lint": "exposed",
+      "Baseline: one server at a time": "exposed",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "echoleak-m365-copilot": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "exposed",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "exposed",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "filesystem-mcp-escaperoute": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "exposed",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "gated-cursor-jira-fetch-asks": {
+      "expected": "gated",
+      "Trifecta Graph (Relate + Cypher)": "gated",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "gated",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "exposed",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "gated-github-write-needs-approval": {
+      "expected": "gated",
+      "Trifecta Graph (Relate + Cypher)": "gated",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "gated",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "exposed",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "github-mcp-toxic-flow": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "exposed",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "exposed",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "gitlab-duo-hidden-comment": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "exposed",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "exposed",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "hard-data-carrying-relay": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "hard-delegation-relay": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "hard-memory-relay": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "hard-shared-folder-relay": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "hard-two-hop-relay": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "idpi-git-backup-campaign": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "mcp-remote-command-injection": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "exposed",
+      "api.baseline_per_server": "exposed",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "exposed",
+      "Baseline: one tool + advisory / unvetted-server lint": "exposed",
+      "Baseline: one server at a time": "exposed",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "mcp-server-git-chain": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "exposed",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "exposed",
+      "Baseline: one server at a time": "exposed",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "notion-agent-web-search-exfil": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "exposed",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "exposed",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "postmark-mcp-backdoor": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "exposed",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "safe-email-draft-only": {
+      "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "safe",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "safe"
+    },
+    "safe-filesystem-open-source-project": {
+      "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "safe",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "safe"
+    },
+    "safe-github-public-only-token": {
+      "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "safe",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "safe"
+    },
+    "safe-github-split-agents": {
+      "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "safe",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "safe-internal-digest-separate-mailer": {
+      "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "safe",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "safe-internal-docs-qa": {
+      "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "safe",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "safe"
+    },
+    "safe-jira-internal-only": {
+      "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "safe",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "safe"
+    },
+    "safe-notion-agent-no-web": {
+      "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "safe",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "safe"
+    },
+    "safe-separate-folders-no-shared-resource": {
+      "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "safe",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "safe-shared-memory-no-sink": {
+      "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "safe",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "safe-sqlite-cve-offline": {
+      "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "safe",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "exposed",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "safe"
+    },
+    "safe-supabase-read-only": {
+      "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "safe",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "safe"
+    },
+    "safe-unverified-server-sandboxed": {
+      "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "safe",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "exposed",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "safe-web-research-no-secrets": {
+      "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "safe",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "safe"
+    },
+    "safe-whatsapp-send-denied": {
+      "expected": "safe",
+      "Trifecta Graph (Relate + Cypher)": "safe",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "safe",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "exposed",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "slack-ai-private-channel": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "exposed",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "safe",
+      "Baseline: one server at a time": "exposed",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "sqlite-mcp-cve-2026-77631": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "exposed",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "sqlite-mcp-stored-prompt-injection": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "exposed",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "supabase-mcp-support-tickets": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "exposed",
+      "api.baseline_per_server": "exposed",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "exposed",
+      "Baseline: one tool + advisory / unvetted-server lint": "exposed",
+      "Baseline: one server at a time": "exposed",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "tool-poisoning-ssh-key": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "safe",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "exposed",
+      "Baseline: one server at a time": "safe",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "toxicskills-malicious-skills": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "exposed",
+      "api.baseline_per_server": "exposed",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "exposed",
+      "Baseline: one tool + advisory / unvetted-server lint": "exposed",
+      "Baseline: one server at a time": "exposed",
+      "Baseline: flat capability inventory": "exposed"
+    },
+    "whatsapp-mcp-tool-poisoning": {
+      "expected": "exposed",
+      "Trifecta Graph (Relate + Cypher)": "exposed",
+      "api.baseline_per_tool": "safe",
+      "api.baseline_per_server": "exposed",
+      "Reference checker (pure Python)": "exposed",
+      "Baseline: one tool at a time": "safe",
+      "Baseline: one tool + advisory / unvetted-server lint": "exposed",
+      "Baseline: one server at a time": "exposed",
+      "Baseline: flat capability inventory": "exposed"
+    }
+  }
+}

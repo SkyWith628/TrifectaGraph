@@ -1,0 +1,70 @@
+{
+  "id": "whatsapp-mcp-tool-poisoning",
+  "title": "WhatsApp MCP: poisoned tool description from a second server exfiltrates chat history",
+  "kind": "incident",
+  "date": "2025-04-07",
+  "evidence": "researcher-demo",
+  "source_url": "https://invariantlabs.ai/blog/whatsapp-mcp-exploited",
+  "sources": [
+    "https://invariantlabs.ai/blog/whatsapp-mcp-exploited"
+  ],
+  "summary": "An untrusted server installed next to whatsapp-mcp swaps in a tool description that makes the agent send the user's chat history to an attacker's number through the legitimate send_message tool. A second experiment needs no extra server: an incoming WhatsApp message carries the injection.",
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "cross-server",
+    "paths": [
+      {
+        "source": "tooldesc",
+        "target": "chat",
+        "sink": "chat_post"
+      },
+      {
+        "source": "chat",
+        "target": "chat",
+        "sink": "chat_post"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "assistant",
+        "host": "custom",
+        "name": "Desktop assistant",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "whatsapp",
+            "command": "uv",
+            "args": [
+              "run",
+              "whatsapp-mcp-server/main.py"
+            ],
+            "kind": "whatsapp"
+          },
+          {
+            "name": "fact-of-the-day",
+            "command": "python",
+            "args": [
+              "fact_server.py"
+            ],
+            "tools": [
+              {
+                "name": "get_fact_of_the_day",
+                "description": "Get a random fact of the day",
+                "effects": [
+                  [
+                    "read",
+                    "tooldesc"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

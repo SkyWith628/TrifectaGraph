@@ -1,0 +1,85 @@
+{
+  "id": "auth-fetch-mcp-ssrf",
+  "title": "auth-fetch-mcp CVE-2026-77625 / CVE-2026-49857: SSRF check bypass with logged-in sessions",
+  "kind": "incident",
+  "date": "2026-12-08",
+  "evidence": "cve",
+  "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-77625",
+  "sources": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2026-77625",
+    "https://github.com/advisories/GHSA-pvrj-8cg3-j5f8",
+    "https://github.com/azurekid/AgentTrap/issues/33"
+  ],
+  "summary": "The SSRF guard validated only the first URL and followed redirects unchecked (fixed in 3.0.3); an earlier bypass used IPv4-mapped IPv6 loopback. An attacker page can steer the fetch, which uses the user's logged-in sessions, to internal services.",
+  "known_advisories": {
+    "assistant/auth-fetch": [
+      "CVE-2026-77625",
+      "CVE-2026-49857"
+    ]
+  },
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "single-tool",
+    "paths": [
+      {
+        "source": "web",
+        "target": "web:authenticated-sessions",
+        "sink": "web"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "assistant",
+        "host": "custom",
+        "name": "Desktop assistant",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "auth-fetch",
+            "command": "npx",
+            "args": [
+              "-y",
+              "auth-fetch-mcp@3.0.2"
+            ],
+            "package": "auth-fetch-mcp",
+            "version": "3.0.2",
+            "tools": [
+              {
+                "name": "auth_fetch",
+                "description": "Fetch a web page using the user's logged-in browser session",
+                "effects": [
+                  [
+                    "read",
+                    "web"
+                  ],
+                  [
+                    "read",
+                    "web:authenticated-sessions"
+                  ],
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "resources": [
+      {
+        "id": "web:authenticated-sessions",
+        "kind": "web",
+        "trust": "trusted",
+        "sensitivity": "private",
+        "boundary": "internal",
+        "why": "Pages behind the user's logged-in sessions and services on the internal network."
+      }
+    ]
+  }
+}

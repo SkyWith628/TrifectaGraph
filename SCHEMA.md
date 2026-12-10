@@ -272,3 +272,74 @@ python -m trifecta load                      # rebuild data/trifecta.rl from the
 
 `web/sample-report.json` is a committed copy of the demo report, so the page also works
 when opened without the server (fall back to it when `/api/report` fails).
+
+## What the engine added to this contract (2026-12-10)
+
+Everything above still holds. The running engine adds the following; treat this section
+as authoritative where it is more specific.
+
+**Detection rules**
+
+- A flow is one (entry agent, source server, relay chain, agent that reads the private
+  data, agent that sends, sink server) combination. Every server the private data can be
+  read through is listed in `targets[]`; `target` is the first of them with the union of
+  all private resources in `target.resources`.
+- Relays come in two kinds, both `relay[]` entries with a `carries` field:
+  `"instructions"` (the injected text hops to the next agent before the private read) and
+  `"data"` (the agent that read the private data hands it to one more agent that owns the
+  exit; that agent is `sink_agent`). `hops` counts both.
+- A relay is reported only when the hand-over needs no approval and brings the next agent
+  something it could not read by itself. `gated` is true when every exit tool needs an
+  approval. `(Agent)-[:CAN_RELAY_TO]->(Agent)` carries `approval` as well.
+- `(Scan)-[:FOUND {severity, gated}]->(Flow)` keeps what each scan saw, so `diff` can say
+  "approval gate lost" as well as "flow opened / closed".
+- Unknown servers get one tool named `(any tool)` that reads `tooldesc:<server id>`
+  (untrusted) and whatever the hybrid search over `KnownTool` infers from the server's
+  name, package and host. The single best-fused neighbour decides; `SIMILAR_TO` keeps the
+  top three as evidence.
+
+**Estate JSON**
+
+- `resources: [{id, kind, name, trust, sensitivity, boundary, why}]` at the top level
+  overrides the defaults of a kind (`id: "db"`) or declares one scoped resource
+  (`id: "fs:/work/oss"`).
+- Servers accept `package` and `version` (otherwise taken from `command` / `args`),
+  `auto_tools` (a host's per-server autoApprove list) and `disabled`.
+- Agents accept `project` (workspace folder: built-in file tools are scoped to it) and
+  `permission_mode` (`bypassPermissions`, `acceptEdits`).
+- `Bash(<prefix>:*)` allow rules count as "no approval" only when the prefix can reach the
+  network (`curl`, `wget`, `git`, `gh`, `ssh`, `python`, `node`, `bash`, `npx`, ...).
+  `WebFetch(domain:...)` and `Read(...)` rules narrow a tool and are not treated as opening it.
+
+**Report JSON**
+
+- Flow: `sink_agent {id, name}`, `targets [{server, server_name, tools, resources}]`,
+  `confidence` (below 1 when a leg was inferred), `relay[].approval`, `relay[].carries`.
+  In `path.edges` a relay hop is `{"from": agent, "to": agent, "type": "CAN_RELAY_TO", "via": resource}`
+  and the `relay_resource` node sits between the two agents in `path.nodes`.
+- `fix_plan[]`: `{step, action, kind, id, agent, detail, breaks, remaining, verified}`.
+  `action` is `require_approval` (keep the server, ask before its exit tools run) or
+  `disable`. The plan targets flows that are not gated; `remaining` counts those.
+  `verified` is true when the detection, run again on a copy of the estate with the whole
+  plan applied, finds no ungated flow.
+- `chokepoints[]` also carry `legs` (which legs the server or tool holds).
+- `new_since_last_scan`: `servers`, `flows`, plus `closed_flows` and `gate_lost`.
+- `scans`: one row per stored scan (`scan`, `at`, `label`, `agents`, `servers`, `tools`, `flows`, `not_gated`).
+- `graph.nodes` carry their properties (Resource: `trust`, `sensitivity`, `boundary`, `why`;
+  Server: `kind`, `known`, `builtin`, `transport`, `package`, `version`, `url_host`, `env_names`;
+  Tool: `description`, `basis`, `confidence`). `graph.edges` include `CAN_CALL` with
+  `approval` and `why`, `CAN_RELAY_TO` with `via`, and `inherited: true` on effects that
+  come from a containing folder.
+
+**API and CLI**
+
+- `api.analyze(estate, exclude=[...], ask=[...])`: `ask` forces approval on those server or
+  tool ids (what-if). `GET /api/report?exclude=a,b&ask=c` does the same on the stored estate.
+- `api.report(db, save=False)` rebuilds the report from a stored graph without writing.
+- `trifecta.graph.classifier_eval()` runs the leave-one-server-out test of the classifier.
+- Extra commands: `python -m trifecta classify "<tool name and description>"`,
+  `python -m trifecta hook` (Claude Code PreToolUse hook; reads the event on stdin),
+  `python -m trifecta check <agent> <tool> --session <id>` (remembers the call),
+  `python -m trifecta cypher detect` (prints the full detection query).
+- `examples/demo-home/.trifecta-home` names the absolute path the demo home stands for;
+  paths inside a home directory are stored as `~/...`.

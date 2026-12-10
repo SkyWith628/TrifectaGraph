@@ -1,0 +1,78 @@
+"""Runtime guard: remember what a live session has already touched, and stop the call that would close the triangle.
+
+The static scan says what *could* happen. A session only becomes dangerous once it
+has actually read attacker-controlled text and private data; the next call to a tool
+that sends data out is the one to stop. The session's calls are stored as
+(:Session)-[:MADE]->(:Call)-[:OF]->(:Tool), so the check is one more path query.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+
+from . import graph, queries
+
+
+def tool_id(agent: str, tool: str) -> str:
+    """`mcp__github__create_gist` or `Bash` (Claude Code naming) -> the Tool id in the graph."""
+    if tool.startswith("mcp__"):
+        _, server, name = (tool.split("__", 2) + [""])[:3]
+        return f"{agent}/{server}/{name}"
+    return tool if "/" in tool else f"{agent}/builtin/{tool}"
+
+
+def check(db, agent: str, tool: str, session: str | None = None, record: bool = True) -> dict:
+    """Would this call complete a trifecta? With a session id the answer uses what the session already did."""
+    tid = tool_id(agent, tool)
+    found = graph.rows(db, """
+MATCH (t:Tool {id: $id})
+OPTIONAL MATCH (a:Agent {id: $agent})-[c:CAN_CALL]->(t)
+RETURN t.name AS name, c.approval AS approval,
+       [(u:Resource {trust: 'untrusted'})-[:READ_BY]->(t) | u.name] AS untrusted,
+       [(p:Resource)-[:READ_BY]->(t) WHERE p.sensitivity IN ['private', 'secret'] | p.name] AS private,
+       [(t)-[:SENDS_TO]->(o:Resource {boundary: 'external'}) | o.name] AS external""", {"id": tid, "agent": agent})
+    if not found:
+        return {"tool": tid, "known": False, "decision": "allow", "reason": "Tool is not in the graph; scan again."}
+    t = found[0]
+    flows = graph.rows(db, """
+MATCH (f:Flow {current: true})-[l:ENTERS_VIA|READS_VIA|EXITS_VIA]->(:Tool {id: $id})
+RETURN f.id AS id, f.severity AS severity, f.risk AS risk, collect(type(l)) AS legs ORDER BY risk DESC, id""", {"id": tid})
+    out = {"tool": tid, "known": True, "approval": t["approval"], "legs": {"untrusted_input": t["untrusted"],
+           "private_data": t["private"], "external_sink": t["external"]},
+           "flows": [f["id"] for f in flows], "decision": "allow", "reason": ""}
+    if session:
+        if t["external"]:
+            hit = graph.rows(db, queries.GUARD, {"tool": tid, "session": session})
+            if hit and hit[0]["untrusted"] and hit[0]["private"]:
+                h = hit[0]
+                out["decision"] = "ask"
+                out["reason"] = (f"This session already read untrusted content ({', '.join(h['untrusted'])} via "
+                                 f"{', '.join(h['read_with'])}) and private data ({', '.join(h['private'])} via "
+                                 f"{', '.join(h['private_with'])}). {t['name']} can send data to {', '.join(h['leaves_to'])}: "
+                                 "this call would complete a lethal-trifecta flow.")
+        if record:
+            n = graph.rows(db, "MATCH (:Session {id: $s})-[:MADE]->(c:Call) RETURN count(c) AS n", {"s": session})[0]["n"]
+            db.execute("""
+MATCH (t:Tool {id: $tool})
+MERGE (s:Session {id: $s})
+CREATE (s)-[:MADE]->(c:Call {id: $s + '#' + toString($n), n: $n, decision: $decision})-[:OF]->(t)""",
+                       {"tool": tid, "s": session, "n": n + 1, "decision": out["decision"]})
+    elif t["external"] and flows:
+        worst = flows[0]
+        exits = len([f for f in flows if "EXITS_VIA" in f["legs"]])
+        out["reason"] = f"{t['name']} is an exit of {exits} flow(s); worst: {worst['id']} ({worst['severity']})."
+    return out
+
+
+def hook(db, agent: str = "claude-code") -> int:
+    """Claude Code PreToolUse hook: JSON on stdin, a permission decision on stdout when the call must be confirmed."""
+    try:
+        event = json.load(sys.stdin)
+    except ValueError:
+        return 0
+    result = check(db, agent, str(event.get("tool_name") or ""), session=str(event.get("session_id") or "default"))
+    if result["decision"] == "ask":
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask",
+                                                 "permissionDecisionReason": "Trifecta Graph: " + result["reason"]}}))
+    return 0
