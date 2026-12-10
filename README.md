@@ -4,6 +4,8 @@ Finds the paths through your AI agents' tools where text an attacker wrote can r
 
 It uses [Relate](https://github.com/relatedb/relate) as an embedded graph database with a single-file store, so there is no server to run and no API key. Quick start: `pip install -r requirements.txt && python -m trifecta web` (details under [Setup and run](#setup-and-run)).
 
+**Demo video (1:50):** https://youtu.be/KqxROVEQUJk
+
 ![Web view: 28 flows across Claude Code, Cursor and Claude Desktop, with the what-if panel](docs/img/web.png)
 
 ![The hook asking before an allow-listed curl runs, in a real Claude Code session](docs/img/live-hook-ask-curl.png)

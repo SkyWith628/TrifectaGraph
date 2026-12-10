@@ -8,7 +8,7 @@ Create a **new** Devpost project for this (do not overwrite the PathCart draft).
 
 **Repository:** https://github.com/SkyWith628/TrifectaGraph
 
-**Video:** (YouTube link, public, under 2 minutes)
+**Video:** https://youtu.be/KqxROVEQUJk (1:50)
 
 ## Inspiration
 
