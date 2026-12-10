@@ -1,16 +1,16 @@
 # Trifecta Graph
 
-**Every MCP server you installed is safe on its own. Trifecta Graph finds the *paths* between them where an attacker's text can reach your private data and leave, and the smallest change that closes them.**
+Finds the paths through your AI agents' tools where text an attacker wrote can reach your private data and get sent out, and tells you the smallest config change that closes them.
 
-Built on [Relate](https://github.com/relatedb/relate), embedded, single file. No server, no account, no API key. In a hurry: `pip install -r requirements.txt && python -m trifecta web` ([Setup and run](#setup-and-run)).
+It uses [Relate](https://github.com/relatedb/relate) as an embedded graph database with a single-file store, so there is no server to run and no API key. Quick start: `pip install -r requirements.txt && python -m trifecta web` (details under [Setup and run](#setup-and-run)).
 
 ![Web view: 28 flows across Claude Code, Cursor and Claude Desktop, with the what-if panel](docs/img/web.png)
 
 ## Use case
 
-**Who it is for:** anyone who runs AI agents with MCP servers (Claude Code, Cursor, Claude Desktop, VS Code and others) and wants to know whether their setup can be turned against them.
+If you run several agents on one laptop (say Claude Code, Cursor and Claude Desktop), each with its own MCP servers, one simple question gets hard to answer: can something an agent reads on the web make it leak my files? This tool answers that.
 
-**The problem.** An agent is in danger when three things meet, what Simon Willison named the [lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/):
+**The problem.** An agent is exploitable when three things come together, which Simon Willison called the [lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/):
 
 1. it reads **content an attacker can write** (a web page, an issue, an email, a tool description),
 2. it can read **private data** (files, credentials, a database, a private repository),
@@ -18,11 +18,11 @@ Built on [Relate](https://github.com/relatedb/relate), embedded, single file. No
 
 Hidden instructions in (1) tell the agent to fetch (2) and push it through (3). The published GitHub MCP, Supabase/Cursor, WhatsApp MCP and EchoLeak incidents all have this shape.
 
-The catch: **no single tool has all three.** A web fetcher, a database reader and a GitHub server each pass review. The risk exists only as a path across servers, and often across *agents*: Cursor writes a file into a folder that Claude Code reads later. A per-tool or per-server checklist cannot see that. A graph query can.
+Usually no single tool has all three. A web fetcher, a database reader and a GitHub server each look fine in a review. The risk only shows up as a path across servers, and sometimes across agents: Cursor writes a file into a folder that Claude Code reads later. Checking tools or servers one at a time misses that, which is why this is a graph problem.
 
-In the example machine, two allow rules that look harmless (`Bash(curl:*)` and `mcp__github__*`) are what turn 8 of the 28 flows into ones where **nothing asks a human**. Four of those start in Cursor and finish in Claude Code, through the shared project folder.
+On the example machine in this repo, two allow rules that look harmless (`Bash(curl:*)` and `mcp__github__*`) are the reason 8 of its 28 flows run with no approval prompt at all. Four of those 8 start in Cursor and end in Claude Code, by way of the shared project folder.
 
-**Which relationships matter.** The answer is never in one node. It is in how these connect:
+**Which relationships matter.** None of this is visible on a single node. These are the relationships the queries walk:
 
 | Relationship | Why it matters |
 |---|---|
@@ -35,7 +35,7 @@ In the example machine, two allow rules that look harmless (`Bash(curl:*)` and `
 
 ## How it uses Relate
 
-Relate is the product, not a cache behind it: the config files are loaded into a graph and **every verdict is a Cypher query** on that graph. Python reads files and prints results.
+The config files are loaded into a Relate graph and every finding comes from a Cypher query on that graph. The Python code parses config files, loads them, and formats output; it does not decide what is risky.
 
 ### Mode
 
@@ -45,7 +45,7 @@ Relate is the product, not a cache behind it: the config files are loaded into a
 
 - **Single file:** one machine's risk graph is one artifact. It can be committed, diffed, attached to a review, and handed to an agent over MCP. Judges can open `data/trifecta.rl` and see exactly what the demo saw, including its scan history.
 - **Embedded:** a tool that inspects your agent setup should not need a database server or send anything anywhere. `pip install` is the whole setup.
-- Not in-memory, because the scan history is the point: `diff` compares this scan with the previous one inside the graph.
+- In-memory would not work here: `diff` compares the current scan with the previous one, and both have to be in the store.
 
 ### What the graph models
 
@@ -158,11 +158,11 @@ The persistent Relate store is in the repository: **[`data/trifecta.rl`](data/tr
 
 ---
 
-The sections above follow the hackathon README template. The rest is detail.
+The sections above follow the hackathon's README template. The rest is reference material.
 
 ## What it answers
 
-Every answer is a Cypher query against the Relate store. Python reads config files and prints results; the verdict comes from the graph.
+Each row is a question, the named query that answers it, and the command that runs it.
 
 | Question | Named query | CLI |
 |---|---|---|
@@ -180,7 +180,7 @@ Every answer is a Cypher query against the Relate store. Python reads config fil
 
 `python -m trifecta cypher` lists the queries with their questions. `python -m trifecta cypher <name>` prints the Cypher and runs it. `python -m trifecta cypher detect` prints the full detection query. The web view has the same list under "Browse the Cypher".
 
-The heart of the detection, shortened (the full query adds the conditions under which a relay counts):
+The main detection query, shortened (the full version also has the conditions for when a relay counts):
 
 ```cypher
 MATCH (u:Resource {trust: 'untrusted'})-[:READ_BY]->(src:Tool)<-[:CAN_CALL]-(entry:Agent)
@@ -192,7 +192,7 @@ MATCH (b)-[call:CAN_CALL]->(sink:Tool)-[:SENDS_TO]->(out:Resource {boundary: 'ex
 RETURN entry, a, b, src, priv, sink, call.approval
 ```
 
-The three legs are never a label on a tool. They follow from what the tool touches: an untrusted resource it reads, a private resource it reads, an external resource it sends to. A relay is reported only when the hand-over needs no approval and gives the next agent something it could not read by itself.
+Tools are not labelled with the three legs. A leg follows from what the tool touches: an untrusted resource it reads, a private resource it reads, an external resource it sends to. A relay is reported only when the hand-over needs no approval and gives the next agent something it could not read by itself.
 
 `explain` prints a query you can paste to reproduce one finding:
 
@@ -268,13 +268,13 @@ Because the store is a plain Relate file, Relate's own MCP server also works on 
 | Flat inventory ("has all three capabilities somewhere") | 30 / 30 | 8 / 17 |
 | **Trifecta Graph (Cypher path query)** | **30 / 30** | **0 / 17** |
 
-Checking tools or servers one at a time misses every flow that crosses an agent boundary (0 of 6 relay cases). Listing capabilities without their connections finds everything and cannot tell a dangerous setup from one where the pieces never meet. The path query does both.
+The per-tool and per-server checks miss every case that crosses an agent boundary (0 of 6 relay cases). The flat inventory finds everything but also flags setups where the three capabilities exist and never connect.
 
-Read this honestly: the cases were written alongside the detector, so this is not a held-out benchmark. It shows that the query covers every path shape in the set (single tool, cross-tool, cross-server, relay, data relay) and stays quiet on the controls. An independent pure-Python reference checker agrees with the graph on 47 of 47 verdicts.
+A caveat: the cases were written while the detector was being built, so this is not a held-out benchmark. What it shows is that the query covers every path shape in the set (single tool, cross-tool, cross-server, relay, data relay) and stays quiet on the controls. An independent pure-Python reference checker agrees with the graph on 47 of 47 verdicts.
 
 Classifying unknown tools is measured separately: hiding each known server in turn and classifying its tools from the rest (196 tools), hybrid search gets a leg right 87% of the time (full-text alone 86%, vector alone 85%). That is why inferred legs carry a confidence below 1 and their evidence.
 
-## Limits, stated plainly
+## Limitations
 
 - It reasons about what tools **can** do, from a knowledge base and from descriptions. It does not watch traffic and does not prove an exploit.
 - Tool lists for known servers are a snapshot of their public READMEs. Unknown servers are classified by similarity and marked as inferred.
@@ -285,7 +285,7 @@ Classifying unknown tools is measured separately: hiding each known server in tu
 - **Simon Willison**, [The lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) (June 2025): the idea.
 - **Invariant Labs**, toxic-flow analysis in `mcp-scan`: flow detection across MCP tools.
 
-What this project adds: the whole estate is **one graph** (several hosts, built-in tools, approvals, shared resources, advisories, scan history); detection is a **Cypher path pattern** you can read and change; flows that **hop between agents** are found; and the **agent can query its own risk graph** over MCP.
+What is different here: everything on the machine goes into one graph (several hosts, built-in tools, approval rules, shared resources, advisories, scan history), the detection is a Cypher path pattern you can read and edit, flows that pass from one agent to another are found, and the agent can query the graph itself over MCP.
 
 ## Tools and AI disclosure
 
