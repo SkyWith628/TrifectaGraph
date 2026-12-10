@@ -1,5 +1,7 @@
 # Demo video script (target 1:50, hard limit 2:00)
 
+Recorded video: https://youtu.be/KqxROVEQUJk
+
 Recording: browser (web view at 1440 px wide) plus one terminal with a large font. English narration, about 250 words (an ElevenLabs clone of the author's own voice; disclosed in the README and on Devpost). No music, or licence-free only. Upload public on YouTube, viewable without login.
 
 Before recording:
