@@ -281,14 +281,28 @@ Because the store is a plain Relate file, Relate's own MCP server also works on 
 
 The per-tool and per-server checks miss every case that crosses an agent boundary (0 of 6 relay cases). The flat inventory finds everything but also flags setups where the three capabilities exist and never connect.
 
-A caveat: the cases were written while the detector was being built, so this is not a held-out benchmark. What it shows is that the query covers every path shape in the set (single tool, cross-tool, cross-server, relay, data relay) and stays quiet on the controls. An independent pure-Python reference checker agrees with the graph on 47 of 47 verdicts.
+These 47 cases were written while the detector was being built, so they are a development set. They show that the query covers every path shape in the set (single tool, cross-tool, cross-server, relay, data relay) and stays quiet on the controls. An independent pure-Python reference checker agrees with the graph on 47 of 47 verdicts.
 
-Classifying unknown tools is measured separately: each known server is hidden in turn and its tools are classified from the rest (196 tools). Hybrid search gets a leg right 87% of the time, full-text alone 86%, vector alone 85%, so fusion adds about one point. Given only a tool's name, it adds nothing (full-text 84%, vector and hybrid 83%). Inferred legs therefore carry a confidence below 1 and their evidence.
+### Held-out cases
+
+To check that the result is not just fitted to those cases, 15 more were written afterwards without running the engine on them (9 further published incidents, 6 controls), and measured once against a fixed engine commit (`f9addd9`). Nothing was tuned after that. Details: [`eval/heldout/RESULTS.md`](eval/heldout/RESULTS.md); reproduce with `python eval/heldout/run_heldout.py`.
+
+| Detector, held-out set | Exposed setups found | False alarms on controls |
+|---|---|---|
+| One tool at a time | 1 / 9 | 1 / 6 |
+| One server at a time | 6 / 9 | 1 / 6 |
+| Flat inventory | 9 / 9 | 3 / 6 |
+| **Trifecta Graph, tool effects declared** | **9 / 9** | **0 / 6** |
+| Trifecta Graph, tool names and descriptions only | 6 / 9 | 0 / 6 |
+
+The last row is the harder test and the weaker result. With every declared effect removed, the engine has to work out what each tool does from its name and description before it can look for paths. It missed 3 of the 9, and all three misses are classification errors: when a description does not lead to the right effects, the path through that tool is never there to find. The path query itself made no mistakes on this set. It is a small set (15 cases), so read the percentages loosely.
+
+Classifying unknown tools is measured separately: each known server is hidden in turn and its tools are classified from the rest (196 tools). Hybrid search gets a leg right 87% of the time, full-text alone 86%, vector alone 85%, so fusion adds about one point. Given only a tool's name, it adds nothing (full-text 84%, vector and hybrid 83%). Inferred legs therefore carry a confidence below 1 and their evidence. This is the weakest part of the project, and the held-out row above shows what it costs.
 
 ## Limitations
 
 - It reasons about what tools **can** do, from a knowledge base and from descriptions. It does not watch traffic and does not prove an exploit.
-- Tool lists for known servers are a snapshot of their public READMEs. Unknown servers are classified by similarity and marked as inferred.
+- Tool lists for known servers are a snapshot of their public READMEs. Unknown servers are classified by similarity and marked as inferred. On held-out cases with nothing declared, that classification missed 3 of 9 exposed setups.
 - A finding means "this path exists, and here is why", not "you have been attacked".
 
 ## Prior art and what is new
