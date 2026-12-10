@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": ["WebFetch", "Read", "Bash(curl:*)"]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [{"type": "command", "command": "python -m trifecta hook"}]
+      }
+    ]
+  }
+}

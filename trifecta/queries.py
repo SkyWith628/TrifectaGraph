@@ -252,6 +252,10 @@ RETURN t.id AS tool, t.name AS name, s.name AS server, s.agent AS agent, s.built
 ORDER BY breaks DESC, tool
 """,
     },
+    "fix_options": {
+        "question": "Which single changes close unattended flows, and which flows does each one close?",
+        "cypher": FIX_OPTIONS,
+    },
     "advisories": {
         "question": "Which configured servers run a version with a known advisory?",
         "cypher": """

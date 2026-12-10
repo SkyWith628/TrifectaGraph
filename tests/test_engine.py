@@ -277,3 +277,14 @@ def test_check_without_session_asks_for_an_unapproved_exit():
     assert guard.check(db, "claude-code", "Read")["decision"] == "allow"
     assert guard.check(db, "claude-code", "mcp__nope__x")["decision"] == "unknown"
     db.close()
+
+
+def test_blocked_attack_replay_stops_at_the_curl():
+    import subprocess
+    import sys
+
+    run = subprocess.run([sys.executable, str(ROOT / "examples" / "blocked-attack" / "replay.py")],
+                         capture_output=True, text=True)
+    assert run.returncode == 0, run.stdout + run.stderr
+    assert run.stdout.count("hook: no objection") == 2 and "hook: ASK" in run.stdout
+    assert "read nothing: no objection" in run.stdout
