@@ -339,6 +339,7 @@
         breaks: Number(s.breaks) || 0,
         remaining: s.remaining,
         verified: !!s.verified,
+        minimal: !!s.minimal,
       }));
     const off = new Set();
     const steps = [];

@@ -857,11 +857,17 @@
       );
     });
     const allApplied = plan.length > 0 && plan.every(applied);
-    $("plan-note").textContent = !plan.length
-      ? "No flow is left without an approval gate."
-      : allApplied && plan.every((st) => st.verified)
-        ? "Checked by running the detection again on the changed estate."
-        : "";
+    $("plan-min").textContent = plan.length && plan.every((st) => st.minimal) ? "No plan with fewer changes closes them all." : "";
+    const effect = m.report.fix_effect;
+    const onlyPlan = state.off.size + state.ask.size === plan.length;
+    const note = $("plan-note");
+    clear(note);
+    if (!plan.length) note.textContent = "No flow is left without an approval gate.";
+    else if (allApplied) {
+      if (plan.every((st) => st.verified)) add(note, h("span", { text: "Checked by running the detection again on the changed estate." }));
+      // Why the open count drops too: some flows disappear instead of becoming gated.
+      if (onlyPlan && effect && effect.note) add(note, h("span", { class: "why", text: String(effect.note).replace(/(\d+) flow\(s\)/, (_, n) => plural(Number(n), "flow")) }));
+    }
     $("apply-fix").disabled = state.applying || !plan.length || allApplied;
     $("apply-fix").textContent = allApplied ? "Smallest fix applied" : "Apply the smallest fix";
     $("reset").disabled = (!state.off.size && !state.ask.size) || state.applying;
