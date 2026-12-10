@@ -181,7 +181,8 @@ LIMIT 5
 
 GUARD = """
 MATCH (sink:Tool {id: $tool})-[:SENDS_TO]->(out:Resource {boundary: 'external'})
-MATCH (s:Session {id: $session})-[:MADE]->(:Call)-[:OF]->(t1:Tool)<-[:READ_BY]-(u:Resource {trust: 'untrusted'})
+MATCH (s:Session {id: $session})-[:MADE]->(c1:Call)-[:OF]->(t1:Tool)<-[:READ_BY]-(u:Resource {trust: 'untrusted'})
+WHERE NOT coalesce(c1.local, false)
 MATCH (s)-[:MADE]->(:Call)-[:OF]->(t2:Tool)<-[:READ_BY]-(p:Resource)
 WHERE p.sensitivity IN ['private', 'secret']
 RETURN collect(DISTINCT u.name) AS untrusted, collect(DISTINCT t1.name) AS read_with,
