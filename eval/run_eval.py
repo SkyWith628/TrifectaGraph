@@ -123,12 +123,18 @@ def evaluate() -> dict:
     if graph in raw:
         diff = [c["id"] for c in cases if raw[graph][c["id"]]["verdict"] != raw[reference][c["id"]]["verdict"]]
         agreement = {"agree": len(cases) - len(diff), "total": len(cases), "disagree": diff}
+    classifier = None
+    try:  # tool classification is a separate step from path reasoning; report it next to it
+        from trifecta import graph  # type: ignore
+        classifier = graph.classifier_eval()
+    except Exception as exc:
+        notes.append(f"classifier evaluation not available ({type(exc).__name__}: {exc}).")
     kinds = {}
     for c in cases:
         kinds[c["kind"]] = kinds.get(c["kind"], 0) + 1
     verdicts = {v: sum(c["expected"]["verdict"] == v for c in cases) for v in ("exposed", "gated", "safe")}
     return {"cases": len(cases), "kinds": kinds, "expected_verdicts": verdicts, "detectors": results,
-            "graph_vs_reference": agreement, "notes": notes,
+            "graph_vs_reference": agreement, "classifier": classifier, "notes": notes,
             "per_case": {c["id"]: {"expected": c["expected"]["verdict"], **{n: raw[n][c["id"]]["verdict"] for n in raw}} for c in cases}}
 
 
@@ -163,6 +169,17 @@ def to_markdown(r: dict) -> str:
     for name, s in r["detectors"].items():
         if s["missed"] or s["false_alarms"]:
             lines.append(f"- {name}: missed {', '.join(s['missed']) or 'none'}; false alarms {', '.join(s['false_alarms']) or 'none'}.")
+    if r.get("classifier"):
+        n = next(iter(r["classifier"].values()))["tools"]
+        lines += ["", "## Tool classification (separate from the cases above)", "",
+                  f"The cases declare tool effects, so they do not test how an unknown tool gets its effects. "
+                  f"`trifecta.graph.classifier_eval()` measures that: for each of the {n} knowledge-base tools, every tool "
+                  "of its server is hidden and the tool is classified from the remaining ones by search over name and "
+                  "description. A leg is one of: reads untrusted input, reads private data, sends out.", "",
+                  "| Search mode | Leg accuracy | Leg precision | Leg recall | All three legs right |", "|---|---|---|---|---|"]
+        for mode, m in r["classifier"].items():
+            lines.append(f"| {mode} | {pct(m['leg_accuracy'])} | {pct(m['leg_precision'])} | {pct(m['leg_recall'])} | {pct(m['all_three_legs_right'])} |")
+        lines.append("")
     lines += [f"- Note: {n}" for n in r["notes"]]
     return "\n".join(lines) + "\n"
 
