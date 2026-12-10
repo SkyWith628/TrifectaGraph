@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrifectaGraph: attack paths through your agents</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16 6 L5 25 L27 25 Z" />
+      <circle class="m-in" cx="16" cy="6" r="4.2" /><circle class="m-data" cx="5" cy="25" r="4.2" /><circle class="m-out" cx="27" cy="25" r="4.2" />
+    </svg>
+    <div>
+      <h1>TrifectaGraph</h1>
+      <p id="dataset">Loading the report</p>
+    </div>
+  </div>
+  <div class="tally" aria-live="polite">
+    <div class="tally-num" id="tally-open">0</div>
+    <div class="tally-text">
+      <strong id="tally-label">open flows</strong>
+      <span id="tally-sub"></span>
+    </div>
+    <div class="tally-bar" aria-hidden="true"><i id="tally-fill"></i></div>
+  </div>
+  <div class="top-actions">
+    <button type="button" class="ghost" id="open-cypher">Browse the Cypher</button>
+    <button type="button" class="ghost" id="open-file">Open a report</button>
+    <input type="file" id="file-input" accept="application/json,.json" hidden>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="rail rail-left" aria-label="Flows">
+    <div class="rail-head">
+      <h2>Flows, worst first</h2>
+      <span class="count" id="flow-count"></span>
+    </div>
+    <div class="filters" id="agent-filter" role="group" aria-label="Filter by agent"></div>
+    <ol class="flows" id="flow-list"></ol>
+  </aside>
+
+  <section class="stage" id="stage" aria-label="Graph">
+    <svg id="graph" role="img" aria-label="Graph of agents, MCP servers, tools and the resources they touch">
+      <defs>
+        <marker id="arrow-untrusted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" /></marker>
+        <marker id="arrow-relay" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" /></marker>
+        <marker id="arrow-private" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" /></marker>
+        <marker id="arrow-exfil" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" /></marker>
+      </defs>
+      <g id="viewport">
+        <g id="zones"></g>
+        <g id="edges"></g>
+        <g id="flows"></g>
+        <g id="nodes"></g>
+      </g>
+    </svg>
+    <div class="legend">
+      <span><i class="dot in"></i>Untrusted input</span>
+      <span><i class="dot data"></i>Private data</span>
+      <span><i class="dot out"></i>Way out</span>
+      <span class="sep"></span>
+      <span><i class="shape agent"></i>Agent</span>
+      <span><i class="shape server"></i>MCP server</span>
+      <span><i class="shape tool"></i>Tool</span>
+    </div>
+    <div class="stage-tools">
+      <span class="hidden-note" id="hidden-note"></span>
+      <button type="button" class="ghost small" id="toggle-all" hidden></button>
+      <button type="button" class="ghost small" id="fit">Fit to screen</button>
+    </div>
+    <div class="card" id="card" hidden></div>
+    <div class="drop" id="drop" hidden>Drop a report (.json) to load it</div>
+    <div class="error" id="error" hidden></div>
+  </section>
+
+  <aside class="rail rail-right">
+    <section class="detail" id="detail" aria-live="polite"></section>
+    <section class="whatif" aria-label="What if">
+      <div class="rail-head">
+        <h2>What if you turn something off?</h2>
+        <button type="button" class="link" id="cypher-cuts">Cypher</button>
+      </div>
+      <p class="hint" id="whatif-hint"></p>
+      <ul class="cuts" id="cut-list"></ul>
+      <div class="whatif-actions">
+        <button type="button" class="solid small" id="apply-fix">Apply the smallest fix</button>
+        <button type="button" class="ghost small" id="reset" disabled>Turn everything back on</button>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<dialog id="cypher-dialog" aria-labelledby="cypher-title">
+  <div class="dialog-head">
+    <h2 id="cypher-title">The Cypher behind this answer</h2>
+    <button type="button" class="ghost small" id="cypher-close">Close</button>
+  </div>
+  <div class="query-tabs" id="query-tabs" role="tablist"></div>
+  <p class="question" id="query-question"></p>
+  <pre class="code" id="query-code"></pre>
+  <div class="rows" id="query-rows"></div>
+</dialog>
+
+<script src="sample-report.js"></script>
+<script src="logic.js"></script>
+<script src="layout.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
