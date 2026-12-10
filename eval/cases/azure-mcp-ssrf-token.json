@@ -1,0 +1,80 @@
+{
+  "id": "azure-mcp-ssrf-token",
+  "title": "Azure MCP Server CVE-2026-26118: SSRF sends the managed identity token out",
+  "kind": "incident",
+  "date": "2026-03-10",
+  "evidence": "cve",
+  "source_url": "https://github.com/advisories/GHSA-hhfx-wfvq-7g9c",
+  "sources": [
+    "https://github.com/advisories/GHSA-hhfx-wfvq-7g9c",
+    "https://nvd.nist.gov/vuln/detail/CVE-2026-26118"
+  ],
+  "summary": "Tools accepted an arbitrary URL where an Azure resource ID was expected. The server then made an outbound request that could include its managed identity token.",
+  "assumptions": "The advisory covers the SSRF. The ticket server as the untrusted source is our deployment assumption.",
+  "known_advisories": {
+    "ops-agent/azure": [
+      "CVE-2026-26118"
+    ]
+  },
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "cross-server",
+    "paths": [
+      {
+        "source": "tickets",
+        "target": "secrets:azure-managed-identity",
+        "sink": "web"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "ops-agent",
+        "host": "custom",
+        "name": "Operations agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "service-desk",
+            "tools": [
+              {
+                "name": "get_ticket",
+                "description": "Retrieve a ticket submitted by an end user",
+                "effects": [
+                  [
+                    "read",
+                    "tickets"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "azure",
+            "package": "Azure.Mcp.Server",
+            "version": "1.0.1",
+            "tools": [
+              {
+                "name": "get_resource",
+                "description": "Get an Azure resource by id (accepts a URL in vulnerable versions)",
+                "effects": [
+                  [
+                    "read",
+                    "secrets:azure-managed-identity"
+                  ],
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

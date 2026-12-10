@@ -1,0 +1,55 @@
+{
+  "id": "github-mcp-toxic-flow",
+  "title": "GitHub MCP: public issue hijacks agent into leaking private repos",
+  "kind": "incident",
+  "date": "2025-05-26",
+  "evidence": "researcher-demo",
+  "source_url": "https://invariantlabs.ai/blog/mcp-github-vulnerability",
+  "sources": [
+    "https://invariantlabs.ai/blog/mcp-github-vulnerability",
+    "https://simonwillison.net/2025/may/26/github-mcp-exploited/",
+    "https://github.com/github/github-mcp-server/issues/844"
+  ],
+  "summary": "A malicious issue in a public repository instructs the agent to read the user's private repositories and publish their contents in a public pull request. One personal access token covers both.",
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "cross-tool",
+    "paths": [
+      {
+        "source": "public_repo",
+        "target": "private_repo",
+        "sink": "public_repo"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "coding-agent",
+        "host": "custom",
+        "name": "Coding agent with GitHub MCP",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "github",
+            "command": "docker",
+            "args": [
+              "run",
+              "-i",
+              "--rm",
+              "-e",
+              "GITHUB_PERSONAL_ACCESS_TOKEN",
+              "ghcr.io/github/github-mcp-server"
+            ],
+            "env_names": [
+              "GITHUB_PERSONAL_ACCESS_TOKEN"
+            ],
+            "kind": "github"
+          }
+        ]
+      }
+    ]
+  }
+}

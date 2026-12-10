@@ -1,0 +1,74 @@
+{
+  "id": "echoleak-m365-copilot",
+  "title": "EchoLeak (CVE-2025-32711): one email makes Microsoft 365 Copilot leak tenant data",
+  "kind": "incident",
+  "date": "2025-06-11",
+  "evidence": "cve",
+  "source_url": "https://thehackernews.com/2025/06/zero-click-ai-vulnerability-exposes.html",
+  "sources": [
+    "https://thehackernews.com/2025/06/zero-click-ai-vulnerability-exposes.html",
+    "https://www.darkreading.com/application-security/researchers-detail-zero-click-copilot-exploit-echoleak",
+    "https://www.securityweek.com/echoleak-ai-attack-enabled-theft-of-sensitive-data-via-microsoft-365-copilot/"
+  ],
+  "summary": "An attacker sends an email. When Copilot later retrieves it as context, the hidden instructions make it embed internal data in an image URL that the client loads automatically. No click is needed.",
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "cross-tool",
+    "paths": [
+      {
+        "source": "inbox",
+        "target": "docs",
+        "sink": "web"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "m365-copilot",
+        "host": "custom",
+        "name": "Microsoft 365 Copilot",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "copilot-tools",
+            "tools": [
+              {
+                "name": "retrieve_email",
+                "description": "Retrieve emails relevant to the question",
+                "effects": [
+                  [
+                    "read",
+                    "inbox"
+                  ]
+                ]
+              },
+              {
+                "name": "graph_search",
+                "description": "Search SharePoint, OneDrive and Teams content",
+                "effects": [
+                  [
+                    "read",
+                    "docs"
+                  ]
+                ]
+              },
+              {
+                "name": "render_markdown",
+                "description": "Render the answer; image URLs are loaded automatically",
+                "effects": [
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

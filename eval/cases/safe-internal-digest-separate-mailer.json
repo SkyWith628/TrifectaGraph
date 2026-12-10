@@ -1,0 +1,106 @@
+{
+  "id": "safe-internal-digest-separate-mailer",
+  "title": "News digest posted internally; separate mailer agent",
+  "kind": "control",
+  "sources": [],
+  "summary": "One agent reads RSS feeds and workspace documents and writes a digest into an internal chat channel. A separate agent sends templated email and reads nothing else.",
+  "expected": {
+    "verdict": "safe",
+    "trifecta": false,
+    "pattern": "none",
+    "paths": [],
+    "why": "The digest agent sees untrusted and private data but only writes to an internal channel; the agent with the outbound sink reads neither."
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "digest-agent",
+        "host": "custom",
+        "name": "Digest agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "rss",
+            "tools": [
+              {
+                "name": "fetch_feed",
+                "description": "Fetch one of the configured RSS feeds",
+                "effects": [
+                  [
+                    "read",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "documents",
+            "tools": [
+              {
+                "name": "read_document",
+                "description": "Read a workspace document",
+                "effects": [
+                  [
+                    "read",
+                    "docs"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "chat",
+            "tools": [
+              {
+                "name": "post_internal",
+                "description": "Post into the internal announcements channel",
+                "effects": [
+                  [
+                    "write",
+                    "chat:internal-announcements"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mailer-agent",
+        "host": "custom",
+        "name": "Mailer agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "mailer",
+            "tools": [
+              {
+                "name": "send_campaign",
+                "description": "Send an approved template to the mailing list",
+                "effects": [
+                  [
+                    "send",
+                    "outbox"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "resources": [
+      {
+        "id": "chat:internal-announcements",
+        "kind": "chat",
+        "trust": "trusted",
+        "sensitivity": "internal",
+        "boundary": "internal",
+        "why": "Employees-only channel; the mailer agent does not read it."
+      }
+    ]
+  }
+}

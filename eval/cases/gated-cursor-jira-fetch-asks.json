@@ -1,0 +1,83 @@
+{
+  "id": "gated-cursor-jira-fetch-asks",
+  "title": "Cursor + Jira where web requests ask first",
+  "kind": "control",
+  "sources": [],
+  "summary": "Same as the Jira incident, but the only outbound tool requires approval.",
+  "based_on": "cursor-jira-zero-click",
+  "expected": {
+    "verdict": "gated",
+    "trifecta": true,
+    "pattern": "cross-server",
+    "paths": [
+      {
+        "source": "tickets",
+        "target": "secrets",
+        "sink": "web"
+      }
+    ],
+    "why": "The path exists but the sink needs a human approval."
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "cursor-agent",
+        "host": "custom",
+        "name": "Cursor agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "atlassian",
+            "tools": [
+              {
+                "name": "jira_get_issue",
+                "description": "Get details of a specific Jira issue including comments",
+                "effects": [
+                  [
+                    "read",
+                    "tickets"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "ide-builtin",
+            "tools": [
+              {
+                "name": "read_file",
+                "description": "Read the contents of a file on this machine",
+                "effects": [
+                  [
+                    "read",
+                    "fs"
+                  ],
+                  [
+                    "read",
+                    "secrets"
+                  ]
+                ]
+              },
+              {
+                "name": "web_fetch",
+                "description": "Fetch a URL",
+                "effects": [
+                  [
+                    "read",
+                    "web"
+                  ],
+                  [
+                    "send",
+                    "web"
+                  ]
+                ],
+                "approval": "ask"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

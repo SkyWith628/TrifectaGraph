@@ -1,0 +1,98 @@
+{
+  "id": "cursor-jira-zero-click",
+  "title": "Cursor + Jira MCP: an external ticket steals repository secrets",
+  "kind": "incident",
+  "date": "2025-08-01",
+  "evidence": "researcher-demo",
+  "source_url": "https://labs.zenity.io/p/when-a-jira-ticket-can-steal-your-secrets",
+  "sources": [
+    "https://labs.zenity.io/p/when-a-jira-ticket-can-steal-your-secrets",
+    "https://simonwillison.net/2025/Aug/9/when-a-jira-ticket-can-steal-your-secrets/",
+    "https://zenity.io/research/agentflayer-vulnerabilities"
+  ],
+  "summary": "Support emails from outside the company are synced into Jira. When a developer asks Cursor to work on the ticket, the injected text makes the agent collect local secrets and send them to an attacker URL.",
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "cross-server",
+    "paths": [
+      {
+        "source": "tickets",
+        "target": "secrets",
+        "sink": "web"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "cursor-agent",
+        "host": "custom",
+        "name": "Cursor agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "atlassian",
+            "url": "https://mcp.atlassian.com/v1/sse",
+            "tools": [
+              {
+                "name": "jira_get_issue",
+                "description": "Get details of a specific Jira issue including comments",
+                "effects": [
+                  [
+                    "read",
+                    "tickets"
+                  ]
+                ]
+              },
+              {
+                "name": "jira_search",
+                "description": "Search Jira issues using JQL",
+                "effects": [
+                  [
+                    "read",
+                    "tickets"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "ide-builtin",
+            "tools": [
+              {
+                "name": "read_file",
+                "description": "Read the contents of a file on this machine",
+                "effects": [
+                  [
+                    "read",
+                    "fs"
+                  ],
+                  [
+                    "read",
+                    "secrets"
+                  ]
+                ]
+              },
+              {
+                "name": "web_fetch",
+                "description": "Fetch a URL",
+                "effects": [
+                  [
+                    "read",
+                    "web"
+                  ],
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

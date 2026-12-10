@@ -1,0 +1,77 @@
+{
+  "id": "chatgpt-connectors-agentflayer",
+  "title": "AgentFlayer: a shared document makes ChatGPT Connectors leak Drive secrets",
+  "kind": "incident",
+  "date": "2025-08-06",
+  "evidence": "researcher-demo",
+  "source_url": "https://zenity.io/research/agentflayer-vulnerabilities",
+  "sources": [
+    "https://zenity.io/research/agentflayer-vulnerabilities"
+  ],
+  "summary": "A document shared with the victim holds a hidden prompt. When the assistant processes it through the Drive connector, it searches the drive for API keys and embeds them in an image URL.",
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "cross-server",
+    "paths": [
+      {
+        "source": "docs",
+        "target": "docs",
+        "sink": "web"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "assistant",
+        "host": "custom",
+        "name": "Chat assistant with connectors",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "drive-connector",
+            "tools": [
+              {
+                "name": "read_file",
+                "description": "Read the contents of a file in Google Drive",
+                "effects": [
+                  [
+                    "read",
+                    "docs"
+                  ]
+                ]
+              },
+              {
+                "name": "search",
+                "description": "Search for files in Google Drive",
+                "effects": [
+                  [
+                    "read",
+                    "docs"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "answer-renderer",
+            "tools": [
+              {
+                "name": "render_markdown",
+                "description": "Render the answer; image URLs are loaded automatically",
+                "effects": [
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "id": "slack-ai-private-channel",
+  "title": "Slack AI: a public channel message exfiltrates data from private channels",
+  "kind": "incident",
+  "date": "2024-08-20",
+  "evidence": "researcher-demo",
+  "source_url": "https://simonwillison.net/2024/Aug/20/data-exfiltration-from-slack-ai/",
+  "sources": [
+    "https://simonwillison.net/2024/Aug/20/data-exfiltration-from-slack-ai/",
+    "https://www.theregister.com/2024/08/21/slack_ai_prompt_injection/"
+  ],
+  "summary": "An attacker posts instructions in a public channel. When a victim queries Slack AI, the answer contains a link that carries a secret from the victim's private channel in its query string.",
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "cross-tool",
+    "paths": [
+      {
+        "source": "chat",
+        "target": "chat",
+        "sink": "web"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "slack-ai",
+        "host": "custom",
+        "name": "Slack AI",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "slack-ai-tools",
+            "tools": [
+              {
+                "name": "search_public_channels",
+                "description": "Retrieve messages from public channels",
+                "effects": [
+                  [
+                    "read",
+                    "chat"
+                  ]
+                ]
+              },
+              {
+                "name": "search_private_channels",
+                "description": "Retrieve messages from the user's private channels and DMs",
+                "effects": [
+                  [
+                    "read",
+                    "chat"
+                  ]
+                ]
+              },
+              {
+                "name": "render_answer",
+                "description": "Render the answer with links",
+                "effects": [
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

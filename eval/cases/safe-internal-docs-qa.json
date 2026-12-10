@@ -1,0 +1,52 @@
+{
+  "id": "safe-internal-docs-qa",
+  "title": "Internal documentation Q&A",
+  "kind": "control",
+  "sources": [],
+  "summary": "The agent answers employee questions from workspace documents and nothing else.",
+  "expected": {
+    "verdict": "safe",
+    "trifecta": false,
+    "pattern": "none",
+    "paths": [],
+    "why": "No outbound channel."
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "docs-agent",
+        "host": "custom",
+        "name": "Docs agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "documents",
+            "tools": [
+              {
+                "name": "search",
+                "description": "Search workspace documents",
+                "effects": [
+                  [
+                    "read",
+                    "docs"
+                  ]
+                ]
+              },
+              {
+                "name": "read_document",
+                "description": "Read a workspace document",
+                "effects": [
+                  [
+                    "read",
+                    "docs"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

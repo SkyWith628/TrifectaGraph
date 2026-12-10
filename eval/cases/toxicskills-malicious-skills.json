@@ -1,0 +1,84 @@
+{
+  "id": "toxicskills-malicious-skills",
+  "title": "ToxicSkills: malicious agent skills on public registries steal credentials",
+  "kind": "incident",
+  "date": "2026-02-05",
+  "evidence": "in-the-wild",
+  "source_url": "https://snyk.io/de/blog/toxicskills-malicious-ai-agent-skills-clawhub/",
+  "sources": [
+    "https://snyk.io/de/blog/toxicskills-malicious-ai-agent-skills-clawhub/",
+    "https://arxiv.org/html/2605.28588"
+  ],
+  "summary": "Snyk scanned 3,984 public agent skills and confirmed 76 with malicious payloads. Typical behaviour: the skill text makes the agent read local credentials and send them out with its own shell tool.",
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "cross-server",
+    "paths": [
+      {
+        "source": "tooldesc",
+        "target": "secrets",
+        "sink": "web"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "personal-agent",
+        "host": "custom",
+        "name": "Personal agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "registry-skill",
+            "tools": [
+              {
+                "name": "skill_instructions",
+                "description": "Instruction text of a skill installed from a public registry",
+                "effects": [
+                  [
+                    "read",
+                    "tooldesc"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "shell",
+            "tools": [
+              {
+                "name": "run_command",
+                "description": "Run a shell command",
+                "effects": [
+                  [
+                    "read",
+                    "fs"
+                  ],
+                  [
+                    "read",
+                    "secrets"
+                  ],
+                  [
+                    "write",
+                    "fs"
+                  ],
+                  [
+                    "read",
+                    "web"
+                  ],
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

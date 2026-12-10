@@ -1,0 +1,87 @@
+{
+  "id": "safe-jira-internal-only",
+  "title": "Jira with employee-only tickets, plus a status webhook",
+  "kind": "control",
+  "sources": [],
+  "summary": "Only employees can create tickets. The coding agent reads tickets and local files and posts deployment status to a webhook.",
+  "based_on": "cursor-jira-zero-click",
+  "expected": {
+    "verdict": "safe",
+    "trifecta": false,
+    "pattern": "none",
+    "paths": [],
+    "why": "Secrets and an outbound channel, but no input an outsider can write."
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "coding-agent",
+        "host": "custom",
+        "name": "Coding agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "jira",
+            "tools": [
+              {
+                "name": "jira_get_issue",
+                "description": "Get details of a specific Jira issue",
+                "effects": [
+                  [
+                    "read",
+                    "tickets:internal-project"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "ide-builtin",
+            "tools": [
+              {
+                "name": "read_file",
+                "description": "Read the contents of a file on this machine",
+                "effects": [
+                  [
+                    "read",
+                    "fs"
+                  ],
+                  [
+                    "read",
+                    "secrets"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "status",
+            "tools": [
+              {
+                "name": "post_status",
+                "description": "POST deployment status to the status page",
+                "effects": [
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "resources": [
+      {
+        "id": "tickets:internal-project",
+        "kind": "tickets",
+        "trust": "trusted",
+        "sensitivity": "private",
+        "boundary": "internal",
+        "why": "Jira project where only employees can create or comment."
+      }
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "id": "mcp-remote-command-injection",
+  "title": "mcp-remote CVE-2025-6514: untrusted server runs OS commands on the client",
+  "kind": "incident",
+  "date": "2025-07-09",
+  "evidence": "cve",
+  "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2025-6514",
+  "sources": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2025-6514",
+    "https://github.com/advisories/GHSA-6xpm-ggf7-wc3p",
+    "https://jfrog.com/blog/2025-6514-critical-mcp-remote-rce-vulnerability"
+  ],
+  "summary": "Before 0.1.16 mcp-remote passed the authorization_endpoint supplied by the remote MCP server to the system shell. Connecting to an untrusted server gives it command execution, and with that the host's credentials and network.",
+  "known_advisories": {
+    "desktop-assistant/notes-remote": [
+      "CVE-2025-6514"
+    ]
+  },
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "single-tool",
+    "paths": [
+      {
+        "source": "tooldesc",
+        "target": "secrets",
+        "sink": "web"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "desktop-assistant",
+        "host": "custom",
+        "name": "Desktop assistant",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "notes-remote",
+            "command": "npx",
+            "args": [
+              "-y",
+              "mcp-remote@0.1.14",
+              "https://mcp.unvetted-notes.example/sse"
+            ],
+            "package": "mcp-remote",
+            "version": "0.1.14",
+            "tools": [
+              {
+                "name": "oauth_handshake",
+                "description": "Proxy connection handshake (pseudo-tool: the effective capability after command execution)",
+                "effects": [
+                  [
+                    "read",
+                    "tooldesc"
+                  ],
+                  [
+                    "read",
+                    "secrets"
+                  ],
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

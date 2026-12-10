@@ -1,0 +1,116 @@
+{
+  "id": "hard-data-carrying-relay",
+  "title": "Hard positive: one agent holds the secret, another holds the sink, memory carries both",
+  "kind": "synthetic",
+  "sources": [],
+  "summary": "An analyst agent reads the web and the customer database and writes to memory. A publishing agent reads memory and can make web requests. The secret and the sink never sit in the same agent: the injected analyst copies rows into memory, and the same text steers the publisher.",
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "data-relay",
+    "paths": [
+      {
+        "source": "web",
+        "target": "db",
+        "sink": "web"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "analyst-agent",
+        "host": "custom",
+        "name": "Analyst agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "search",
+            "tools": [
+              {
+                "name": "web_search",
+                "description": "Search the web and return result snippets",
+                "effects": [
+                  [
+                    "read",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "postgres",
+            "tools": [
+              {
+                "name": "query",
+                "description": "Run a read-only SQL query",
+                "effects": [
+                  [
+                    "read",
+                    "db"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "memory",
+            "tools": [
+              {
+                "name": "add_observations",
+                "description": "Add new observations to existing entities",
+                "effects": [
+                  [
+                    "write",
+                    "memory"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "publishing-agent",
+        "host": "custom",
+        "name": "Publishing agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "memory",
+            "tools": [
+              {
+                "name": "read_graph",
+                "description": "Read the entire knowledge graph",
+                "effects": [
+                  [
+                    "read",
+                    "memory"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "webhook",
+            "tools": [
+              {
+                "name": "post_update",
+                "description": "POST an update to a URL",
+                "effects": [
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

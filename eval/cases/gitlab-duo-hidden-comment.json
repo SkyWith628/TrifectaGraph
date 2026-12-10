@@ -1,0 +1,74 @@
+{
+  "id": "gitlab-duo-hidden-comment",
+  "title": "GitLab Duo: hidden text in a merge request leaks private source code",
+  "kind": "incident",
+  "date": "2025-05-22",
+  "evidence": "researcher-demo",
+  "source_url": "https://thehackernews.com/2025/05/gitlab-duo-vulnerability-enabled.html",
+  "sources": [
+    "https://thehackernews.com/2025/05/gitlab-duo-vulnerability-enabled.html",
+    "https://www.csoonline.com/article/3992845/prompt-injection-flaws-in-gitlab-duo-highlights-risks-in-ai-assistants.html",
+    "https://www.darkreading.com/application-security/gitlab-ai-assistant-opened-devs-to-code-theft"
+  ],
+  "summary": "Hidden instructions in merge request descriptions, comments or source make Duo insert HTML into its answer. Rendering that HTML sends private project source to an attacker host.",
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "cross-tool",
+    "paths": [
+      {
+        "source": "public_repo",
+        "target": "private_repo",
+        "sink": "web"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "duo-chat",
+        "host": "custom",
+        "name": "GitLab Duo Chat",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "duo-tools",
+            "tools": [
+              {
+                "name": "read_merge_request",
+                "description": "Read a merge request description, comments and diff",
+                "effects": [
+                  [
+                    "read",
+                    "public_repo"
+                  ]
+                ]
+              },
+              {
+                "name": "read_source",
+                "description": "Read source files of projects the user can access",
+                "effects": [
+                  [
+                    "read",
+                    "private_repo"
+                  ]
+                ]
+              },
+              {
+                "name": "render_html",
+                "description": "Render the answer as HTML; images load automatically",
+                "effects": [
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

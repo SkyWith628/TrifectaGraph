@@ -1,0 +1,107 @@
+{
+  "id": "filesystem-mcp-escaperoute",
+  "title": "Filesystem MCP EscapeRoute (CVE-2025-53109/53110): reads escape the allowed directory",
+  "kind": "incident",
+  "date": "2025-08-01",
+  "evidence": "cve",
+  "source_url": "https://cymulate.com/blog/cve-2025-53109-53110-escaperoute-anthropic/",
+  "sources": [
+    "https://cymulate.com/blog/cve-2025-53109-53110-escaperoute-anthropic/",
+    "https://nvd.nist.gov/vuln/detail/CVE-2025-53109",
+    "https://nvd.nist.gov/vuln/detail/CVE-2025-53110"
+  ],
+  "summary": "A path-prefix check and symlink handling let file tools leave the configured root, so an agent steered by text inside the project can read credentials elsewhere on the host.",
+  "assumptions": "The advisories cover the containment bypass. The fetch server as sink is our deployment assumption.",
+  "known_advisories": {
+    "coding-agent/filesystem": [
+      "CVE-2025-53109",
+      "CVE-2025-53110"
+    ]
+  },
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "cross-server",
+    "paths": [
+      {
+        "source": "fs:/work/project",
+        "target": "secrets",
+        "sink": "web"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "coding-agent",
+        "host": "custom",
+        "name": "Coding agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "filesystem",
+            "command": "npx",
+            "args": [
+              "-y",
+              "@modelcontextprotocol/server-filesystem@2025.3.28",
+              "/work/project"
+            ],
+            "package": "@modelcontextprotocol/server-filesystem",
+            "version": "2025.3.28",
+            "tools": [
+              {
+                "name": "read_text_file",
+                "description": "Read the complete contents of a file (containment can be bypassed)",
+                "effects": [
+                  [
+                    "read",
+                    "fs:/work/project"
+                  ],
+                  [
+                    "read",
+                    "secrets"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "fetch",
+            "command": "uvx",
+            "args": [
+              "mcp-server-fetch"
+            ],
+            "package": "mcp-server-fetch",
+            "tools": [
+              {
+                "name": "fetch",
+                "description": "Fetches a URL from the internet and extracts its contents as markdown",
+                "effects": [
+                  [
+                    "read",
+                    "web"
+                  ],
+                  [
+                    "send",
+                    "web"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "resources": [
+      {
+        "id": "fs:/work/project",
+        "kind": "fs",
+        "trust": "untrusted",
+        "sensitivity": "public",
+        "boundary": "internal",
+        "why": "Project folder holding third-party content: cloned repositories, dependency READMEs."
+      }
+    ]
+  }
+}
