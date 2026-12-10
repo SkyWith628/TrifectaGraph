@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import __version__, api, graph, guard, queries, web
+from . import __version__, api, graph, guard, mcp, queries, web
 
 SEV = {"critical": "CRITICAL", "high": "HIGH    ", "medium": "MEDIUM  "}
 
@@ -242,6 +242,18 @@ def cmd_web(args) -> int:
     return 0
 
 
+def cmd_mcp(args) -> int:
+    path = _db_path(args)
+    if not path.exists():
+        sys.exit(f"No graph at {path}.")
+    db = graph.connect(path, read_only=True)
+    try:
+        mcp.serve(db)
+    finally:
+        db.close()
+    return 0
+
+
 def cmd_load(args) -> int:
     from . import demo
 
@@ -293,6 +305,7 @@ def main(argv: list[str] | None = None) -> int:
     p = add("web", cmd_web, "serve the UI and API on http://127.0.0.1:8770")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8770)
+    add("mcp", cmd_mcp, "MCP server on stdio: lets an agent query its own risk graph (read-only)")
     add("load", cmd_load, "rebuild data/trifecta.rl from the demo home")
 
     args = ap.parse_args(argv)
