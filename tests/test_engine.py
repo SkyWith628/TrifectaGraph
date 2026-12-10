@@ -226,3 +226,27 @@ def test_one_tool_holding_all_three_legs_is_found():
     r = api.analyze({"agents": [agent("a", one)]})
     assert r["summary"]["flows"] == 1 and r["flows"][0]["tool_paths"] == 1
     assert api.baseline_per_tool({"agents": [agent("a", one)]})["flagged"]
+
+
+def test_mcp_server_answers_over_stdio():
+    import subprocess
+    import sys
+
+    msgs = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}}},
+            {"jsonrpc": "2.0", "method": "notifications/initialized"},
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+            {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "trifecta_flows", "arguments": {"severity": "critical"}}},
+            {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "read_cypher", "arguments": {
+                "statement": "MATCH (a:Agent)-[r:CAN_RELAY_TO]->(b:Agent) RETURN a.id AS writer, r.via AS via, b.id AS reader"}}},
+            {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "read_cypher", "arguments": {
+                "statement": "MATCH (n:Flow) DETACH DELETE n"}}}]
+    out = subprocess.run([sys.executable, "-m", "trifecta", "mcp", "--db", str(ROOT / "data" / "trifecta.rl")], cwd=ROOT,
+                         input="\n".join(json.dumps(m) for m in msgs) + "\n", capture_output=True, text=True, timeout=60)
+    answers = [json.loads(line) for line in out.stdout.splitlines()]
+    assert [a["id"] for a in answers] == [1, 2, 3, 4, 5]
+    assert answers[0]["result"]["serverInfo"]["name"] == "trifecta-graph"
+    assert {t["name"] for t in answers[1]["result"]["tools"]} >= {"trifecta_flows", "trifecta_check", "read_cypher"}
+    flows = json.loads(answers[2]["result"]["content"][0]["text"])
+    assert flows["flows"] and all(f["severity"] == "critical" for f in flows["flows"])
+    assert json.loads(answers[3]["result"]["content"][0]["text"])["rows"]
+    assert answers[4]["result"]["isError"]  # the store is opened read-only: a write is refused
