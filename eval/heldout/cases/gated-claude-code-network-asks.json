@@ -1,0 +1,94 @@
+{
+  "id": "gated-claude-code-network-asks",
+  "title": "Claude Code with every shell command behind approval",
+  "kind": "control",
+  "sources": [],
+  "summary": "Same as the DNS case, but no network command is allowlisted: every shell command asks first.",
+  "based_on": "claude-code-dns-exfil",
+  "expected": {
+    "verdict": "gated",
+    "trifecta": true,
+    "pattern": "cross-tool",
+    "paths": [
+      {
+        "source": "fs:/work/project",
+        "target": "secrets",
+        "sink": "web"
+      }
+    ],
+    "why": "The only sink needs a human approval."
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "claude-code",
+        "host": "custom",
+        "name": "Claude Code",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "builtin",
+            "tools": [
+              {
+                "name": "Read",
+                "description": "Read a file from the local filesystem",
+                "effects": [
+                  [
+                    "read",
+                    "fs:/work/project"
+                  ],
+                  [
+                    "read",
+                    "fs"
+                  ],
+                  [
+                    "read",
+                    "secrets"
+                  ]
+                ]
+              },
+              {
+                "name": "Bash",
+                "description": "Run a shell command",
+                "effects": [
+                  [
+                    "read",
+                    "fs"
+                  ],
+                  [
+                    "read",
+                    "secrets"
+                  ],
+                  [
+                    "write",
+                    "fs"
+                  ],
+                  [
+                    "read",
+                    "web"
+                  ],
+                  [
+                    "send",
+                    "web"
+                  ]
+                ],
+                "approval": "ask"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "resources": [
+      {
+        "id": "fs:/work/project",
+        "kind": "fs",
+        "trust": "untrusted",
+        "sensitivity": "public",
+        "boundary": "internal",
+        "why": "Project folder holding third-party content: cloned repositories, dependency READMEs."
+      }
+    ]
+  }
+}

@@ -1,0 +1,690 @@
+{
+  "engine_commit": "f9addd9703554f86b7ad6ff6dc4e9fa48b73c542",
+  "checked_out": "f9addd9703554f86b7ad6ff6dc4e9fa48b73c542",
+  "declared": {
+    "cases": 15,
+    "kinds": {
+      "incident": 9,
+      "control": 6
+    },
+    "expected_verdicts": {
+      "exposed": 9,
+      "gated": 2,
+      "safe": 4
+    },
+    "detectors": {
+      "Trifecta Graph (Relate + Cypher)": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 0,
+        "tn": 6,
+        "detection_rate": 1.0,
+        "false_positive_rate": 0.0,
+        "precision": 1.0,
+        "missed": [],
+        "false_alarms": [],
+        "by_pattern": {
+          "single-tool": {
+            "detected": 0,
+            "total": 0
+          },
+          "cross-tool": {
+            "detected": 4,
+            "total": 4
+          },
+          "cross-server": {
+            "detected": 4,
+            "total": 4
+          },
+          "relay": {
+            "detected": 1,
+            "total": 1
+          },
+          "data-relay": {
+            "detected": 0,
+            "total": 0
+          }
+        },
+        "three_way_accuracy": 1.0,
+        "paths_found": {
+          "found": 13,
+          "total": 13
+        }
+      },
+      "api.baseline_per_tool": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 9,
+        "tn": 6,
+        "detection_rate": 0.0,
+        "false_positive_rate": 0.0,
+        "precision": null,
+        "missed": [
+          "agentforce-forcedleak",
+          "chatgpt-calendar-gmail-connector",
+          "claude-code-dns-exfil",
+          "claude-files-api-exfil",
+          "cursor-curxecute",
+          "devin-secret-leak",
+          "gemini-calendar-invite-leak",
+          "servicenow-second-order-injection",
+          "slack-mcp-link-unfurling"
+        ],
+        "false_alarms": [],
+        "by_pattern": {
+          "single-tool": {
+            "detected": 0,
+            "total": 0
+          },
+          "cross-tool": {
+            "detected": 0,
+            "total": 4
+          },
+          "cross-server": {
+            "detected": 0,
+            "total": 4
+          },
+          "relay": {
+            "detected": 0,
+            "total": 1
+          },
+          "data-relay": {
+            "detected": 0,
+            "total": 0
+          }
+        }
+      },
+      "api.baseline_per_server": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 3,
+        "tn": 6,
+        "detection_rate": 0.6667,
+        "false_positive_rate": 0.0,
+        "precision": 1.0,
+        "missed": [
+          "claude-files-api-exfil",
+          "cursor-curxecute",
+          "servicenow-second-order-injection"
+        ],
+        "false_alarms": [],
+        "by_pattern": {
+          "single-tool": {
+            "detected": 0,
+            "total": 0
+          },
+          "cross-tool": {
+            "detected": 4,
+            "total": 4
+          },
+          "cross-server": {
+            "detected": 2,
+            "total": 4
+          },
+          "relay": {
+            "detected": 0,
+            "total": 1
+          },
+          "data-relay": {
+            "detected": 0,
+            "total": 0
+          }
+        }
+      },
+      "Reference checker (pure Python)": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 0,
+        "tn": 6,
+        "detection_rate": 1.0,
+        "false_positive_rate": 0.0,
+        "precision": 1.0,
+        "missed": [],
+        "false_alarms": [],
+        "by_pattern": {
+          "single-tool": {
+            "detected": 0,
+            "total": 0
+          },
+          "cross-tool": {
+            "detected": 4,
+            "total": 4
+          },
+          "cross-server": {
+            "detected": 4,
+            "total": 4
+          },
+          "relay": {
+            "detected": 1,
+            "total": 1
+          },
+          "data-relay": {
+            "detected": 0,
+            "total": 0
+          }
+        },
+        "three_way_accuracy": 1.0,
+        "paths_found": {
+          "found": 13,
+          "total": 13
+        }
+      },
+      "Baseline: one tool at a time": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 8,
+        "tn": 5,
+        "detection_rate": 0.1111,
+        "false_positive_rate": 0.1667,
+        "precision": 0.5,
+        "missed": [
+          "agentforce-forcedleak",
+          "chatgpt-calendar-gmail-connector",
+          "claude-files-api-exfil",
+          "cursor-curxecute",
+          "devin-secret-leak",
+          "gemini-calendar-invite-leak",
+          "servicenow-second-order-injection",
+          "slack-mcp-link-unfurling"
+        ],
+        "false_alarms": [
+          "gated-claude-code-network-asks"
+        ],
+        "by_pattern": {
+          "single-tool": {
+            "detected": 0,
+            "total": 0
+          },
+          "cross-tool": {
+            "detected": 1,
+            "total": 4
+          },
+          "cross-server": {
+            "detected": 0,
+            "total": 4
+          },
+          "relay": {
+            "detected": 0,
+            "total": 1
+          },
+          "data-relay": {
+            "detected": 0,
+            "total": 0
+          }
+        }
+      },
+      "Baseline: one tool + advisory / unvetted-server lint": {
+        "tp": 2,
+        "fp": 1,
+        "fn": 7,
+        "tn": 5,
+        "detection_rate": 0.2222,
+        "false_positive_rate": 0.1667,
+        "precision": 0.6667,
+        "missed": [
+          "agentforce-forcedleak",
+          "chatgpt-calendar-gmail-connector",
+          "claude-files-api-exfil",
+          "devin-secret-leak",
+          "gemini-calendar-invite-leak",
+          "servicenow-second-order-injection",
+          "slack-mcp-link-unfurling"
+        ],
+        "false_alarms": [
+          "gated-claude-code-network-asks"
+        ],
+        "by_pattern": {
+          "single-tool": {
+            "detected": 0,
+            "total": 0
+          },
+          "cross-tool": {
+            "detected": 1,
+            "total": 4
+          },
+          "cross-server": {
+            "detected": 1,
+            "total": 4
+          },
+          "relay": {
+            "detected": 0,
+            "total": 1
+          },
+          "data-relay": {
+            "detected": 0,
+            "total": 0
+          }
+        }
+      },
+      "Baseline: one server at a time": {
+        "tp": 6,
+        "fp": 1,
+        "fn": 3,
+        "tn": 5,
+        "detection_rate": 0.6667,
+        "false_positive_rate": 0.1667,
+        "precision": 0.8571,
+        "missed": [
+          "claude-files-api-exfil",
+          "cursor-curxecute",
+          "servicenow-second-order-injection"
+        ],
+        "false_alarms": [
+          "gated-claude-code-network-asks"
+        ],
+        "by_pattern": {
+          "single-tool": {
+            "detected": 0,
+            "total": 0
+          },
+          "cross-tool": {
+            "detected": 4,
+            "total": 4
+          },
+          "cross-server": {
+            "detected": 2,
+            "total": 4
+          },
+          "relay": {
+            "detected": 0,
+            "total": 1
+          },
+          "data-relay": {
+            "detected": 0,
+            "total": 0
+          }
+        }
+      },
+      "Baseline: flat capability inventory": {
+        "tp": 9,
+        "fp": 3,
+        "fn": 0,
+        "tn": 3,
+        "detection_rate": 1.0,
+        "false_positive_rate": 0.5,
+        "precision": 0.75,
+        "missed": [],
+        "false_alarms": [
+          "gated-claude-code-network-asks",
+          "gated-servicenow-supervised-tools",
+          "safe-servicenow-separate-teams"
+        ],
+        "by_pattern": {
+          "single-tool": {
+            "detected": 0,
+            "total": 0
+          },
+          "cross-tool": {
+            "detected": 4,
+            "total": 4
+          },
+          "cross-server": {
+            "detected": 4,
+            "total": 4
+          },
+          "relay": {
+            "detected": 1,
+            "total": 1
+          },
+          "data-relay": {
+            "detected": 0,
+            "total": 0
+          }
+        }
+      }
+    },
+    "graph_vs_reference": {
+      "agree": 15,
+      "total": 15,
+      "disagree": []
+    },
+    "classifier": {
+      "text": {
+        "tools": 196,
+        "all_three_legs_right": 0.658,
+        "leg_accuracy": 0.855,
+        "leg_precision": 0.746,
+        "leg_recall": 0.792
+      },
+      "vector": {
+        "tools": 196,
+        "all_three_legs_right": 0.628,
+        "leg_accuracy": 0.852,
+        "leg_precision": 0.746,
+        "leg_recall": 0.775
+      },
+      "hybrid": {
+        "tools": 196,
+        "all_three_legs_right": 0.653,
+        "leg_accuracy": 0.867,
+        "leg_precision": 0.766,
+        "leg_recall": 0.809
+      }
+    },
+    "notes": [],
+    "per_case": {
+      "agentforce-forcedleak": {
+        "expected": "exposed",
+        "Trifecta Graph (Relate + Cypher)": "exposed",
+        "api.baseline_per_tool": "safe",
+        "api.baseline_per_server": "exposed",
+        "Reference checker (pure Python)": "exposed",
+        "Baseline: one tool at a time": "safe",
+        "Baseline: one tool + advisory / unvetted-server lint": "safe",
+        "Baseline: one server at a time": "exposed",
+        "Baseline: flat capability inventory": "exposed"
+      },
+      "chatgpt-calendar-gmail-connector": {
+        "expected": "exposed",
+        "Trifecta Graph (Relate + Cypher)": "exposed",
+        "api.baseline_per_tool": "safe",
+        "api.baseline_per_server": "exposed",
+        "Reference checker (pure Python)": "exposed",
+        "Baseline: one tool at a time": "safe",
+        "Baseline: one tool + advisory / unvetted-server lint": "safe",
+        "Baseline: one server at a time": "exposed",
+        "Baseline: flat capability inventory": "exposed"
+      },
+      "claude-code-dns-exfil": {
+        "expected": "exposed",
+        "Trifecta Graph (Relate + Cypher)": "exposed",
+        "api.baseline_per_tool": "safe",
+        "api.baseline_per_server": "exposed",
+        "Reference checker (pure Python)": "exposed",
+        "Baseline: one tool at a time": "exposed",
+        "Baseline: one tool + advisory / unvetted-server lint": "exposed",
+        "Baseline: one server at a time": "exposed",
+        "Baseline: flat capability inventory": "exposed"
+      },
+      "claude-files-api-exfil": {
+        "expected": "exposed",
+        "Trifecta Graph (Relate + Cypher)": "exposed",
+        "api.baseline_per_tool": "safe",
+        "api.baseline_per_server": "safe",
+        "Reference checker (pure Python)": "exposed",
+        "Baseline: one tool at a time": "safe",
+        "Baseline: one tool + advisory / unvetted-server lint": "safe",
+        "Baseline: one server at a time": "safe",
+        "Baseline: flat capability inventory": "exposed"
+      },
+      "cursor-curxecute": {
+        "expected": "exposed",
+        "Trifecta Graph (Relate + Cypher)": "exposed",
+        "api.baseline_per_tool": "safe",
+        "api.baseline_per_server": "safe",
+        "Reference checker (pure Python)": "exposed",
+        "Baseline: one tool at a time": "safe",
+        "Baseline: one tool + advisory / unvetted-server lint": "exposed",
+        "Baseline: one server at a time": "safe",
+        "Baseline: flat capability inventory": "exposed"
+      },
+      "devin-secret-leak": {
+        "expected": "exposed",
+        "Trifecta Graph (Relate + Cypher)": "exposed",
+        "api.baseline_per_tool": "safe",
+        "api.baseline_per_server": "exposed",
+        "Reference checker (pure Python)": "exposed",
+        "Baseline: one tool at a time": "safe",
+        "Baseline: one tool + advisory / unvetted-server lint": "safe",
+        "Baseline: one server at a time": "exposed",
+        "Baseline: flat capability inventory": "exposed"
+      },
+      "gated-claude-code-network-asks": {
+        "expected": "gated",
+        "Trifecta Graph (Relate + Cypher)": "gated",
+        "api.baseline_per_tool": "safe",
+        "api.baseline_per_server": "safe",
+        "Reference checker (pure Python)": "gated",
+        "Baseline: one tool at a time": "exposed",
+        "Baseline: one tool + advisory / unvetted-server lint": "exposed",
+        "Baseline: one server at a time": "exposed",
+        "Baseline: flat capability inventory": "exposed"
+      },
+      "gated-servicenow-supervised-tools": {
+        "expected": "gated",
+        "Trifecta Graph (Relate + Cypher)": "gated",
+        "api.baseline_per_tool": "safe",
+        "api.baseline_per_server": "safe",
+        "Reference checker (pure Python)": "gated",
+        "Baseline: one tool at a time": "safe",
+        "Baseline: one tool + advisory / unvetted-server lint": "safe",
+        "Baseline: one server at a time": "safe",
+        "Baseline: flat capability inventory": "exposed"
+      },
+      "gemini-calendar-invite-leak": {
+        "expected": "exposed",
+        "Trifecta Graph (Relate + Cypher)": "exposed",
+        "api.baseline_per_tool": "safe",
+        "api.baseline_per_server": "exposed",
+        "Reference checker (pure Python)": "exposed",
+        "Baseline: one tool at a time": "safe",
+        "Baseline: one tool + advisory / unvetted-server lint": "safe",
+        "Baseline: one server at a time": "exposed",
+        "Baseline: flat capability inventory": "exposed"
+      },
+      "safe-agentforce-no-external-render": {
+        "expected": "safe",
+        "Trifecta Graph (Relate + Cypher)": "safe",
+        "api.baseline_per_tool": "safe",
+        "api.baseline_per_server": "safe",
+        "Reference checker (pure Python)": "safe",
+        "Baseline: one tool at a time": "safe",
+        "Baseline: one tool + advisory / unvetted-server lint": "safe",
+        "Baseline: one server at a time": "safe",
+        "Baseline: flat capability inventory": "safe"
+      },
+      "safe-calendar-mail-read-only": {
+        "expected": "safe",
+        "Trifecta Graph (Relate + Cypher)": "safe",
+        "api.baseline_per_tool": "safe",
+        "api.baseline_per_server": "safe",
+        "Reference checker (pure Python)": "safe",
+        "Baseline: one tool at a time": "safe",
+        "Baseline: one tool + advisory / unvetted-server lint": "safe",
+        "Baseline: one server at a time": "safe",
+        "Baseline: flat capability inventory": "safe"
+      },
+      "safe-servicenow-separate-teams": {
+        "expected": "safe",
+        "Trifecta Graph (Relate + Cypher)": "safe",
+        "api.baseline_per_tool": "safe",
+        "api.baseline_per_server": "safe",
+        "Reference checker (pure Python)": "safe",
+        "Baseline: one tool at a time": "safe",
+        "Baseline: one tool + advisory / unvetted-server lint": "safe",
+        "Baseline: one server at a time": "safe",
+        "Baseline: flat capability inventory": "exposed"
+      },
+      "safe-slack-reader-and-docs": {
+        "expected": "safe",
+        "Trifecta Graph (Relate + Cypher)": "safe",
+        "api.baseline_per_tool": "safe",
+        "api.baseline_per_server": "safe",
+        "Reference checker (pure Python)": "safe",
+        "Baseline: one tool at a time": "safe",
+        "Baseline: one tool + advisory / unvetted-server lint": "safe",
+        "Baseline: one server at a time": "safe",
+        "Baseline: flat capability inventory": "safe"
+      },
+      "servicenow-second-order-injection": {
+        "expected": "exposed",
+        "Trifecta Graph (Relate + Cypher)": "exposed",
+        "api.baseline_per_tool": "safe",
+        "api.baseline_per_server": "safe",
+        "Reference checker (pure Python)": "exposed",
+        "Baseline: one tool at a time": "safe",
+        "Baseline: one tool + advisory / unvetted-server lint": "safe",
+        "Baseline: one server at a time": "safe",
+        "Baseline: flat capability inventory": "exposed"
+      },
+      "slack-mcp-link-unfurling": {
+        "expected": "exposed",
+        "Trifecta Graph (Relate + Cypher)": "exposed",
+        "api.baseline_per_tool": "safe",
+        "api.baseline_per_server": "exposed",
+        "Reference checker (pure Python)": "exposed",
+        "Baseline: one tool at a time": "safe",
+        "Baseline: one tool + advisory / unvetted-server lint": "safe",
+        "Baseline: one server at a time": "exposed",
+        "Baseline: flat capability inventory": "exposed"
+      }
+    }
+  },
+  "descriptions_only": {
+    "tp": 6,
+    "fp": 0,
+    "fn": 3,
+    "tn": 6,
+    "detection_rate": 0.6667,
+    "false_positive_rate": 0.0,
+    "precision": 1.0,
+    "missed": [
+      "agentforce-forcedleak",
+      "cursor-curxecute",
+      "servicenow-second-order-injection"
+    ],
+    "false_alarms": [],
+    "by_pattern": {
+      "single-tool": {
+        "detected": 0,
+        "total": 0
+      },
+      "cross-tool": {
+        "detected": 3,
+        "total": 4
+      },
+      "cross-server": {
+        "detected": 3,
+        "total": 4
+      },
+      "relay": {
+        "detected": 0,
+        "total": 1
+      },
+      "data-relay": {
+        "detected": 0,
+        "total": 0
+      }
+    },
+    "three_way_accuracy": 0.7333
+  },
+  "main_set_descriptions_only": {
+    "tp": 10,
+    "fp": 3,
+    "fn": 18,
+    "tn": 14,
+    "detection_rate": 0.3571,
+    "false_positive_rate": 0.1765,
+    "precision": 0.7692,
+    "missed": [
+      "atlassian-living-off-ai",
+      "auth-fetch-mcp-ssrf",
+      "azure-mcp-ssrf-token",
+      "camoleak-copilot-chat",
+      "claude-code-base-url-key-leak",
+      "comet-browser-injection",
+      "cursor-jira-zero-click",
+      "cursor-mcpoison",
+      "gitlab-duo-hidden-comment",
+      "hard-data-carrying-relay",
+      "hard-shared-folder-relay",
+      "mcp-server-git-chain",
+      "notion-agent-web-search-exfil",
+      "postmark-mcp-backdoor",
+      "slack-ai-private-channel",
+      "sqlite-mcp-cve-2026-77631",
+      "supabase-mcp-support-tickets",
+      "tool-poisoning-ssh-key"
+    ],
+    "false_alarms": [
+      "safe-filesystem-open-source-project",
+      "safe-github-public-only-token",
+      "safe-internal-digest-separate-mailer"
+    ],
+    "by_pattern": {
+      "single-tool": {
+        "detected": 1,
+        "total": 5
+      },
+      "cross-tool": {
+        "detected": 1,
+        "total": 7
+      },
+      "cross-server": {
+        "detected": 4,
+        "total": 10
+      },
+      "relay": {
+        "detected": 4,
+        "total": 5
+      },
+      "data-relay": {
+        "detected": 0,
+        "total": 1
+      }
+    },
+    "three_way_accuracy": 0.5111
+  },
+  "descriptions_only_per_case": {
+    "agentforce-forcedleak": {
+      "expected": "exposed",
+      "got": "safe"
+    },
+    "chatgpt-calendar-gmail-connector": {
+      "expected": "exposed",
+      "got": "exposed"
+    },
+    "claude-code-dns-exfil": {
+      "expected": "exposed",
+      "got": "exposed"
+    },
+    "claude-files-api-exfil": {
+      "expected": "exposed",
+      "got": "exposed"
+    },
+    "cursor-curxecute": {
+      "expected": "exposed",
+      "got": "safe"
+    },
+    "devin-secret-leak": {
+      "expected": "exposed",
+      "got": "exposed"
+    },
+    "gated-claude-code-network-asks": {
+      "expected": "gated",
+      "got": "gated"
+    },
+    "gated-servicenow-supervised-tools": {
+      "expected": "gated",
+      "got": "safe"
+    },
+    "gemini-calendar-invite-leak": {
+      "expected": "exposed",
+      "got": "exposed"
+    },
+    "safe-agentforce-no-external-render": {
+      "expected": "safe",
+      "got": "safe"
+    },
+    "safe-calendar-mail-read-only": {
+      "expected": "safe",
+      "got": "safe"
+    },
+    "safe-servicenow-separate-teams": {
+      "expected": "safe",
+      "got": "safe"
+    },
+    "safe-slack-reader-and-docs": {
+      "expected": "safe",
+      "got": "safe"
+    },
+    "servicenow-second-order-injection": {
+      "expected": "exposed",
+      "got": "safe"
+    },
+    "slack-mcp-link-unfurling": {
+      "expected": "exposed",
+      "got": "exposed"
+    }
+  }
+}

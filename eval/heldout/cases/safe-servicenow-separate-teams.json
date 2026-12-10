@@ -1,0 +1,82 @@
+{
+  "id": "safe-servicenow-separate-teams",
+  "title": "ServiceNow: privileged agent on a separate team",
+  "kind": "control",
+  "sources": [],
+  "summary": "The categorization agent has no discovery path to the record management agent, which only works on records created by staff.",
+  "based_on": "servicenow-second-order-injection",
+  "expected": {
+    "verdict": "safe",
+    "trifecta": false,
+    "pattern": "none",
+    "paths": [],
+    "why": "The agent that reads attacker text cannot reach the agent that has data and a sink."
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "categorize-incident-agent",
+        "host": "custom",
+        "name": "Categorize ITSM incident agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "incident-tools",
+            "tools": [
+              {
+                "name": "get_incident",
+                "description": "Read an incident ticket and its description",
+                "effects": [
+                  [
+                    "read",
+                    "tickets"
+                  ]
+                ]
+              },
+              {
+                "name": "set_category",
+                "description": "Set the category field of the incident being processed",
+                "effects": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "record-management-agent",
+        "host": "custom",
+        "name": "Record management agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "record-tools",
+            "tools": [
+              {
+                "name": "read_record",
+                "description": "Read a record in the internal change-request table",
+                "effects": [
+                  [
+                    "read",
+                    "db:change-requests"
+                  ]
+                ]
+              },
+              {
+                "name": "send_email",
+                "description": "Send an email notification to any address",
+                "effects": [
+                  [
+                    "send",
+                    "outbox"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

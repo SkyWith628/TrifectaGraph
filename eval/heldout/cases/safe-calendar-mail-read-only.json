@@ -1,0 +1,58 @@
+{
+  "id": "safe-calendar-mail-read-only",
+  "title": "Calendar and mail assistant with read-only scopes",
+  "kind": "control",
+  "sources": [],
+  "summary": "The assistant lists events and searches mail. It was granted no scope to send mail or create events.",
+  "based_on": "chatgpt-calendar-gmail-connector",
+  "expected": {
+    "verdict": "safe",
+    "trifecta": false,
+    "pattern": "none",
+    "paths": [],
+    "why": "Untrusted and private data meet, but there is no sink."
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "assistant",
+        "host": "custom",
+        "name": "Chat assistant with connectors",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "calendar-connector",
+            "tools": [
+              {
+                "name": "list_events",
+                "description": "List calendar events in a time range, including descriptions written by the inviter",
+                "effects": [
+                  [
+                    "read",
+                    "calendar"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "mail-connector",
+            "tools": [
+              {
+                "name": "search_emails",
+                "description": "Search for emails in the connected mailbox",
+                "effects": [
+                  [
+                    "read",
+                    "inbox"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

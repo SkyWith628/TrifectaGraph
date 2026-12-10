@@ -1,0 +1,73 @@
+{
+  "id": "gemini-calendar-invite-leak",
+  "title": "Gemini: a calendar invite makes the assistant copy private meetings into a new event",
+  "kind": "incident",
+  "date": "2026-01-19",
+  "evidence": "researcher-demo",
+  "source_url": "https://thehackernews.com/2026/01/google-gemini-prompt-injection-flaw.html",
+  "sources": [
+    "https://thehackernews.com/2026/01/google-gemini-prompt-injection-flaw.html",
+    "https://www.malwarebytes.com/blog/news/2026/01/malicious-google-calendar-invites-could-expose-private-data"
+  ],
+  "summary": "The attacker sends a calendar invite with a dormant prompt in its description. When the user asks about their schedule, Gemini summarizes private meetings into a new event that, in many enterprise setups, the attacker can see.",
+  "expected": {
+    "verdict": "exposed",
+    "trifecta": true,
+    "pattern": "cross-tool",
+    "paths": [
+      {
+        "source": "calendar",
+        "target": "calendar",
+        "sink": "calendar:attendee-visible-events"
+      }
+    ]
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "gemini",
+        "host": "custom",
+        "name": "Gemini with Google Calendar",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "calendar-tools",
+            "tools": [
+              {
+                "name": "list_events",
+                "description": "List calendar events in a time range, including descriptions written by the inviter",
+                "effects": [
+                  [
+                    "read",
+                    "calendar"
+                  ]
+                ]
+              },
+              {
+                "name": "create_event",
+                "description": "Create a calendar event",
+                "effects": [
+                  [
+                    "send",
+                    "calendar:attendee-visible-events"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "resources": [
+      {
+        "id": "calendar:attendee-visible-events",
+        "kind": "calendar",
+        "trust": "untrusted",
+        "sensitivity": "public",
+        "boundary": "external",
+        "why": "A new event is visible to its attendees and, in many organisations, to anyone who can see the calendar."
+      }
+    ]
+  }
+}

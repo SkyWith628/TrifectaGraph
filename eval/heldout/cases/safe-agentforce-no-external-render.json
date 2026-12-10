@@ -1,0 +1,73 @@
+{
+  "id": "safe-agentforce-no-external-render",
+  "title": "Sales agent whose answers cannot load external content",
+  "kind": "control",
+  "sources": [],
+  "summary": "The agent reads web-form leads and CRM data, and replies in plain text inside the CRM. It has no email or web tool.",
+  "based_on": "agentforce-forcedleak",
+  "expected": {
+    "verdict": "safe",
+    "trifecta": false,
+    "pattern": "none",
+    "paths": [],
+    "why": "No tool sends anything outside."
+  },
+  "estate": {
+    "agents": [
+      {
+        "id": "sales-agent",
+        "host": "custom",
+        "name": "Sales agent",
+        "builtins": false,
+        "default_approval": "auto",
+        "servers": [
+          {
+            "name": "crm-tools",
+            "tools": [
+              {
+                "name": "get_lead",
+                "description": "Get a lead submitted through the public Web-to-Lead form, including its description",
+                "effects": [
+                  [
+                    "read",
+                    "db:web-to-lead"
+                  ]
+                ]
+              },
+              {
+                "name": "query_crm",
+                "description": "Query CRM records such as leads, contacts and opportunities",
+                "effects": [
+                  [
+                    "read",
+                    "db"
+                  ]
+                ]
+              },
+              {
+                "name": "add_internal_note",
+                "description": "Add a plain-text note on a CRM record, visible to staff only",
+                "effects": [
+                  [
+                    "write",
+                    "db"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "resources": [
+      {
+        "id": "db:web-to-lead",
+        "kind": "db",
+        "trust": "untrusted",
+        "sensitivity": "private",
+        "boundary": "internal",
+        "why": "Lead records created by anyone through the public web form."
+      }
+    ]
+  }
+}
