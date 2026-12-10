@@ -23,7 +23,7 @@ Trifecta Graph reads the agent configuration already on your machine (Claude Des
 Then it answers questions like these:
 
 - **Is there a lethal-trifecta flow?** One Cypher path pattern finds every chain from an untrusted resource, through a tool, an agent (and up to two agent-to-agent hops), to a private resource and an external exit.
-- **What is the smallest fix?** For the example machine: 28 flows, 1,247 tool-level paths, 8 flows where nothing asks a human. Two settings changes close all 8, and the tool re-runs the detection to prove it.
+- **What is the smallest fix?** For the example machine: 28 flows, 1,247 tool-level paths, 8 flows where nothing asks a human. Two settings changes close all 8. The plan is found by trying every smaller combination, so it is the minimum, and the tool re-runs the detection to confirm it.
 - **What did last week's change open?** Scans are stored in the graph, so "flows opened, flows closed, approval gates lost" is a query. In the demo, one new server and two widened allow rules took the machine from 0 unattended flows to 8.
 - **Is a vulnerable server on a path?** Advisories are nodes linked to packages; a pinned version older than the fix gets a derived `VULNERABLE_TO` relationship.
 - **What is this server nobody has seen before?** It is classified by hybrid search (vector + full-text, fused in Cypher) against labelled tool descriptions, and the evidence is stored as relationships. No API key.
@@ -37,7 +37,7 @@ A web view draws the paths with their evidence and lets you switch servers and t
 - **Detection is done in Cypher.** The Python code parses config files and formats output. All queries are in `trifecta/queries.py`; `python -m trifecta cypher` lists them with the question each one answers, and the README maps questions to queries.
 - **Relate features used:** quantified path patterns for relays between agents; `EXISTS {}` and `COUNT {}` subqueries for relay conditions and choke points; `CALL` subqueries and `UNION` for search fusion and scan diffs; `MERGE` rules that derive relationships (folder containment, inherited access, agent-to-agent relays, vulnerable versions); `VECTOR INDEX` and `FULLTEXT INDEX` with `SEARCH … SCORE AS`, fused by reciprocal rank; read-only access for the MCP server.
 - **Evaluation:** 47 labelled configurations (25 reconstructed from published incidents and advisories, 5 synthetic multi-agent cases, 17 safe or gated controls). The graph query finds 30 of 30 exposed setups with 0 of 17 false alarms. Checking one tool at a time finds 6 of 30; one server at a time finds 17 of 30; a flat capability inventory finds all 30 but raises 8 false alarms. The cases were written alongside the detector, so this shows coverage of every path shape in the set, not a held-out benchmark.
-- 129 tests. One dependency (`relate-db`).
+- 132 tests. One dependency (`relate-db`).
 
 ## Why Relate
 
@@ -47,7 +47,7 @@ The risk is not on any one node. It is a path through agents, servers, tools and
 
 Deciding when a hand-over between agents really matters. A shared folder connects almost every pair of agents, so naive relay detection drowns in paths. The rule I ended up with is easy to write as a graph pattern: a relay counts when it needs no approval *and* brings the next agent something it could not already read.
 
-Deciding what an unknown tool can do without an LLM call, and being honest about it: inferred legs carry a confidence and their nearest neighbours as evidence (87% leg accuracy with whole servers held out).
+Deciding what an unknown tool can do without an LLM call. The vector index uses a hashed character n-gram embedding so that nothing needs a model or a key. That makes it lexical, close to full-text search, and the numbers say so: with whole servers held out, full-text gets a leg right 86% of the time, vector 85%, hybrid 87%. Inferred legs carry a confidence and their nearest neighbours as evidence.
 
 ## Accomplishments that we're proud of
 

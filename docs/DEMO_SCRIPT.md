@@ -18,7 +18,7 @@ python -m trifecta web        # http://127.0.0.1:8770, opens the committed graph
 | 0:48 | Click a High flow "Cursor to Claude Code" | "This one no checklist finds. It starts in Cursor, crosses a shared folder, and finishes in Claude Code. Two agents, one path, found by a quantified path pattern." |
 | 1:02 | "Browse the Cypher" panel, the detect query | "The detection is Cypher you can read and run. Every answer in this tool is a named query." |
 | 1:12 | "Apply the smallest fix" in the what-if panel; unattended flows drop to zero | "The fix is a graph question too. Not 'uninstall everything': two allow rules put the human back in the loop on all eight, verified by running the detection again." |
-| 1:27 | Terminal: `python -m trifecta diff` | "Scans live in the graph, so it shows what changed: one new server and two widened rules took this machine from zero unattended flows to eight." |
+| 1:27 | Terminal: `python -m trifecta diff --db data/trifecta.rl` | "Scans live in the graph, so it shows what changed: one new server and two widened rules took this machine from zero unattended flows to eight." |
 | 1:38 | Terminal: `python -m trifecta check claude-code Bash`, or the MCP tool call in an agent | "And the agent can query its own risk graph over MCP before it acts." |
 | 1:45 | Evaluation table in the README | "On forty-seven cases built from published incidents: thirty of thirty found, zero false alarms. One tool at a time finds six." |
 | 1:53 | Repo page, `relate` topic visible | "Trifecta Graph. Open source, no API key, runs in sixty seconds." |

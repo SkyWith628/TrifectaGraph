@@ -80,7 +80,7 @@ flowchart LR
 | Scan history as graph (`Scan`, `Flow`, `SAW`, `FOUND {severity, gated}`) | "what opened, what closed, where was an approval gate lost" is a query, not a file diff |
 | Read-only access for an MCP server | the agent reads its own risk graph (below) |
 
-The embedding is a small local one (hashed character n-grams and word tokens, in `trifecta/embed.py`), so there is no model download and no API key. Full schema: [`SCHEMA.md`](SCHEMA.md).
+About the vector side: the embedding is a hashed character n-gram vector (`trifecta/embed.py`), chosen so there is no model download, dependency or API key. It is lexical, so it carries much the same signal as full-text search, and the measured gain from fusing the two is small (see [Evaluation](#does-it-work-evaluation)). `embed()` is one function and could be swapped for a real embedding model; I have not measured that. Full schema: [`SCHEMA.md`](SCHEMA.md).
 
 ## Setup and run
 
@@ -102,7 +102,8 @@ python -m trifecta web                 # http://127.0.0.1:8770
 # 2. Reproduce it: scan the example machine's config files yourself
 python -m trifecta scan --home examples/demo-home --project examples/demo-home/projects/shop
 
-# 3. Look at the graph through its queries
+# 3. Compare the two committed scans, then look at the graph through its queries
+python -m trifecta diff --db data/trifecta.rl   # after step 2, .trifecta/graph.rl is the default store
 python -m trifecta cypher              # list the named queries
 python -m trifecta cypher relays       # print one and run it
 
@@ -119,6 +120,8 @@ Lethal-trifecta flows: 28  (4 critical, 4 high through another agent, 20 held ba
 Smallest fix that leaves no flow without a human in the loop:
   1. [claude-code] Require approval for Bash (now: allow rule Bash(curl:*)): closes 4, 4 left
   2. [claude-code] Require approval for add_issue_comment, create_gist, ... (now: allow rule mcp__github__*): closes 4, 0 left (verified by re-running the detection)
+  No plan with fewer than 2 changes closes them all (every smaller combination was tried).
+  After the plan: 24 flows, all behind an approval. 4 flow(s) are gone rather than gated: ...
 ```
 
 **All commands:**
@@ -141,7 +144,7 @@ python -m trifecta web                       # http://127.0.0.1:8770
 
 Severity: **critical** = nothing asks a human and no relay is needed; **high** = nothing asks a human, reached through another agent; **medium** = only an approval prompt stands in the way.
 
-**Tests:** `python -m pytest -q` (129 tests).
+**Tests:** `python -m pytest -q` (132 tests).
 
 ## Where the data lives
 
@@ -171,7 +174,7 @@ Each row is a question, the named query that answers it, and the command that ru
 | Show me one finding hop by hop, with the Cypher that reproduces it | (generated per flow) | `python -m trifecta explain <flow id>` |
 | Which tools hold each leg of the trifecta, per agent? | `legs` | |
 | Which agents can pass text to another agent, and through what? | `relays` | |
-| Which single server sits on the most flows? Which tool is the only way through a leg? | `chokepoints`, `tool_chokepoints` | `python -m trifecta fix` |
+| Which single server sits on the most flows? Which tool is the only way through a leg? What is the smallest set of changes that closes every unattended flow? | `chokepoints`, `tool_chokepoints`, and `FIX_OPTIONS` in `trifecta/queries.py` | `python -m trifecta fix` |
 | Which configured servers run a version with a known advisory? | `advisories` | part of `scan` |
 | Which published incidents have the same shape as a flow found here? | `incidents` | part of `scan` |
 | What did the latest scan open or close, and where was an approval gate lost? | `diff`, `scans` | `python -m trifecta diff` |
@@ -253,6 +256,8 @@ python -m trifecta mcp [--db <store>]        # MCP server on stdio, read-only
 
 Tools: `trifecta_flows`, `trifecta_explain`, `trifecta_check`, `named_query`, `read_cypher`. The store is opened read-only; write Cypher is rejected by Relate. An agent can ask, before it acts, whether the call it is about to make completes a flow.
 
+Without a session, `check` answers "ask" (exit code 2) for a tool that is the exit of a flow nothing else gates, and "unknown" for a tool that is not in the graph.
+
 `python -m trifecta hook` is the same check as a Claude Code `PreToolUse` hook: once a session has read untrusted input and private data, the next call to an exit tool comes back as "ask".
 
 Because the store is a plain Relate file, Relate's own MCP server also works on it (per the Relate docs: `relate serve --database .trifecta/graph.rl --mcp stdio --read-only`).
@@ -272,7 +277,7 @@ The per-tool and per-server checks miss every case that crosses an agent boundar
 
 A caveat: the cases were written while the detector was being built, so this is not a held-out benchmark. What it shows is that the query covers every path shape in the set (single tool, cross-tool, cross-server, relay, data relay) and stays quiet on the controls. An independent pure-Python reference checker agrees with the graph on 47 of 47 verdicts.
 
-Classifying unknown tools is measured separately: hiding each known server in turn and classifying its tools from the rest (196 tools), hybrid search gets a leg right 87% of the time (full-text alone 86%, vector alone 85%). That is why inferred legs carry a confidence below 1 and their evidence.
+Classifying unknown tools is measured separately: each known server is hidden in turn and its tools are classified from the rest (196 tools). Hybrid search gets a leg right 87% of the time, full-text alone 86%, vector alone 85%, so fusion adds about one point. Given only a tool's name, it adds nothing (full-text 84%, vector and hybrid 83%). Inferred legs therefore carry a confidence below 1 and their evidence.
 
 ## Limitations
 
