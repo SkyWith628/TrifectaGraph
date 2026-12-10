@@ -11,7 +11,8 @@ An *effect* is (verb, resource kind):
     send   data leaves through that resource to somewhere the user does not control
 
 Tool lists follow the public READMEs of each server as of December 2026. They
-are a best-effort snapshot, not a guarantee: `--introspect` asks the real server.
+are a best-effort snapshot, not a guarantee. A tool the knowledge base does not know is
+classified by similarity to these (vector + full-text search over `KnownTool` nodes).
 """
 
 from __future__ import annotations
